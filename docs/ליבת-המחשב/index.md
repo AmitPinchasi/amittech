@@ -5,77 +5,51 @@ book: amittech-computer-core.pdf
 
 # קורס ליבת המחשב
 
-קורס מעמיק שלוקח אתכם למסע לתוך הליבה של המחשב. מארגון המחשב וייצוג בינארי, דרך תכנות באסמבלי, שפת C, מערכת הפעלה לינוקס, הקרנל, הנדסה הפוכה, ארכיטקטורת מעבד, תכנות רשת ומקביליות מתקדמת. קורס שנותן הבנה אמיתית של מה שקורה מתחת למכסה המנוע.
+רוב המתכנתים עובדים מעל שכבות של הפשטה ולא רואים מה קורה ברמת המעבד, הזיכרון ומערכת ההפעלה. בקורס הזה יורדים למטה עד הסוף: מתחילים מייצוג בינארי ואסמבלי 16 ו-32 ביט, עוברים לשפת C ולספריית `libc`, נכנסים לתהליכים בלינוקס ולקרנל עצמו, ומסיימים עם הנדסה הפוכה, ארכיטקטורת מעבד, קומפילציה, רשתות ב-C ומקביליות מתקדמת.
+
+הקורס כולל 13 פרקים עם יותר מ-90 הרצאות, תרגילים, פתרונות ו-11 פרויקטים מסכמים. דרוש רקע בסיסי בתכנות - לא צריך ניסיון קודם ב-C או באסמבלי.
 
 ## תוכן הקורס
 
 ### פרק 0 - ארגון המחשב
-איך המחשב בנוי, ייצוג מידע בינארי, טבלאות אמת ולוגיקה דיגיטלית.
+מבנה המחשב, ייצוג בינארי של מספרים ומידע, טבלאות אמת ולוגיקה דיגיטלית.
 
 ### פרק 1 - אסמבלי 16 ביט
-תכנות ישירות עם המעבד ב-Real Mode. רגיסטרים, מחסנית, מחרוזות, מערכים, פסיקות, קלט ופלט. כולל פרויקט מסכם.
+כתיבת קוד ישירות מול המעבד ב-Real Mode: רגיסטרים, מחסנית, מחרוזות, מערכים, פסיקות וקלט-פלט. מסתיים בפרויקט תוכנה שלמה באסמבלי עם גרפיקה ועבודה ישירה מול חומרה.
 
 ### פרק 2 - אסמבלי 32 ביט
-מעבר ל-Protected Mode. טבלת ה-GDT, ה-Context Switch, מנגנון ה-Paging, טיפול ב-Page Fault, ומבנה מערכת הפעלה מודרנית.
+מעבר ל-Protected Mode, טבלת ה-GDT, החלפת הקשר (context switch), מנגנון ה-paging וטיפול ב-page faults. בפרויקט בונים רכיבי בסיס של מערכת הפעלה.
 
 ### פרק 3 - שפת C
-הבסיס, פוינטרים, בקרת זרימה, מודולריות, סטראקטים, ה-Preprocessor, סקופ ודיבוג עם GDB.
+יסודות השפה, מצביעים, בקרת זרימה, מודולריות, `struct`, ה-preprocessor, סקופ ודיבוג עם GDB.
 
 ### פרק 4 - ספריית libc
-מחרוזות, קבצים, זיכרון דינמי, מספרים, פעולות מערכת, אלגוריתמים (qsort, bsearch), טיפול בשגיאות, משתני ארגומנטים ומימוש printf מאפס. כולל פרויקט מסכם.
+מחרוזות, קבצים, הקצאת זיכרון דינמית, `qsort` ו-`bsearch`, טיפול בשגיאות, ארגומנטים משתנים ומימוש של `printf` מאפס, כולל פרויקט מסכם ב-C.
 
 ### פרק 5 - לינוקס
-קריאות מערכת (syscalls), תהליכים (fork, exec, wait), ה-Loader ופורמט ELF, סיגנלים, מתארי קבצים (file descriptors), צינורות (pipes) ו-IPC, מיפוי זכרון (mmap), תהליכונים (threads ו-pthreads), מערכת הקבצים /proc, ספריות משותפות ו-dynamic linking, פורמט ELF לעומק. כולל פרויקט מסכם - כתיבת shell פשוט.
+קריאות מערכת (syscalls), תהליכים (`fork`, `exec`, `wait`), פורמט ELF וה-loader, סיגנלים, file descriptors, pipes ו-IPC, מיפוי זיכרון (`mmap`), תהליכונים עם `pthreads`, מערכת הקבצים `/proc` ו-dynamic linking. הפרויקט בסוף הפרק: כתיבת mini-shell עם piping, redirection וסיגנלים.
 
 ### פרק 6 - הקרנל של לינוקס
-הקדמה לקרנל ומודולים, ה-syscall מבפנים, מתזמן התהליכים (CFS), ניהול זכרון (buddy allocator, page faults, COW), מערכת הקבצים הוירטואלית (VFS), הקצאת זכרון בקרנל (kmalloc, slab), פסיקות ו-exceptions, דרייברים (character devices), מחסנית הרשת (sk_buff, TCP/IP), סנכרון בקרנל (spinlocks, RCU), אבטחה (ASLR, seccomp, namespaces, cgroups), דיבוג קרנל (ftrace, perf, eBPF). כולל פרויקט מסכם - כתיבת דרייבר תו.
+מודולי קרנל, איך syscall עובד מבפנים, מתזמן התהליכים (CFS), ניהול זיכרון (buddy allocator, page faults, COW), שכבת VFS, הקצאות `kmalloc` ו-slab, פסיקות, character devices, מחסנית הרשת (`sk_buff`, TCP/IP), סנכרון (spinlocks, RCU), מנגנוני אבטחה (ASLR, seccomp, namespaces, cgroups) ודיבוג עם `ftrace`, `perf` ו-eBPF. בפרויקט כותבים character device driver עם key-value store.
 
 ### פרק 7 - הנדסה הפוכה
-הקדמה ל-RE, דפוסים באסמבלי (זיהוי מבני C בדיסאסמבלי), GDB מתקדם, כלי Ghidra, ניתוח תוכנות זדוניות, מבוא לניצול חולשות (buffer overflow, ROP, format strings), טכניקות אנטי-הנדסה הפוכה. כולל פרויקט מסכם - אתגר RE רב-שלבי.
+זיהוי מבני C בדיסאסמבלי, עבודה מתקדמת עם GDB ו-Ghidra, ניתוח נוזקות, מבוא לניצול חולשות (buffer overflow, ROP, format strings) וטכניקות אנטי-דיבוג. מסתיים באתגר RE רב-שלבי.
 
 ### פרק 8 - ארכיטקטורת מעבד
-צינור ההוראות (pipeline), חיזוי הסתעפויות (branch prediction), זכרון מטמון (cache, MESI, false sharing), ביצוע שלא בסדר (out-of-order execution, Spectre/Meltdown), זכרון וירטואלי בחומרה (page table walk, TLB, huge pages). כולל פרויקט מסכם - ניתוח ביצועים.
+צינור ההוראות (pipeline), חיזוי הסתעפויות (branch prediction), זיכרון מטמון (cache, MESI, false sharing), ביצוע out-of-order ו-Spectre/Meltdown, וזיכרון וירטואלי בחומרה (page table walk, TLB, huge pages). הפרויקט: ניתוח ביצועים ומדידות חומרה עם `perf`.
 
-### 9 - קומפילציה ולינקוג
-שלבי הקומפילציה (preprocessing, compilation, assembly, linking), הלינקר (symbol resolution, relocations, static libraries), סקריפטים של הלינקר, אופטימיזציות של הקומפיילר (inlining, loop unrolling, LTO, PGO). כולל פרויקט מסכם - בניית תוכנית freestanding.
+### פרק 9 - קומפילציה ולינקינג
+שלבי הקומפילציה מ-preprocessing ועד linking, פתרון סמלים ו-relocations, ספריות סטטיות, linker scripts ואופטימיזציות (inlining, loop unrolling, LTO, PGO). הפרויקט: בניית תוכנית freestanding בלי `libc`.
 
 ### פרק 10 - C מתקדם
-אסמבלי בתוך C (inline assembly), התנהגות לא מוגדרת (undefined behavior), טריקים ביטיים, מודל הזכרון (volatile, C11 atomics, memory barriers), מצביעי פונקציות ו-callbacks, פולימורפיזם ב-C, varargs מתחת למכסה המנוע (System V AMD64 ABI). כולל פרויקט מסכם - מערכת פלאגינים.
+אסמבלי מוטמע (inline assembly), התנהגות לא מוגדרת (undefined behavior), מניפולציות ביטים, מודל הזיכרון (`volatile`, C11 atomics, memory barriers), מצביעי פונקציות, פולימורפיזם ב-C ו-varargs לפי System V AMD64 ABI. הפרויקט: מערכת פלאגינים מבוססת `dlopen` ומצביעי פונקציות.
 
 ### פרק 11 - תכנות רשת
-סוקטים (TCP client/server), שרת TCP מתקדם (fork, threads, select, poll, epoll), UDP ו-raw sockets (ping, packet sniffing), פרוטוקול HTTP מאפס. כולל פרויקט מסכם - שרת צ'אט.
+סוקטים ב-C, שרת TCP מרובה לקוחות (`fork`, threads, `select`, `poll`, `epoll`), UDP ו-raw sockets (כמו `ping` ו-packet sniffing) ומימוש HTTP מאפס. הפרויקט: שרת צ'אט מרובה לקוחות.
 
 ### פרק 12 - מקביליות מתקדמת
-דפוסי תכנות מקבילי (producer-consumer, thread pool, reader-writer, barrier), מבני נתונים ללא נעילה (lock-free stack, SPSC queue, CAS), io_uring, תכנות אסינכרוני עם event loop. כולל פרויקט מסכם - ספריית thread pool.
+דפוסי סנכרון (producer-consumer, thread pool, reader-writer, barrier), מבני נתונים lock-free (מחסנית, תור SPSC, CAS), עבודה עם `io_uring` ו-event loop אסינכרוני. הפרויקט: ספריית thread pool עם futures.
 
-## פרויקטים
+## למי זה מתאים
 
-הקורס כולל פרויקט מסכם בסוף כל פרק מרכזי:
-
-- **פרויקט אסמבלי 16 ביט** - כתיבת תוכנה שלמה באסמבלי, כולל גרפיקה ועבודה עם חומרה
-- **פרויקט אסמבלי 32 ביט** - בניית רכיבי מערכת הפעלה: paging, context switch, וטיפול בפסיקות
-- **פרויקט libc** - פרויקט מסכם בשפת C עם ספריית libc
-- **פרויקט לינוקס** - כתיבת mini-shell עם piping, redirection וסיגנלים
-- **פרויקט קרנל** - כתיבת character device driver עם key-value store
-- **פרויקט הנדסה הפוכה** - אתגר RE רב-שלבי עם אנטי-דיבוג
-- **פרויקט ארכיטקטורה** - ניתוח ביצועים עם perf ומדידות cache/branch prediction
-- **פרויקט קומפילציה** - בניית תוכנית freestanding ללא libc
-- **פרויקט C מתקדם** - מערכת פלאגינים עם dlopen וfunction pointers
-- **פרויקט רשת** - שרת צ'אט מרובה לקוחות
-- **פרויקט מקביליות** - ספריית thread pool עם futures
-
-## למי מתאים הקורס
-
-הקורס מתאים למי שרוצה להבין באמת איך מחשב עובד. מתאים למפתחים שרוצים להתמקצע בתכנות low-level, אבטחת מידע, פיתוח מערכות הפעלה, מערכות משובצות, או הנדסה לאחור. נדרש ידע בסיסי בתכנות.
-
-## למה הקורס הזה
-
-- **עומק אמיתי** - מייצוג בינארי ועד כתיבת דרייברים בקרנל, כולל הבנה של כל שכבה
-- **תכנות באסמבלי** - כולל 16 ביט ו-32 ביט, עם הבנה מעמיקה של Protected Mode ו-Paging
-- **שפת C מקצועית** - פוינטרים, ניהול זיכרון, inline assembly, lock-free data structures
-- **הקרנל מבפנים** - scheduler, memory management, VFS, drivers, networking stack
-- **הנדסה הפוכה** - GDB, Ghidra, exploitation, anti-RE techniques
-- **ארכיטקטורת מעבד** - pipeline, cache, branch prediction, out-of-order execution
-- **פרקטי ומעשי** - כל מושג מלווה בקוד עובד ופרויקטים שמחברים הכל יחד
-- **בסיס לקריירה** - הידע הזה הוא יתרון משמעותי בתפקידי סייבר, embedded, פיתוח מערכות הפעלה ו-reverse engineering
-- **250+ שיעורים** שבנויים בצורה מדורגת עם תרגילים ופתרונות
+למפתחים שרוצים לעבור לתכנות low-level, embedded, פיתוח מערכות הפעלה או ביצועים גבוהים, ולמי שמכוון להנדסה הפוכה ולמחקר חולשות (הקורס הוא גם הבסיס הישיר של קורסי מחקר חולשות, פיתוח מערכות ותכנות GPU).
