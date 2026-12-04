@@ -3752,8 +3752,8 @@
 
 
 <h1 id="_1">פתרון פרויקט ממשק למנהל התהליכים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>נתחיל מהחיבור עצמו. התוכנית הבאה היא dashboard מלא לתוכנית <code>supervisor.exe</code> של פרק 4. שומרים אותה בשם <code>dashboard.cpp</code> ומניחים את שני הקבצים באותה תיקייה. הקוד אינו מתקין שירות ואינו משנה הגדרות מערכת.</p>
-<p>הthread ברקע מחזיק את הprocess ואת הjob. הthread של החלון קורא snapshot קטן ומעביר בקשת סיום דרך atomic. כך סגירת handle אינה יכולה להתחרות בקריאה של הממשק לאותו handle.</p>
+<p>נתחיל מהחיבור עצמו. התוכנית הבאה היא dashboard מלא לתוכנית <code>supervisor.exe</code> של פרק 4. שומרים אותה בשם <code>dashboard.cpp</code> ומניחים את שני הקבצים באותה תיקייה. הקוד אינו מתקין שירות ולא משנה הגדרות מערכת.</p>
+<p>ה-thread ברקע מחזיק את ה-process ואת ה-job. ה-thread של החלון קורא snapshot קטן ומעביר בקשת סיום דרך atomic. כך סגירת handle לא יכולה להתחרות בקריאה של הממשק לאותו handle.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#define UNICODE</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#define _UNICODE</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#define WIN32_LEAN_AND_MEAN</span>
@@ -3955,22 +3955,22 @@
 <a id="__codelineno-0-199" name="__codelineno-0-199" href="#__codelineno-0-199"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-0-200" name="__codelineno-0-200" href="#__codelineno-0-200"></a><span class="p">}</span>
 </code></pre></div>
-<p>הבנייה נעשית בDeveloper PowerShell של Visual Studio. בונים גם את <code>supervisor.cpp</code> מפרק 4 באותה תיקייה.</p>
+<p>הבנייה נעשית ב-Developer PowerShell של Visual Studio. בונים גם את <code>supervisor.cpp</code> מפרק 4 באותה תיקייה.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">cl</span> <span class="p">/</span><span class="n">nologo</span> <span class="p">/</span><span class="n">std</span><span class="p">:</span><span class="n">c</span><span class="p">++</span><span class="n">20</span> <span class="p">/</span><span class="n">EHsc</span> <span class="p">/</span><span class="n">W4</span> <span class="p">/</span><span class="n">Zi</span> <span class="n">dashboard</span><span class="p">.</span><span class="nb">cpp </span><span class="n">user32</span><span class="p">.</span><span class="n">lib</span> <span class="p">/</span><span class="n">Fe</span><span class="p">:</span><span class="n">dashboard</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">link</span> <span class="p">/</span><span class="n">DEBUG</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">cl</span> <span class="p">/</span><span class="n">nologo</span> <span class="p">/</span><span class="n">std</span><span class="p">:</span><span class="n">c</span><span class="p">++</span><span class="n">20</span> <span class="p">/</span><span class="n">EHsc</span> <span class="p">/</span><span class="n">W4</span> <span class="p">/</span><span class="n">Zi</span> <span class="n">supervisor</span><span class="p">.</span><span class="nb">cpp </span><span class="p">/</span><span class="n">Fe</span><span class="p">:</span><span class="n">supervisor</span><span class="p">.</span><span class="n">exe</span> <span class="p">/</span><span class="n">link</span> <span class="p">/</span><span class="n">DEBUG</span>
 </code></pre></div>
 <h2 id="_2">למה הסדר הזה חשוב<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>הילד נוצר suspended כדי שלא ייצור ילד משלו לפני שנכנס לjob. כישלון בשיוך דורש cleanup מפורש, כי הjob עדיין אינו הבעלים שלו. אחרי השיוך, סגירת הjob היא רשת ביטחון; היא אינה ראיה שהסיום כבר נצפה.</p>
-<p>הבדיקה של <code>ActiveProcesses</code> נעשית לצד בדיקת הprocess. כאשר שניהם מצביעים על סיום, אפשר לדווח שהעץ שבjob ריק. במקרה של כשל בשאילתה אנחנו מדווחים על אובדן יכולת האבחון. המימוש אינו מאפשר breakaway ולכן ילד רגיל לא אמור לצאת מהjob בדרך הזאת.</p>
-<p>הפרסום <code>done</code> נעשה לפני חזרת הthread ולכן הjoin הבא עדיין יכול להמתין לרגע קצר של cleanup. הוא אינו ממתין לעבודה עצמה, אך גם אינו הבטחה מתמטית לזמן תגובה קשיח. מוצר עם דרישת זמן קשיחה יעביר גם את השלמת הthread דרך מנגנון reap מתאים.</p>
+<p>הילד נוצר suspended כדי שלא ייצור ילד משלו לפני שנכנס ל-job. כישלון בשיוך דורש cleanup מפורש, כי ה-job עדיין הוא לא הבעלים שלו. אחרי השיוך, סגירת ה-job היא רשת ביטחון; היא לא ראיה שהסיום כבר נצפה.</p>
+<p>הבדיקה של <code>ActiveProcesses</code> נעשית לצד בדיקת ה-process. כאשר שניהם מצביעים על סיום, אפשר לדווח שהעץ שב-job ריק. במקרה של כשל בשאילתה אנחנו מדווחים על אובדן יכולת האבחון. המימוש לא מאפשר breakaway ולכן ילד רגיל לא אמור לצאת מה-job בדרך הזאת.</p>
+<p>הפרסום <code>done</code> נעשה לפני חזרת ה-thread ולכן ה-join הבא עדיין יכול להמתין לרגע קצר של cleanup. הוא לא ממתין לעבודה עצמה, אך גם הוא לא הבטחה מתמטית לזמן תגובה קשיח. מוצר עם דרישת זמן קשיחה יעביר גם את השלמת ה-thread דרך מנגנון reap מתאים.</p>
 <p>הדוגמה מקצה strings בעת דיווח. כשל הקצאה בזמן הטיפול בכשל נוסף עשוי לסיים את התהליך. בתרגיל מתקדם מחליפים את ערוץ האבחון במבנה קבוע בגודל ידוע ומדווחים מספרי שגיאה ללא הקצאה. זהו גבול מוצהר של מעטפת הדוגמה, ולא סיבה להתעלם מבעלות התהליכים.</p>
 <h2 id="_3">חיבור האבחון וההפצה<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>הprovider של 10.6 מקבל מזהה הרצה חדש בלחיצה על התחלה. מוסיפים אירועים אחרי יצירת התהליך, אחרי שיוך לjob, בעת בקשת סיום ובפרסום התוצאה. מעבירים את המזהה לsupervisor בארגומנט חדש אחרי שמרחיבים את parser שלו, ולא מוסיפים ארגומנט שהגרסה הישנה אינה מכירה.</p>
-<p>הdump שייך לתהליך שקרס. כדי לחקור worker בלי UI צריך את הPDB של הsupervisor ואת מזהה הבנייה שלו. כדי לחקור המתנה של החלון צריך גם את הdashboard. מאגר הסמלים נשמר לפי build, ולא כקובץ יחיד שנדרס בכל שחרור.</p>
-<p>הפתרון להפצה משתמש בmanifest של 10.10 ובבדיקות 10.9. מוסיפים לחבילה את שני קובצי ההפעלה ומתעדים את nested jobs ואת זמן ההמתנה המרבי. כאשר גרסה חדשה משנה את ארגומנטי הילד, מעדכנים את הזוג יחד או מוסיפים משא ומתן על גרסה.</p>
+<p>ה-provider של 10.6 מקבל מזהה הרצה חדש בלחיצה על התחלה. מוסיפים אירועים אחרי יצירת התהליך, אחרי שיוך ל-job, בעת בקשת סיום ובפרסום התוצאה. מעבירים את המזהה ל-supervisor בארגומנט חדש אחרי שמרחיבים את parser שלו, ולא מוסיפים ארגומנט שהגרסה הישנה לא מכירה.</p>
+<p>ה-dump שייך לתהליך שקרס. כדי לחקור worker בלי UI צריך את ה-PDB של ה-supervisor ואת מזהה הבנייה שלו. כדי לחקור המתנה של החלון צריך גם את ה-dashboard. מאגר הסמלים נשמר לפי build, ולא כקובץ יחיד שנדרס בכל שחרור.</p>
+<p>הפתרון להפצה משתמש ב-manifest של 10.10 ובבדיקות 10.9. מוסיפים לחבילה את שני קובצי ההפעלה ומתעדים את nested jobs ואת זמן ההמתנה המרבי. כאשר גרסה חדשה משנה את ארגומנטי הילד, מעדכנים את הזוג יחד או מוסיפים משא ומתן על גרסה.</p>
 <h2 id="_4">תוצאות שצריך להוכיח אצלכם<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>בהרצה רגילה צפוי exit code אפס של הsupervisor וjob ריק. בסיום כפוי צפוי דיווח <code>Forced</code>, גם אם פעולה מסוימת כבר הספיקה להסתיים לפני שהבקשה נצפתה. בקובץ חסר צפויה שגיאת יצירה בלי child חדש. סגירת חלון בזמן עבודה אמורה להשאיר את לולאת ההודעות פעילה עד לפרסום התוצאה.</p>
-<p>הערכים כאן הם ציפיות לבדיקה, ולא תיעוד של הרצה במחשב שלכם. מצרפים trace משלכם, רשימת handles לפני ואחרי כמה עשרות מחזורים וחקירת תקלה עם סימנים תואמים. את מבחן ההתקנה מבצעים בVM נקייה, ואת חבילת הrelease משאירים ניתנת לשחזור מאותו commit.</p>
+<p>בהרצה רגילה צפוי exit code אפס של ה-supervisor ו-job ריק. בסיום כפוי צפוי דיווח <code>Forced</code>, גם אם פעולה מסוימת כבר הספיקה להסתיים לפני שהבקשה נצפתה. בקובץ חסר צפויה שגיאת יצירה בלי child חדש. סגירת חלון בזמן עבודה אמורה להשאיר את לולאת ההודעות פעילה עד לפרסום התוצאה.</p>
+<p>הערכים כאן הם ציפיות לבדיקה, ולא תיעוד של הרצה במחשב שלכם. מצרפים trace משלכם, רשימת handles לפני ואחרי כמה עשרות מחזורים וחקירת תקלה עם סימנים תואמים. את מבחן ההתקנה מבצעים ב-VM נקייה, ואת חבילת ה-release משאירים ניתנת לשחזור מאותו commit.</p>
 
 
 
@@ -3991,7 +3991,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

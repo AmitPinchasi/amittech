@@ -3780,8 +3780,8 @@
 
 
 <h1 id="_1">פתרון קורוטינות מעל מערכת ההפעלה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>אובייקט מקומי שנוצר בתוך גוף הקורוטינה נשאר חי לאורך ההשהיה. אם מגיעים לסוף הגוף, הוא נהרס כחלק מסיום התחום שלו. אם הבעלים הורס מסגרת מושהית שאין לה משתמש חיצוני, ההרס מנקה גם את האובייקטים החיים במסגרת. ההיתר במקרה הפשוט אינו עובר אוטומטית לפעולת I/O שהגישה כתובות לקרנל.</p>
-<p>הוספת שמירת חריגה ל־promise יכולה להיראות כך; הקטע מחליף את הטיפול בחריגה בתוך promise_type של ההרצאה:</p>
+<p>אובייקט מקומי שנוצר בתוך גוף הקורוטינה נשאר חי לאורך ההשהיה. אם מגיעים לסוף הגוף, הוא נהרס כחלק מסיום התחום שלו. אם הבעלים הורס מסגרת מושהית שאין לה משתמש חיצוני, ההרס מנקה גם את האובייקטים החיים במסגרת. ההיתר במקרה הפשוט לא עובר אוטומטית לפעולת I/O שהגישה כתובות לקרנל.</p>
+<p>הוספת שמירת חריגה ל-promise יכולה להיראות כך; הקטע מחליף את הטיפול בחריגה בתוך promise_type של ההרצאה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">std</span><span class="o">::</span><span class="n">exception_ptr</span><span class="w"> </span><span class="n">error</span><span class="p">;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kt">void</span><span class="w"> </span><span class="nf">unhandled_exception</span><span class="p">()</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
@@ -3796,15 +3796,15 @@
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">        </span><span class="n">std</span><span class="o">::</span><span class="n">rethrow_exception</span><span class="p">(</span><span class="n">handle_</span><span class="p">.</span><span class="n">promise</span><span class="p">().</span><span class="n">error</span><span class="p">);</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="p">}</span>
 </code></pre></div>
-<p>הקטעים דורשים את הכותרת stdexcept בנוסף לכותרות ההרצאה. הם אינם מעבירים בעלות על המסגרת לחריגה. ה־Step ממשיך להחזיק אותה עד destruction, והקריאה ל־result רק מפרסמת את תוצאת הפעולה.</p>
+<p>הקטעים דורשים את הכותרת stdexcept בנוסף לכותרות ההרצאה. הם לא מעבירים בעלות על המסגרת לחריגה. ה-Step ממשיך להחזיק אותה עד destruction, והקריאה ל-result רק מפרסמת את תוצאת הפעולה.</p>
 <h2 id="_2">טבלת החיים המהותית<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>לפני רישום הבקשה, בעל ה־task יכול לבחור לא להתחיל אותה. אחרי כשל הגשה שאינו pending, אין פעולה של מערכת ההפעלה שמחזיקה את הכתובות, ולכן אפשר להמשיך מיד אל await_resume. אחרי הגשה שהתקבלה, המסגרת נשארת עד שה־dispatcher צרך completion.</p>
+<p>לפני רישום הבקשה, בעל ה-task יכול לבחור לא להתחיל אותה. אחרי כשל הגשה שהוא לא pending, אין פעולה של מערכת ההפעלה שמחזיקה את הכתובות, ולכן אפשר להמשיך מיד אל await_resume. אחרי הגשה שהתקבלה, המסגרת נשארת עד שה-dispatcher צרך completion.</p>
 <p>בקשת ביטול אינה מעבר ל"משוחרר". היא מסמנת כוונה ונשארת בתוך המצב הפעיל עד השלמה. כאשר החבילה נצרכה, המנוע מסיר את הבקשה, כותב את התוצאה ומחדש את הקורוטינה. רק לאחר שהקורוטינה סיימה ואין פעולות פעילות שנשענות על המסגרת, הבעלים רשאי להרוס אותה.</p>
 <h2 id="_3">מרוץ ההגשה<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>במנוע בעל thread יחיד, ה־dispatcher אינו פועל בזמן ש־await_suspend מגישה את הקריאה. חבילה יכולה כבר להימצא בתור הקרנל, אבל הקוד שצורך אותה לא ירוץ עד שנחזור ללולאה. לכן כתיבת continuation ורישום הבקשה מסתיימים לפני resume.</p>
-<p>במנוע רב־תהליכוני ההנחה הזו אינה קיימת. נדרש פרוטוקול שמכריע מי אחראי לחדש כאשר completion מתחרה עם סיום ההגשה. המצב והבעלות חייבים למנוע גם חידוש כפול וגם הרס לפני שהצד המגיש סיים להשתמש בשדותיו. הפתרון אינו להשאיר pointer גולמי ולקוות שה־callback איטי יותר.</p>
+<p>במנוע בעל thread יחיד, ה-dispatcher לא פועל בזמן ש-await_suspend מגישה את הקריאה. חבילה יכולה כבר להימצא בתור הקרנל, אבל הקוד שצורך אותה לא ירוץ עד שנחזור ללולאה. לכן כתיבת continuation ורישום הבקשה מסתיימים לפני resume.</p>
+<p>במנוע רב-תהליכוני ההנחה הזו לא קיימת. נדרש פרוטוקול שמכריע מי אחראי לחדש כאשר completion מתחרה עם סיום ההגשה. המצב והבעלות חייבים למנוע גם חידוש כפול וגם הרס לפני שהצד המגיש סיים להשתמש בשדותיו. הפתרון הוא לא להשאיר pointer גולמי ולקוות שה-callback איטי יותר.</p>
 <h2 id="_4">שימוש אחרי חידוש<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>אם הקורוטינה מסתיימת מיד אחרי co_await, משתנה ה־awaiter יכול לסיים את חייו בתוך resume. לכן dispatcher ששומר pointer אליו ומדפיס אחר כך שדה שלו עלול לגשת לאובייקט שכבר אינו חי. המנוע צריך להעתיק מראש את כל מה שנדרש לאחר החידוש, או פשוט לא לגעת בבקשה אחריו.</p>
+<p>אם הקורוטינה מסתיימת מיד אחרי co_await, משתנה ה-awaiter יכול לסיים את חייו בתוך resume. לכן dispatcher ששומר pointer אליו ומדפיס אחר כך שדה שלו עלול לגשת לאובייקט שכבר לא חי. המנוע צריך להעתיק מראש את כל מה שנדרש לאחר החידוש, או פשוט לא לגעת בבקשה אחריו.</p>
 <p>הפרויקט משתמש באפשרות השנייה: הסרת הרישום, כתיבת תוצאה, העתקת coroutine_handle וחידוש כפעולה האחרונה. זו מגבלה קלה לבדיקה שמצמצמת מאוד את מספר מקרי החיים שצריך להוכיח.</p>
 
 
@@ -3826,7 +3826,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

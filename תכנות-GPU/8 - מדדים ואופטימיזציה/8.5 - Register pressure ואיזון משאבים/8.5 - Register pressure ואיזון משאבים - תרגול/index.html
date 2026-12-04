@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תעברו את כל הלולאה של איזון המשאבים במו ידיכם, על שני kernels אמיתיים. תתחילו בקריאת הפלט של -Xptxas -v - מספר האוגרים, ה-shared memory ובייטי...">
+        <meta name="description" content="בתרגול הזה תעבדו על כל לולאת האיזון של register pressure: קריאת הפלט של -Xptxas -v, כפיית spilling ומדידת הנזק שלו, השוואת launchbounds מול -maxrregcount,...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="8.5 - Register pressure ואיזון משאבים - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תעברו את כל הלולאה של איזון המשאבים במו ידיכם, על שני kernels אמיתיים. תתחילו בקריאת הפלט של -Xptxas -v - מספר האוגרים, ה-shared memory ובייטי..." />
+<meta property="og:description" content="בתרגול הזה תעבדו על כל לולאת האיזון של register pressure: קריאת הפלט של -Xptxas -v, כפיית spilling ומדידת הנזק שלו, השוואת launchbounds מול -maxrregcount,..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="8.5 - Register pressure ואיזון משאבים - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תעברו את כל הלולאה של איזון המשאבים במו ידיכם, על שני kernels אמיתיים. תתחילו בקריאת הפלט של -Xptxas -v - מספר האוגרים, ה-shared memory ובייטי..." />
+<meta property="twitter:description" content="בתרגול הזה תעבדו על כל לולאת האיזון של register pressure: קריאת הפלט של -Xptxas -v, כפיית spilling ומדידת הנזק שלו, השוואת launchbounds מול -maxrregcount,..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D/8.5%20-%20Register%20pressure%20%D7%95%D7%90%D7%99%D7%96%D7%95%D7%9F%20%D7%9E%D7%A9%D7%90%D7%91%D7%99%D7%9D%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2294,7 +2294,7 @@
   <a href="#2-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 2 - לכפות דליפה ולמדוד את ההאטה
+        תרגיל 2 - כפיית דליפה ומדידת ההאטה
       
     </span>
   </a>
@@ -2302,10 +2302,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-occupancy-runtime-launch_bounds" class="md-nav__link">
+  <a href="#3-occupancy-launch_bounds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 3 - למדוד occupancy ו-runtime עם launch_bounds
+        תרגיל 3 - מדידת occupancy וזמן ריצה עם launch_bounds
       
     </span>
   </a>
@@ -2316,7 +2316,7 @@
   <a href="#4-throughput" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - למצוא את מספר האוגרים שממקסם throughput
+        תרגיל 4 - סריקה למציאת מספר האוגרים שממקסם throughput
       
     </span>
   </a>
@@ -2327,7 +2327,7 @@
   <a href="#5-ncu-local-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 5 (בונוס) - אימות עם ncu וקריאת סטטיסטיקות local memory
+        תרגיל 5 (בונוס) - אימות ב-ncu וקריאת סטטיסטיקות local memory
       
     </span>
   </a>
@@ -2719,7 +2719,7 @@
   <a href="#2-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 2 - לכפות דליפה ולמדוד את ההאטה
+        תרגיל 2 - כפיית דליפה ומדידת ההאטה
       
     </span>
   </a>
@@ -2727,10 +2727,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-occupancy-runtime-launch_bounds" class="md-nav__link">
+  <a href="#3-occupancy-launch_bounds" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 3 - למדוד occupancy ו-runtime עם launch_bounds
+        תרגיל 3 - מדידת occupancy וזמן ריצה עם launch_bounds
       
     </span>
   </a>
@@ -2741,7 +2741,7 @@
   <a href="#4-throughput" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - למצוא את מספר האוגרים שממקסם throughput
+        תרגיל 4 - סריקה למציאת מספר האוגרים שממקסם throughput
       
     </span>
   </a>
@@ -2752,7 +2752,7 @@
   <a href="#5-ncu-local-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 5 (בונוס) - אימות עם ncu וקריאת סטטיסטיקות local memory
+        תרגיל 5 (בונוס) - אימות ב-ncu וקריאת סטטיסטיקות local memory
       
     </span>
   </a>
@@ -2902,9 +2902,9 @@
   <h1>8.5 - Register pressure ואיזון משאבים - תרגול</h1>
 
 <h2 id="-register-pressure">תרגול - Register pressure ואיזון משאבים<a class="headerlink" href="#-register-pressure" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תעברו את כל הלולאה של איזון המשאבים במו ידיכם, על שני kernels אמיתיים. תתחילו בקריאת הפלט של <code>-Xptxas -v</code> - מספר האוגרים, ה-shared memory ובייטי הדליפה - ותלמדו לזהות kernel בריא מ-kernel לחוץ במבט. אחר כך תכפו דליפה על kernel כבד-אוגרים ותמדדו כמה היא מאטה. משם תיישמו <code>__launch_bounds__</code> ו-<code>-maxrregcount</code> כדי לשנות את מספר האוגרים, ותמדדו את ה-occupancy (עם <code>cudaOccupancyMaxActiveBlocksPerMultiprocessor</code>) ואת ה-runtime. השיא הוא תרגיל 4: תסרקו את מספר האוגרים ותמצאו את הערך שממקסם <strong>throughput</strong> - שכמעט אף פעם אינו הערך שממקסם occupancy. עבדו לפי הסדר; כל תרגיל בונה על קודמו. הריצו על GPU אמיתי; אם אין לכם, השתמשו ב-Google Colab (T4 חינמי) או במכונת ענן (שיעור 0.2). ה-H100 הוא כרטיס הייחוס - המספרים המוחלטים ישתנו על כרטיס אחר, אבל המגמות (ובעיקר סף ה-32 האוגרים ל-occupancy מלא, שהוא ספציפי ל-H100) יישארו.</p>
+<p>בתרגול הזה תעבדו על כל לולאת האיזון של register pressure: קריאת הפלט של <code>-Xptxas -v</code>, כפיית spilling ומדידת הנזק שלו, השוואת <code>__launch_bounds__</code> מול <code>-maxrregcount</code>, וסריקה למציאת מספר האוגרים שממקסם throughput. כרטיס הייחוס הוא H100 (<code>-arch=sm_90a</code>, סף 32 אוגרים ל-100% occupancy), ועל כרטיס אחר פשוט התאימו את דגל הארכיטקטורה (למשל <code>sm_75</code> על T4).</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>צרו קובץ <code>regpressure.cu</code> עם מקרו-הבדיקה, kernel "קליל" (מעט אוגרים) ו-kernel "כבד" (הרבה אוגרים חיים). הקומפילציה (החליפו <code>sm_90a</code> בארכיטקטורה שלכם - למשל <code>sm_75</code> ל-T4):</p>
+<p>צרו קובץ <code>regpressure.cu</code> עם מקרו בדיקת השגיאות ושני kernels - אחד קליל (<code>light</code>) ואחד כבד-אוגרים (<code>heavy</code> עם 64 צוברים חיים במקביל):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-Xptxas<span class="w"> </span>-v<span class="w"> </span>-o<span class="w"> </span>regpressure<span class="w"> </span>regpressure.cu
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
@@ -2949,24 +2949,21 @@
 </code></pre></div>
 <h3 id="1-ptxas-v">תרגיל 1 - קריאת הפלט של ptxas -v<a class="headerlink" href="#1-ptxas-v" title="Permanent link">&para;</a></h3>
 <ol>
-<li>קמפלו את <code>regpressure.cu</code> עם <code>-Xptxas -v</code> (השורה בהכנה). ה-nvcc ידפיס בלוק <code>ptxas info</code> נפרד לכל אחד משני ה-kernels.</li>
-<li>עבור <strong>כל</strong> kernel רשמו שלושה מספרים: <code>Used ___ registers</code>, כמות <code>smem</code> (אם מופיעה), וכמות <code>spill stores</code> / <code>spill loads</code>.</li>
-<li>לפי טבלת ה-occupancy מההרצאה (H100: 32 אוגרים = 100%, 64 = 50%, 128 = 25% ...), אמדו את ה-occupancy המקסימלי שכל kernel מאפשר <strong>מבחינת אוגרים בלבד</strong>.</li>
-<li>איזה מהשניים "בריא" ואיזה "לחוץ"? האם ל-<code>heavy</code> יש כבר דליפה במצב הזה (בלי שום דגל הגבלה)?</li>
+<li>קמפלו את <code>regpressure.cu</code> עם <code>-Xptxas -v</code>. שימו לב שפלט <code>ptxas</code> נכתב ל-<code>stderr</code> (להפניה לקובץ השתמשו ב-<code>2&gt;</code>).</li>
+<li>לכל אחד משני ה-kernels רשמו שלושה נתונים: <code>Used ___ registers</code>, כמות <code>smem</code> (אם קיימת), ובייטי <code>spill stores</code> / <code>spill loads</code>.</li>
+<li>לפי טבלת ה-occupancy מההרצאה (עיגול של <code>32 * R</code> כלפי מעלה לכפולה של 256, וחלוקת <code>65,536</code> בתוצאה), חשבו את ה-occupancy המקסימלי שכל kernel מאפשר מבחינת אוגרים בלבד.</li>
+<li>האם ל-<code>heavy</code> יש spilling כבר במצב ברירת המחדל (בלי דגלי הגבלה), או שהוא לחוץ רק מבחינת occupancy?</li>
 </ol>
-<p>רמז: הפלט הולך ל-stderr, אז אם אתם מפנים אותו לקובץ השתמשו ב-<code>2&gt;</code>. שלושת המספרים החשובים הם registers, spill stores ו-spill loads. אם spill stores/loads שווים 0 - אין דליפה. חשבו occupancy כ-<code>floor(65536 / ceil(32*R/256)*256) / 64</code>. ה-<code>light</code> צריך לצאת עם ~16 אוגרים; ה-<code>heavy</code> עם עשרות רבות של אוגרים (המספר המדויק תלוי בגרסת ה-compiler).</p>
-<h3 id="2-">תרגיל 2 - לכפות דליפה ולמדוד את ההאטה<a class="headerlink" href="#2-" title="Permanent link">&para;</a></h3>
+<h3 id="2-">תרגיל 2 - כפיית דליפה ומדידת ההאטה<a class="headerlink" href="#2-" title="Permanent link">&para;</a></h3>
 <ol>
-<li>הוסיפו ל-<code>main</code> קוד שמריץ את <code>heavy</code> על מערך גדול (למשל <code>n = 4M</code>), עם block של 256 threads, ומודד את הזמן עם <code>cudaEvent</code> (חימום + מינימום על 20 חזרות), כפי שעשינו בשיעורים קודמים.</li>
-<li>קמפלו <strong>בלי</strong> הגבלת אוגרים ומדדו את הזמן. רשמו גם את מספר האוגרים ובייטי הדליפה מ-<code>-Xptxas -v</code>.</li>
-<li>קמפלו שוב עם <code>-maxrregcount=32</code>, שכופה תקרה של 32 אוגרים ל-thread. הסתכלו שוב ב-<code>-Xptxas -v</code>: כמה בייטי <code>spill stores</code> / <code>spill loads</code> יש עכשיו? כמה אוגרים נרשמו?</li>
-<li>מדדו את הזמן של הגרסה עם <code>-maxrregcount=32</code> והשוו לזמן מסעיף 2. מה קרה ל-runtime, למרות שה-occupancy אמור היה <strong>לעלות</strong>?</li>
-<li>הסבירו את הפרדוקס: איך ייתכן ש-occupancy גבוה יותר הביא runtime גרוע יותר?</li>
+<li>הוסיפו ל-<code>main</code> הרצה של <code>heavy</code> על <code>n = 4M</code> floats עם <code>block = 256</code> ומדידת זמן עם <code>cudaEvent</code> (חימום + מינימום על 20 חזרות).</li>
+<li>קמפלו גרסה אחת בלי הגבלת אוגרים ומדדו את הזמן, תוך תיעוד האוגרים ובייטי הדליפה מ-<code>-Xptxas -v</code>.</li>
+<li>קמפלו גרסה שנייה עם <code>-maxrregcount=32</code>. כמה אוגרים וכמה בייטי <code>spill stores</code> / <code>spill loads</code> מופיעים עכשיו?</li>
+<li>השוו את זמן הריצה של שתי הגרסאות. איך ייתכן שהגרסה עם ה-occupancy הגבוה יותר רצה לאט בהרבה?</li>
 </ol>
-<p>רמז: תצטרכו שתי קומפילציות נפרדות (או שני קבצי הרצה) - אחת בלי הדגל ואחת עם <code>-maxrregcount=32</code>. הדליפה יורדת ל-local memory שהוא בעצם GPU RAM איטי (ראו ההרצאה). הביטו במספרי הדליפה: הם קפצו מ-0 (או מעט) לכמה מאות בייטים. כל ערך שדלף הפך גישת-אוגר-כמעט-חינם לגישת-זיכרון-של-מאות-מחזורים. זו הדגמה שהורדת אוגרים נמוך מדי היא הרסנית.</p>
-<h3 id="3-occupancy-runtime-launch_bounds">תרגיל 3 - למדוד occupancy ו-runtime עם launch_bounds<a class="headerlink" href="#3-occupancy-runtime-launch_bounds" title="Permanent link">&para;</a></h3>
+<h3 id="3-occupancy-launch_bounds">תרגיל 3 - מדידת occupancy וזמן ריצה עם launch_bounds<a class="headerlink" href="#3-occupancy-launch_bounds" title="Permanent link">&para;</a></h3>
 <ol>
-<li>הוסיפו לקוד פונקציה שמדפיסה את ה-occupancy התיאורטי של kernel נתון באמצעות ה-Runtime API:</li>
+<li>הוסיפו ל-<code>regpressure.cu</code> פונקציית עזר שמדפיסה את ה-occupancy התיאורטי דרך ה-Runtime API:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kt">void</span><span class="w"> </span><span class="nf">reportOccupancy</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">kernel</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">threadsPerBlock</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">maxBlocks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
@@ -2980,20 +2977,19 @@
 <a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">}</span>
 </code></pre></div>
 <ol>
-<li>צרו גרסה שנייה של ה-kernel הכבד עם <code>__launch_bounds__</code>, למשל:</li>
+<li>צרו גרסה שנייה <code>heavy_lb</code> עם גוף זהה ל-<code>heavy</code> והצהרה <code>__launch_bounds__(256, 8)</code>:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__launch_bounds__</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">heavy_lb</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* body identical to heavy */</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
 <ol>
-<li>קראו ל-<code>reportOccupancy</code> עבור <code>heavy</code> (המקורי) ועבור <code>heavy_lb</code>, שניהם עם <code>threadsPerBlock = 256</code>. מדדו גם את מספר האוגרים של שניהם ב-<code>-Xptxas -v</code>.</li>
-<li>מדדו את ה-runtime של שני ה-kernels על אותו קלט. רשמו טבלה: kernel, אוגרים ל-thread, occupancy, runtime.</li>
-<li>האם <code>heavy_lb</code> הגיע ל-occupancy הגבוה יותר שכיוונתם אליו? האם ה-runtime שלו טוב או רע יותר מ-<code>heavy</code>? מה זה מלמד?</li>
+<li>קראו ל-<code>reportOccupancy</code> עבור <code>heavy</code> ועבור <code>heavy_lb</code> עם <code>threadsPerBlock = 256</code>, ובדקו את מספר האוגרים והדליפה של שניהם ב-<code>-Xptxas -v</code>.</li>
+<li>מדדו את זמן הריצה של שני ה-kernels על אותו קלט ורכזו בטבלה: kernel, אוגרים ל-thread, occupancy וזמן ריצה.</li>
+<li>האם <code>heavy_lb</code> הגיע ל-100% occupancy, ומה קרה לזמן הריצה שלו בהשוואה ל-<code>heavy</code>?</li>
 </ol>
-<p>רמז: <code>__launch_bounds__(256, 8)</code> על H100 מכוון ל-<code>65536 / (256*8) = 32</code> אוגרים ל-thread, כלומר occupancy מלא. שימו לב אם זה גרם לדליפה (הסתכלו ב-<code>-Xptxas -v</code> על <code>heavy_lb</code>). ה-<code>cudaOccupancyMaxActiveBlocksPerMultiprocessor</code> מחזיר occupancy תיאורטי מהאוגרים וה-smem; זה בדיוק המספר מטבלת ההרצאה. אם ה-runtime של הגרסה עם ה-occupancy הגבוה גרוע יותר - זו התובנה של השיעור.</p>
-<h3 id="4-throughput">תרגיל 4 - למצוא את מספר האוגרים שממקסם throughput<a class="headerlink" href="#4-throughput" title="Permanent link">&para;</a></h3>
+<h3 id="4-throughput">תרגיל 4 - סריקה למציאת מספר האוגרים שממקסם throughput<a class="headerlink" href="#4-throughput" title="Permanent link">&para;</a></h3>
 <ol>
-<li>כתבו סקריפט bash שסורק ערכי <code>-maxrregcount</code> שונים, מקמפל את <code>regpressure.cu</code> מחדש לכל ערך, ומריץ את מדידת ה-<code>heavy</code>:</li>
+<li>הריצו סקריפט bash שסורק ערכי <code>-maxrregcount</code> ומודד את <code>heavy</code> בכל ערך:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">for</span><span class="w"> </span>R<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="m">24</span><span class="w"> </span><span class="m">28</span><span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="m">48</span><span class="w"> </span><span class="m">64</span><span class="w"> </span><span class="m">96</span><span class="w"> </span><span class="m">128</span><span class="w"> </span><span class="m">168</span><span class="w"> </span><span class="m">255</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-maxrregcount<span class="o">=</span><span class="nv">$R</span><span class="w"> </span>-o<span class="w"> </span>rp_<span class="nv">$R</span><span class="w"> </span>regpressure.cu<span class="w"> </span><span class="m">2</span>&gt;/dev/null
@@ -3002,25 +2998,22 @@
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">done</span>
 </code></pre></div>
 <ol>
-<li>לכל ערך, אספו שלושה מספרים: אוגרים ל-thread בפועל (מ-<code>-Xptxas -v</code>), occupancy (מתרגיל 3), ו-runtime.</li>
-<li>שרטטו (או תארו במילים) את ה-runtime כפונקציה של מספר האוגרים. איפה המינימום?</li>
-<li>סמנו את שני הקצוות: בקצה הנמוך (מעט אוגרים) - מה מאט? בקצה הגבוה (הרבה אוגרים) - מה מאט?</li>
-<li>מצאו את <strong>מספר האוגרים שממקסם throughput</strong>. האם הוא זהה למספר שממקסם occupancy (הקצה הנמוך)? הסבירו למה לא.</li>
+<li>אספו לכל נקודה את מספר האוגרים בפועל (מ-<code>-Xptxas -v</code>), ה-occupancy (מתרגיל 3) וזמן הריצה.</li>
+<li>תארו את צורת עקומת זמן הריצה כפונקציה של מספר האוגרים וציינו איפה המינימום.</li>
+<li>מה מאט בקצה השמאלי (מעט אוגרים), ומה מאט בקצה הימני (הרבה אוגרים)?</li>
+<li>האם מספר האוגרים שממקסם throughput זהה למספר שממקסם occupancy?</li>
 </ol>
-<p>רמז: הצפי הוא עקומת "U" (או "בטן"): מעט מדי אוגרים -&gt; דליפה -&gt; איטי; יותר מדי אוגרים -&gt; occupancy נמוך -&gt; latency לא מוסתר -&gt; איטי; ובאמצע נקודת-מתיקות. הנקודה המיטבית כמעט אף פעם אינה בקצה ה-occupancy המרבי (24-32 אוגרים), כי שם יש דליפה. זו בדיוק המסקנה: מודדים throughput, לא occupancy. ודאו שהמדידה כוללת חימום ומינימום על כמה חזרות.</p>
-<h3 id="5-ncu-local-memory">תרגיל 5 (בונוס) - אימות עם ncu וקריאת סטטיסטיקות local memory<a class="headerlink" href="#5-ncu-local-memory" title="Permanent link">&para;</a></h3>
+<h3 id="5-ncu-local-memory">תרגיל 5 (בונוס) - אימות ב-ncu וקריאת סטטיסטיקות local memory<a class="headerlink" href="#5-ncu-local-memory" title="Permanent link">&para;</a></h3>
 <ol>
-<li>הריצו את הפרופיילר על שתי הגרסאות מתרגיל 2 (בלי הגבלה, ועם <code>-maxrregcount=32</code>):</li>
+<li>הריצו <code>ncu</code> על שתי הגרסאות מתרגיל 2 (בלי הגבלה ועם <code>-maxrregcount=32</code>):</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ncu<span class="w"> </span>--set<span class="w"> </span>full<span class="w"> </span>--kernel-name<span class="w"> </span>heavy<span class="w"> </span>./regpressure
 </code></pre></div>
 <ol>
-<li>אתרו בפלט את המדדים: "Registers Per Thread", "Achieved Occupancy", ו-"Local Memory" (או סטטיסטיקות ה-spill). איך הם משתנים בין שתי הגרסאות?</li>
-<li>הסתכלו בסעיף סיבות ה-stall (Warp State). בגרסה שדולפת, האם עולה <code>Stall Long Scoreboard</code> (המתנה לזיכרון גלובלי, שאליו הלכה הדליפה)?</li>
-<li>הצליבו: הגרסה עם ה-occupancy הגבוה (המוגבל ל-32) - האם ה-throughput שלה (Compute / Memory Throughput) באמת גבוה יותר? קשרו למסקנה מתרגיל 4.</li>
-<li>(רשות) הריצו גם על <code>heavy_lb</code> מתרגיל 3, וודאו שה"Registers Per Thread" ו-"Achieved Occupancy" מתאימים לחישוב התיאורטי מתרגיל 3.</li>
+<li>השוו בין שתי הגרסאות את המדדים <code>Registers Per Thread</code>, <code>Achieved Occupancy</code>, <code>Local Memory</code> ו-<code>Compute (SM) Throughput</code>.</li>
+<li>בדקו ב-Warp State Statistics מה קרה ל-<code>Stall Long Scoreboard</code> בגרסה שדולפת, והסבירו למה דווקא המדד הזה קפץ.</li>
+<li>אופציונלי: הריצו גם על <code>heavy_lb</code> מתרגיל 3 ובדקו שה-<code>Registers Per Thread</code> וה-<code>Achieved Occupancy</code> מתאימים לחישוב התיאורטי.</li>
 </ol>
-<p>רמז: <code>ncu</code> מדווח "Registers Per Thread" ישירות - השוו למספר מ-<code>-Xptxas -v</code> (הם צריכים להתאים). "Achieved Occupancy" הוא ה-occupancy בפועל בזמן ריצה, שעשוי להיות נמוך מהתיאורטי. הדליפה מופיעה כתעבורה ל-local memory ולרוב מרימה את <code>Stall Long Scoreboard</code>, כי local memory יושב ב-GPU RAM. זה מאשש מהמדידה את כל הסיפור של ההרצאה: אותו kernel, occupancy גבוה יותר, אבל throughput נמוך יותר בגלל הדליפה.</p>
 
 
 
@@ -3041,7 +3034,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

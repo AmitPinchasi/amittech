@@ -2310,7 +2310,7 @@
   <span class="md-ellipsis">
     
   
-    אבטחה בקרנל - kernel security
+    6.11 - אבטחה בקרנל - הרצאה
   
 
     
@@ -3705,7 +3705,7 @@
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>55f7a8400000-55f7a8401000 r--p ... /usr/bin/cat
 </code></pre></div><br />
 זה ASLR בפעולה - כל הרצה של תוכנית מקבלת כתובות שונות.</p>
-<p><strong>ג. capabilities של הprocess:</strong><br />
+<p><strong>ג. capabilities של ה-process:</strong><br />
 משתמש רגיל יראה:<br />
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>CapEff: 0000000000000000
 </code></pre></div><br />
@@ -3726,9 +3726,9 @@
 <h2 id="2-capabilities">תרגיל 2 - capabilities<a class="headerlink" href="#2-capabilities" title="Permanent link">&para;</a></h2>
 <p><strong>א. ההבדל בין סטי capabilities:</strong></p>
 <ul>
-<li><strong>CapInh (inherited)</strong> - capabilities שעוברות בירושה ל-exec(). אם capability נמצאת גם ב-inherited של הprocess וגם ב-permitted של הקובץ, היא תהיה פעילה בprocess החדש.</li>
-<li><strong>CapPrm (permitted)</strong> - הסט המקסימלי של capabilities שהprocess <strong>יכול</strong> להפעיל. הוא יכול "להדליק" capability ב-effective רק אם היא קיימת ב-permitted.</li>
-<li><strong>CapEff (effective)</strong> - ה-capabilities ש<strong>פעילות כרגע</strong>. אלה ה-capabilities שהקרנל באמת בודק כשהprocess מנסה לבצע פעולה פריבילגית.</li>
+<li><strong>CapInh (inherited)</strong> - capabilities שעוברות בירושה ל-exec(). אם capability נמצאת גם ב-inherited של ה-process וגם ב-permitted של הקובץ, היא תהיה פעילה ב-process החדש.</li>
+<li><strong>CapPrm (permitted)</strong> - הסט המקסימלי של capabilities שה-process <strong>יכול</strong> להפעיל. הוא יכול "להדליק" capability ב-effective רק אם היא קיימת ב-permitted.</li>
+<li><strong>CapEff (effective)</strong> - ה-capabilities ש<strong>פעילות כרגע</strong>. אלה ה-capabilities שהקרנל באמת בודק כשה-process מנסה לבצע פעולה פריבילגית.</li>
 <li><strong>CapBnd (bounding set)</strong> - הגבלה עליונה. capability שלא נמצאת ב-bounding set <strong>לא יכולה להיכנס</strong> ל-permitted, גם לא דרך exec() של קובץ עם capabilities.</li>
 </ul>
 <p><strong>ב. הרצת nginx על פורט 80 בלי root:</strong></p>
@@ -3737,7 +3737,7 @@
 </code></pre></div>
 <p>זה נותן את CAP_NET_BIND_SERVICE בסט ה-effective ו-permitted של הקובץ. כשמשתמש רגיל מריץ את nginx, הוא יקבל רק את ה-capability הזו - לא את כל כוחות ה-root.</p>
 <p><strong>ג. CAP_SYS_ADMIN - "the new root":</strong></p>
-<p>CAP_SYS_ADMIN היא capability "סל זבל" שכוללת הרבה מאוד פעולות שלא קיבלו capability ייעודית. היא מאפשרת:<br />
+<p>היכולת <code>CAP_SYS_ADMIN</code> היא capability "סל זבל" שכוללת הרבה מאוד פעולות שלא קיבלו capability ייעודית. היא מאפשרת:<br />
 - mount/umount<br />
 - שינוי hostname<br />
 - שימוש ב-ioctl ספציפיים<br />
@@ -3749,13 +3749,13 @@
 - <code>read</code> (מספר 0)<br />
 - <code>write</code> (מספר 1)<br />
 - <code>exit_group</code> (מספר 231)</p>
-<p>כל syscall אחר יגרום להריגת הprocess (SECCOMP_RET_KILL).</p>
+<p>כל syscall אחר יגרום להריגת ה-process (SECCOMP_RET_KILL).</p>
 <p><strong>ב. מה יקרה בשורה A (fopen)?</strong></p>
-<p><code>fopen</code> קורא בפנים ל-<code>open</code> syscall (או <code>openat</code>). ה-syscall הזה <strong>לא מותר</strong> במסנן. התוצאה: הקרנל שולח SIGKILL לprocess, והוא נהרג <strong>מיד</strong>.</p>
+<p>הפונקציה <code>fopen</code> קוראת בפנים ל-<code>open</code> syscall (או <code>openat</code>). ה-syscall הזה <strong>לא מותר</strong> במסנן. התוצאה: הקרנל שולח SIGKILL ל-process, והוא נהרג <strong>מיד</strong>.</p>
 <p><strong>ג. האם שורה B תתבצע?</strong></p>
-<p><strong>לא.</strong> הprocess נהרג בשורה A. הוא לא מגיע לשורה B. seccomp עם SECCOMP_RET_KILL הורג את הprocess מיד כשה-syscall הלא מורשה נקרא.</p>
+<p><strong>לא.</strong> ה-process נהרג בשורה A. הוא לא מגיע לשורה B. seccomp עם SECCOMP_RET_KILL הורג את ה-process מיד כשה-syscall הלא מורשה נקרא.</p>
 <p><strong>ד. PR_SET_NO_NEW_PRIVS:</strong></p>
-<p>הדגל הזה מבטיח שהprocess (וצאצאיו) <strong>לא יוכלו לקבל הרשאות חדשות</strong>. למשל, exec() של קובץ setuid לא ייתן הרשאות root.</p>
+<p>הדגל הזה מבטיח שה-process (וצאצאיו) <strong>לא יוכלו לקבל הרשאות חדשות</strong>. למשל, exec() של קובץ setuid לא ייתן הרשאות root.</p>
 <p>זה נדרש לפני seccomp כי בלעדיו, process יכול:<br />
 1. להתקין מסנן seccomp<br />
 2. לעשות exec() לתוכנית setuid שרצה כ-root<br />
@@ -3765,17 +3765,17 @@
 <p><strong>א. PID namespace:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sudo<span class="w"> </span>unshare<span class="w"> </span>--pid<span class="w"> </span>--fork<span class="w"> </span>--mount-proc<span class="w"> </span>bash
 </code></pre></div>
-<p>בתוך ה-shell החדש, <code>ps aux</code> מראה <strong>רק את bash ו-ps עצמו</strong>. כל שאר הprocesses במערכת לא נראים.</p>
+<p>בתוך ה-shell החדש, <code>ps aux</code> מראה <strong>רק את bash ו-ps עצמו</strong>. כל שאר ה-processes במערכת לא נראים.</p>
 <p>הסיבה: יצרנו PID namespace חדש. bash הוא PID 1 בתוך ה-namespace הזה (כמו init). הוא רואה רק processes שנוצרו בתוך ה-namespace. הדגל <code>--mount-proc</code> מרכיב /proc מחדש בתוך ה-namespace, כך ש-ps קורא מה-/proc החדש.</p>
 <p><strong>ב. Network namespace:</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>unshare<span class="w"> </span>--net<span class="w"> </span>bash
 </code></pre></div>
-<p><code>ip addr</code> מראה <strong>רק את lo (loopback)</strong>. אין eth0, wlan0, או כל interface רשת אחר.</p>
+<p>הפקודה <code>ip addr</code> מראה <strong>רק את lo (loopback)</strong>. אין eth0, wlan0, או כל interface רשת אחר.</p>
 <p>לא ניתן לגלוש לאינטרנט - אין interface רשת שמחובר לעולם החיצון. כדי שזה יעבוד, צריך ליצור veth pair ולחבר אותו ל-bridge ב-namespace הראשי (זה מה ש-Docker עושה).</p>
 <p><strong>ג. User namespaces ואבטחת קונטיינרים:</strong></p>
 <p>ב-user namespace, UID 0 בתוך הקונטיינר <strong>ממופה</strong> ל-UID אחר (למשל 65534) בחוץ. זה אומר:</p>
 <ul>
-<li>בתוך הקונטיינר: הprocess חושב שהוא root ויכול לעשות הכל (בתוך ה-namespace)</li>
+<li>בתוך הקונטיינר: ה-process חושב שהוא root ויכול לעשות הכל (בתוך ה-namespace)</li>
 <li>בחוץ: אם הוא מצליח "לברוח" מהקונטיינר, הוא משתמש רגיל ללא הרשאות</li>
 </ul>
 <p>זה שכבת הגנה קריטית - container escape שהיה נותן root, עכשיו נותן רק משתמש רגיל.</p>
@@ -3785,7 +3785,7 @@
 <li><strong>הגבלת 512MB זיכרון</strong> - cgroups (memory controller)</li>
 <li><strong>לא יכול לקרוא ל-reboot()</strong> - seccomp (חוסם את ה-syscall) ו/או capabilities (חסר CAP_SYS_BOOT)</li>
 <li><strong>כתובת IP משלו</strong> - Network namespace</li>
-<li><strong>root בקונטיינר לא יכול לטעון מודולים</strong> - capabilities (חסר CAP_SYS_MODULE). גם user namespace תורם - root בקונטיינר אינו root אמיתי.</li>
+<li><strong>root בקונטיינר לא יכול לטעון מודולים</strong> - capabilities (חסר CAP_SYS_MODULE). גם user namespace תורם - root בקונטיינר לא root אמיתי.</li>
 </ol>
 <h2 id="5-">תרגיל 5 - ניתוח חולשות<a class="headerlink" href="#5-" title="Permanent link">&para;</a></h2>
 <h3 id="-buffer-overflow">קטע א - buffer overflow<a class="headerlink" href="#-buffer-overflow" title="Permanent link">&para;</a></h3>
@@ -3802,10 +3802,10 @@
 <h3 id="-use-after-free">קטע ב - use-after-free<a class="headerlink" href="#-use-after-free" title="Permanent link">&para;</a></h3>
 <p><strong>החולשה:</strong> אם <code>device_close</code> נקרא (ומשחרר את ה-device) ואז <code>device_read</code> נקרא (שמנסה לקרוא מה-device), יש גישה לזיכרון שכבר שוחרר.</p>
 <p><strong>ניצול:</strong><br />
-1. הprocess A פותח את ה-device<br />
-2. הprocess A סוגר את ה-device (kfree)<br />
+1. ה-process A פותח את ה-device<br />
+2. ה-process A סוגר את ה-device (kfree)<br />
 3. תוקף מקצה אובייקט slab באותו גודל - הוא מקבל את אותו הזיכרון!<br />
-4. הprocess A קורא מה-device - קורא את הנתונים של התוקף<br />
+4. ה-process A קורא מה-device - קורא את הנתונים של התוקף<br />
 5. או גרוע יותר: אם <code>cleanup</code> function pointer נדרס, ה-release הבא מפעיל קוד של התוקף</p>
 <p><strong>תיקון:</strong> לבדוק ב-device_read שה-refcount עדיין חיובי, או להשתמש ב-kref_get/kref_put נכון כך שהאובייקט לא ישוחרר כל עוד יש readers.</p>
 <p><strong>מנגנוני הגנה:</strong><br />
@@ -3848,7 +3848,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

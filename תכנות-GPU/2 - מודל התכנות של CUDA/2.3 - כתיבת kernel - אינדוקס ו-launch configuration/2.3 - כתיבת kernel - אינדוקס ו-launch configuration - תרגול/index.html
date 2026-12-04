@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תכתבו את כפל המטריצות (matmul) הנאיבי, ה-kernel שילווה את כל הקורס. תריצו אותו, תאמתו אותו מול רפרנס CPU, תמדדו את מהירותו ותחשבו כמה GFLOP/s...">
+        <meta name="description" content="בתרגול הזה תממשו את כפל המטריצות הנאיבי (mm), תאמתו אותו מול רפרנס CPU, ותמדדו כמה GFLOP/s הוא מוציא מהכרטיס. משם תוכיחו במספרים מול נקודת המפנה (ridge...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="2.3 - כתיבת kernel - אינדוקס ו-launch configuration - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תכתבו את כפל המטריצות (matmul) הנאיבי, ה-kernel שילווה את כל הקורס. תריצו אותו, תאמתו אותו מול רפרנס CPU, תמדדו את מהירותו ותחשבו כמה GFLOP/s..." />
+<meta property="og:description" content="בתרגול הזה תממשו את כפל המטריצות הנאיבי (mm), תאמתו אותו מול רפרנס CPU, ותמדדו כמה GFLOP/s הוא מוציא מהכרטיס. משם תוכיחו במספרים מול נקודת המפנה (ridge..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="2.3 - כתיבת kernel - אינדוקס ו-launch configuration - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תכתבו את כפל המטריצות (matmul) הנאיבי, ה-kernel שילווה את כל הקורס. תריצו אותו, תאמתו אותו מול רפרנס CPU, תמדדו את מהירותו ותחשבו כמה GFLOP/s..." />
+<meta property="twitter:description" content="בתרגול הזה תממשו את כפל המטריצות הנאיבי (mm), תאמתו אותו מול רפרנס CPU, ותמדדו כמה GFLOP/s הוא מוציא מהכרטיס. משם תוכיחו במספרים מול נקודת המפנה (ridge..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration/2.3%20-%20%D7%9B%D7%AA%D7%99%D7%91%D7%AA%20kernel%20-%20%D7%90%D7%99%D7%A0%D7%93%D7%95%D7%A7%D7%A1%20%D7%95-launch%20configuration%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2920,9 +2920,10 @@
   <h1>2.3 - כתיבת kernel - אינדוקס ו-launch configuration - תרגול</h1>
 
 <h2 id="-kernel-launch-configuration">תרגול - כתיבת kernel - אינדוקס ו-launch configuration<a class="headerlink" href="#-kernel-launch-configuration" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תכתבו את כפל המטריצות (matmul) הנאיבי, ה-kernel שילווה את כל הקורס. תריצו אותו, תאמתו אותו מול רפרנס CPU, תמדדו את מהירותו ותחשבו כמה GFLOP/s הוצאתם מהכרטיס. ואז - החלק החשוב - תוכיחו במספרים, מול נקודת המפנה (ridge point) של ה-H100, שה-kernel הזה memory-bound ולעולם לא ינצל את ה-GPU. לבסוף תהפכו אותו ל-kernel נייד עם לולאת grid-stride שעובד לכל <code>N</code> ולכל תצורת launch, ותתנסו בבחירת גודל ה-block. עבדו לפי הסדר - כל תרגיל נשען על הקודם. הריצו על GPU אמיתי; אם אין לכם, השתמשו ב-Google Colab (T4 חינמי) או במכונת ענן, כפי שראינו בשיעור 0.2. ה-H100 הוא כרטיס הייחוס, אך כל תרגיל ירוץ על כל GPU של NVIDIA (החליפו את <code>-arch</code>).</p>
+<p>בתרגול הזה תממשו את כפל המטריצות הנאיבי (<code>mm</code>), תאמתו אותו מול רפרנס CPU, ותמדדו כמה GFLOP/s הוא מוציא מהכרטיס. משם תוכיחו במספרים מול נקודת המפנה (ridge point) של ה-H100 למה ה-kernel הזה memory-bound, תהפכו אותו לגרסת grid-stride ניידת לכל <code>N</code>, ותבדקו איך גודל הבלוק משפיע על המדידה.</p>
+<p>הריצו על GPU אמיתי של NVIDIA (מקומי או Google Colab עם T4; החליפו את דגל <code>-arch</code> לפי הכרטיס שלכם).</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>צרו קובץ <code>matmul.cu</code> עם השלד הבא. הוא כולל את מקרו <code>CUDA_CHECK</code>, רפרנס CPU, את ה-kernel הנאיבי, ומדידת זמן עם <code>cudaEvent</code>. חלק מהשורות מסומנות ב-<code>// TODO</code> - תשלימו אותן בתרגילים.</p>
+<p>צרו קובץ <code>matmul.cu</code> עם השלד הבא, הכולל את <code>CUDA_CHECK</code>, רפרנס CPU ומדידת זמן בעזרת <code>cudaEvent</code>. את קטעי ה-<code>// TODO</code> תשלימו במהלך התרגילים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdlib&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cmath&gt;</span>
@@ -2999,7 +3000,7 @@
 <a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a><span class="p">}</span>
 </code></pre></div>
-<p>הקומפילציה לאורך התרגול (החליפו <code>sm_90a</code> בארכיטקטורה שלכם - למשל <code>sm_75</code> ל-T4):</p>
+<p>קומפילציה (החליפו <code>sm_90a</code> בהתאם לכרטיס שלכם, למשל <code>sm_75</code> ל-T4):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-o<span class="w"> </span>matmul<span class="w"> </span>matmul.cu
 </code></pre></div>
 <p>לבירור ה-compute capability של הכרטיס:</p>
@@ -3007,60 +3008,53 @@
 </code></pre></div>
 <h3 id="1-kernel">תרגיל 1 - מימוש ה-kernel הנאיבי<a class="headerlink" href="#1-kernel" title="Permanent link">&para;</a></h3>
 <ol>
-<li>השלימו את גוף ה-kernel <code>mm</code>: חשבו <code>row</code> מציר ה-y ו-<code>col</code> מציר ה-x לפי הנוסחה <code>blockIdx.* * blockDim.* + threadIdx.*</code>.</li>
-<li>הוסיפו שומר גבולות <code>if (row &lt; N &amp;&amp; col &lt; N)</code> והריצו לולאת <code>k</code> שסוכמת <code>A[row*N + k] * B[k*N + col]</code> לתוך <code>sum</code>, ואז כתבו <code>C[row*N + col] = sum</code>.</li>
-<li>קמפלו והריצו. ודאו שהתוכנית לא קורסת ושמודפס זמן ה-kernel.</li>
-<li>הריצו תחילה עם <code>N = 4</code> (מטריצה קטנה) והדפיסו את <code>h_C</code> איבר-איבר. עם <code>A</code> מלא באחדות ו-<code>B</code> מלא בשתיים, כל איבר של <code>C</code> צריך להיות <code>N * (1*2) = 2N</code>. בדקו שקיבלתם <code>2*4 = 8</code> בכל איבר.</li>
+<li>השלימו את <code>mm</code>: חשבו <code>row</code> מציר <code>y</code> ו-<code>col</code> מציר <code>x</code> באמצעות <code>blockIdx.* * blockDim.* + threadIdx.*</code>.</li>
+<li>הוסיפו שומר גבולות <code>if (row &lt; N &amp;&amp; col &lt; N)</code>, סכמו בלולאה על <code>k</code> את <code>A[row*N + k] * B[k*N + col]</code> לתוך <code>sum</code>, וכתבו <code>C[row*N + col] = sum</code>.</li>
+<li>קמפלו והריצו כדי לוודא שהתוכנית מסיימת תקין ומדפיסה זמן ריצה.</li>
+<li>בדקו קודם עם <code>N = 4</code> והדפיסו את כל איברי <code>h_C</code>. כש-<code>A</code> מלא באחדות ו-<code>B</code> בשתיים, כל איבר ב-<code>C</code> צריך להיות <code>2 * N = 8</code>.</li>
 </ol>
-<p>רמז: זהו בדיוק ה-kernel מההרצאה. שימו לב שהעמודה <code>col</code> באה מציר ה-x וה-שורה <code>row</code> מציר ה-y - זו המוסכמה הטבעית כי ציר x של ה-grid הוא הממד ה"מהיר" (הרציף בזיכרון), ובמטריצה row-major העמודות הן הממד הרציף. אם קיבלתם transpose או תוצאות שגויות בשוליים, בדקו את השיטוח <code>row*N + col</code> ואת שומר הגבולות.</p>
 <h3 id="2-cpu-gflops">תרגיל 2 - אימות מול CPU וחישוב GFLOP/s<a class="headerlink" href="#2-cpu-gflops" title="Permanent link">&para;</a></h3>
 <ol>
-<li>חזירו את <code>N</code> ל-<code>1024</code>. השלימו את בלוק ה-<code>TODO</code> השני: קראו ל-<code>matmulCPU(h_A, h_B, h_ref, N)</code>, ואז חשבו את השגיאה המקסימלית בין <code>h_C</code> ל-<code>h_ref</code>.</li>
-<li>הדפיסו את <code>max error</code>. עם <code>A=1</code>, <code>B=2</code> ו-<code>N=1024</code>, כל איבר של <code>C</code> הוא <code>1024 * 2 = 2048</code>; ודאו שהשגיאה זעירה (סדר גודל של <code>1e-3</code> או פחות - נקודה צפה מצטברת).</li>
-<li>חשבו את מספר ה-FLOPs של כפל מטריצות: <code>2 * N^3</code> (כל אחד מ-<code>N^2</code> איברי הפלט דורש <code>N</code> כפלים ו-<code>N</code> חיבורים).</li>
-<li>מזמן ה-kernel שמדדתם (<code>ms</code>), חשבו את הביצועים: <code>GFLOP/s = (2.0 * N^3) / (ms * 1e-3) / 1e9</code>. הדפיסו את התוצאה.</li>
-<li>רשמו את ה-GFLOP/s שקיבלתם. השוו לשיא ה-FP32 של הכרטיס (ב-H100 כ-66,900 GFLOP/s) - איזה אחוז זעום הוצאתם?</li>
+<li>החזירו את <code>N</code> ל-<code>1024</code>. השלימו את ה-<code>TODO</code> השני: הריצו <code>matmulCPU(h_A, h_B, h_ref, N)</code> וחשבו את השגיאה המקסימלית בין <code>h_C</code> ל-<code>h_ref</code>.</li>
+<li>הדפיסו את <code>max error</code>. עם <code>A = 1</code>, <code>B = 2</code> ו-<code>N = 1024</code>, כל איבר של <code>C</code> הוא <code>2048</code>; ודאו שהשגיאה זעירה (<code>1e-3</code> או פחות).</li>
+<li>חשבו את סך ה-FLOPs של כפל מטריצות: <code>2 * N^3</code> (עבור כל אחד מ-<code>N^2</code> איברים יש <code>N</code> כפלים ו-<code>N</code> חיבורים).</li>
+<li>המירו את זמן ה-kernel (<code>ms</code>) לקצב חישוב: <code>GFLOP/s = (2.0 * N^3) / (ms * 1e-3) / 1e9</code>, והדפיסו את הערך.</li>
+<li>השוו את ה-GFLOP/s שקיבלתם לשיא ה-FP32 של הכרטיס (ב-H100 כ-66,900 GFLOP/s) וחשבו איזה אחוז מהשיא ניצלתם.</li>
 </ol>
-<p>רמז: <code>2 * N^3</code> עבור <code>N=1024</code> הוא <code>2 * 1024^3 = 2.147e9</code> FLOPs. אם ה-kernel לקח כ-7 ms, זה בערך <code>2.147e9 / 7e-3 / 1e9 ≈ 307</code> GFLOP/s - סביב חצי אחוז מהשיא. אם השגיאה גדולה, ודאו שה-CPU וה-GPU קוראים את אותן <code>h_A</code>,<code>h_B</code>. הריצו את החימום לפני התזמון (כבר בשלד) כדי לא למדוד את ה-JIT הראשוני.</p>
 <h3 id="3-arithmetic-intensity">תרגיל 3 - arithmetic intensity ונקודת המפנה<a class="headerlink" href="#3-arithmetic-intensity" title="Permanent link">&para;</a></h3>
-<p>זה התרגיל התיאורטי המרכזי. תוכיחו במספרים למה ה-kernel memory-bound.</p>
 <ol>
-<li>ספרו את התעבורה בלולאה הפנימית: כמה קריאות <code>global</code> וכמה FLOPs בכל איטרציה של <code>k</code>? מכאן חשבו את הarithmetic intensity ב-<strong>FLOP לכל בית</strong> (זכרו: <code>float</code> = 4 בתים).</li>
-<li>חשבו את נקודת המפנה (ridge point) של ה-H100: <code>שיא FP32 / רוחב פס HBM3 = 66.9 TFLOPS / 3.35 TB/s</code>. כמה FLOP-לבית יוצא?</li>
-<li>השוו: פי כמה הarithmetic intensity של ה-kernel נמוכה מנקודת המפנה? האם הוא memory-bound או compute-bound?</li>
-<li>חשבו את התקרה הmemory-bound: <code>arithmetic intensity * רוחב פס = (FLOP/בית) * 3.35e12</code>. כמה TFLOPS זו התקרה, ואיזה אחוז מהשיא?</li>
-<li>השוו את התקרה שחישבתם ל-GFLOP/s שמדדתם בתרגיל 2. האם המדידה מתחת לתקרה כצפוי?</li>
+<li>ספרו בלולאה הפנימית כמה קריאות global memory וכמה FLOPs מתבצעים בכל איטרציה של <code>k</code>, וחשבו את ה-arithmetic intensity ב-FLOP לבית (<code>float</code> = 4 בתים).</li>
+<li>חשבו את נקודת המפנה (ridge point) של H100: <code>66.9 TFLOPS / 3.35 TB/s</code>.</li>
+<li>פי כמה ה-arithmetic intensity של ה-kernel נמוכה מנקודת המפנה? האם ה-kernel הוא memory-bound או compute-bound?</li>
+<li>חשבו את התקרה ה-memory-bound (<code>arithmetic intensity * 3.35e12</code>) ב-TFLOPS וכאחוז מהשיא.</li>
+<li>בדקו שהמדידה שלכם מתרגיל 2 אכן יושבת מתחת לתקרה הזו.</li>
 </ol>
-<p>רמז: 2 קריאות של 4 בתים = 8 בתים, מול 2 FLOPs, נותן <code>0.25</code> FLOP/בית. נקודת המפנה היא <code>66.9/3.35 ≈ 20</code> FLOP/בית, כלומר ה-kernel רחוק <strong>פי 80</strong> מתחתיה - memory-bound באופן מובהק. התקרה: <code>0.25 * 3.35e12 = 0.84e12</code> = 0.84 TFLOPS, כ-1.25% מהשיא. המדידה שלכם (סביב 0.3 TFLOPS) אמורה לשבת מתחת ל-0.84 (caches קולטים חלק מהקריאות ומקרבים, אך גם coalescing לא מושלם וגישות עמודה ב-<code>B</code> מורידות). את מודל ה-Roofline המלא נפתח בפרק על ביצועים.</p>
 <h3 id="4-grid-stride">תרגיל 4 - המרה ללולאת grid-stride<a class="headerlink" href="#4-grid-stride" title="Permanent link">&para;</a></h3>
 <ol>
-<li>כתבו kernel חדש <code>mmStride</code> עם לולאת grid-stride <strong>דו-ממדית</strong>: כל thread מדלג בצעד <code>blockDim.x*gridDim.x</code> בעמודות ו-<code>blockDim.y*gridDim.y</code> בשורות (ראו את התבנית בהרצאה).</li>
-<li>הריצו אותו עם grid <strong>קטן במכוון</strong>: <code>dim3 grid(4, 4)</code> בלבד (16 בלוקים) עם <code>block(16,16)</code>, על <code>N = 1024</code>. זה <code>64x64 = 4096</code> threads בלבד מול <code>1024*1024 ≈ מיליון</code> איברי פלט.</li>
-<li>אמתו מול הרפרנס שהתוצאה עדיין נכונה למרות שיש הרבה פחות threads מאיברים.</li>
-<li>הריצו את אותו kernel גם עם <code>N = 1000</code> (לא כפולה של 16) ו-<code>N = 1500</code>, וודאו נכונות בשני המקרים.</li>
-<li>הריצו גם עם block יחיד: <code>&lt;&lt;&lt;1, dim3(16,16)&gt;&gt;&gt;</code>. עדיין נכון (רק איטי)?</li>
+<li>כתבו kernel חדש <code>mmStride</code> עם לולאת grid-stride דו-ממדית (<code>strideX = blockDim.x * gridDim.x</code>, <code>strideY = blockDim.y * gridDim.y</code>).</li>
+<li>הריצו אותו על <code>N = 1024</code> עם grid קטן במכוון: <code>dim3 grid(4, 4)</code> ו-<code>dim3 block(16, 16)</code> (רק 4,096 threads על יותר ממיליון איברי פלט).</li>
+<li>אמתו מול הרפרנס שהתוצאה מדויקת.</li>
+<li>בדקו את אותו kernel עם <code>N = 1000</code> (לא כפולה של 16) ועם <code>N = 1500</code>.</li>
+<li>הריצו גם עם בלוק יחיד <code>&lt;&lt;&lt;1, dim3(16, 16)&gt;&gt;&gt;</code> וודאו שהתוצאה עדיין נכונה.</li>
 </ol>
-<p>רמז: שני התנאים <code>row &lt; N</code> ו-<code>col &lt; N</code> בלולאות משמשים גם כשומרי גבולות - אין צורך ב-<code>if</code> נפרד. אם התוצאה שגויה עם ה-grid הקטן, בדקו שהצעד הוא <code>+= stride</code> (ולא <code>++</code>) ושחישבתם <code>stride</code> מ-<code>gridDim</code> ולא מקבוע. היכולת להריץ block יחיד ולקבל תוצאה נכונה היא בדיוק מה שהופך את ה-grid-stride לנייד ולקל-לבדיקה.</p>
 <h3 id="5-block">תרגיל 5 - השפעת גודל ה-block<a class="headerlink" href="#5-block" title="Permanent link">&para;</a></h3>
 <ol>
-<li>חזרו ל-kernel הנאיבי <code>mm</code> עם <code>N = 2048</code>. הריצו אותו עם ארבע תצורות block שונות ומדדו GFLOP/s לכל אחת: <code>dim3(8,8)</code>, <code>dim3(16,16)</code>, <code>dim3(32,8)</code>, <code>dim3(32,32)</code>.</li>
-<li>בנו טבלה: block, מספר ה-threads ב-block, ו-GFLOP/s.</li>
-<li>איזו תצורה הכי מהירה? איזו הכי איטית ולמה? (שימו לב ש-<code>8x8=64</code> הוא שני warps בלבד, ו-<code>32x32=1024</code> הוא block מקסימלי.)</li>
-<li>הסבירו את התוצאה במונחי occupancy וארגון ה-warps: ציר x בגודל כפולה של 32 עוזר ל-coalescing.</li>
+<li>חזרו ל-<code>mm</code> עם <code>N = 2048</code> ומדדו GFLOP/s עבור ארבע תצורות block: <code>dim3(8, 8)</code>, <code>dim3(16, 16)</code>, <code>dim3(32, 8)</code> ו-<code>dim3(32, 32)</code>.</li>
+<li>סדרו את המדידות בטבלה (תצורת block, מספר threads לבלוק, GFLOP/s).</li>
+<li>איזו תצורה יצאה הכי מהירה ואיזו הכי איטית?</li>
+<li>הסבירו את ההבדלים במונחי occupancy ויישור warps (שימו לב להבדל כשציר <code>x</code> קטן מ-32 לעומת כפולה של 32, ולמקרה של בלוק מקסימלי <code>32x32 = 1024</code>).</li>
 </ol>
-<p>רמז: <code>8x8=64</code> threads בדרך כלל איטי כי הבלוקים קטנים מדי (מגבלת ה-32 בלוקים ל-SM חוסמת תפוסה) ו-<code>8</code> בציר x אינו כפולה של 32, אז threads warp נחתכים על פני שורות. <code>16x16</code> ו-<code>32x8</code> בדרך כלל הכי טובים. כל הבדל כאן קטן יחסית כי כולנו memory-bound - אף תצורה לא תציל kernel נאיבי, מה שרק מחזק את המסקנה מתרגיל 3.</p>
 <h3 id="6-">תרגיל 6 (בונוס) - כמה רחוקים מהתקרה האמיתית<a class="headerlink" href="#6-" title="Permanent link">&para;</a></h3>
 <ol>
-<li>קמפלו את <code>matmul.cu</code> והריצו את התוכנית תחת הפרופיילר <code>ncu</code> על ה-kernel הנאיבי, וקראו את המדד של ניצול רוחב הפס לזיכרון:</li>
+<li>הריצו את <code>mm</code> תחת הפרופיילר <code>ncu</code>:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ncu<span class="w"> </span>--set<span class="w"> </span>basic<span class="w"> </span>--kernel-name<span class="w"> </span>mm<span class="w"> </span>./matmul
 </code></pre></div>
 <ol>
-<li>חפשו בפלט את <code>Memory Throughput</code> (אחוז) ואת <code>Compute (SM) Throughput</code>. איזה מהם גבוה - הזיכרון או החישוב? האם זה מאשר את הניתוח מתרגיל 3?</li>
-<li>אם יש לכם cuBLAS זמין, קמפלו תוכנית קטנה שקוראת ל-<code>cublasSgemm</code> על אותה בעיה (<code>N=2048</code>) ומדדו את ה-GFLOP/s שלה. פי כמה היא מהירה מה-kernel הנאיבי שלכם?</li>
-<li>הסבירו את הפער: cuBLAS משתמש ב-tiling דרך shared memory וב-Tensor Cores. את ה-kernel המרוצף נכתוב בעצמנו בפרק 3.3, ונשלים את הדרך עד Tensor Cores בפרויקט 3.5.</li>
+<li>השוו בפלט בין <code>Memory Throughput</code> ל-<code>Compute (SM) Throughput</code>. איזה מדד גבוה יותר, ואיך זה מתיישב עם החישוב מתרגיל 3?</li>
+<li>אם cuBLAS מותקן אצלכם, כתבו תוכנית קצרה שמריצה <code>cublasSgemm</code> על <code>N = 2048</code> ומדדו את ה-GFLOP/s שלה (שימו לב ש-cuBLAS עובד בפריסת column-major, אז כדי לקבל תוצאה תואמת ל-row-major מחליפים את סדר המטריצות ומחשבים <code>B * A</code>). פי כמה היא מהירה מ-<code>mm</code>?</li>
+<li>הסבירו מאיפה מגיע הפער (tiling ב-shared memory ובאוגרים, ושימוש ב-Tensor Cores).</li>
 </ol>
-<p>רמז: ב-kernel הנאיבי, <code>Memory Throughput</code> יהיה גבוה יחסית (עשרות אחוזים) בעוד <code>Compute Throughput</code> נמוך - חתימה קלאסית של kernel memory-bound. cuBLAS על H100 יגיע לעשרות אלפי GFLOP/s, כלומר פי 100 ומעלה מהנאיבי. שימו לב ש-cuBLAS הוא column-major - יש לשים לב לסדר הארגומנטים או לחשב <code>B*A</code> כדי לקבל את התוצאה הנכונה בפריסת row-major.</p>
 
 
 
@@ -3081,7 +3075,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

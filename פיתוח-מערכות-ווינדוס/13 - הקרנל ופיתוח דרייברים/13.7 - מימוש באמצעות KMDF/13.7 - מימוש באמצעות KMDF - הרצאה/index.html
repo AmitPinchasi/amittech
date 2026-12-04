@@ -3825,10 +3825,10 @@
 
 <h1 id="kmdf">מימוש באמצעות KMDF<a class="headerlink" href="#kmdf" title="Permanent link">&para;</a></h1>
 <p>נניח שכל driver היה צריך לנהל בעצמו כל מעבר PnP, כל תור וכל מסלול ביטול בסיסי. כמות הקוד שאינו ייחודי להתקן הייתה גדולה, וכל טעות הייתה פועלת בקרנל. המסגרת KMDF מספקת אובייקטים וחוזים שמרכזים חלק מן העבודה הזאת, אבל עדיין דורשת שנבין מי מחזיק בקשה ואיפה מותר לבצע כל פעולה.</p>
-<p>נבנה driver תוכנה קטן שמקבל מספר ומחזיר את המספר הבא. הוא אינו נוגע בחומרה ואינו מממש את כל פרויקט הפרק. מטרתו לחבר DriverEntry, יצירת device, תור ו־IOCTL למקור מלא שאפשר להכניס לפרויקט KMDF.</p>
+<p>נבנה driver תוכנה קטן שמקבל מספר ומחזיר את המספר הבא. הוא לא נוגע בחומרה ולא מממש את כל פרויקט הפרק. מטרתו לחבר DriverEntry, יצירת device, תור ו-IOCTL למקור מלא שאפשר להכניס לפרויקט KMDF.</p>
 <h2 id="_1">הקשר הבנייה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>הבסיס הלימודי הוא Visual Studio 2022 עם WDK 26100.6584 ו־SDK תואם, יעד Windows 11 ב־x64 ו־KMDF 1.33. זו בחירת גרסה לקורס, לא טענה שזו הגרסה החדשה ביותר. יוצרים פרויקט Kernel Mode Driver מסוג KMDF, בוחרים Debug ו־x64 ומחליפים את קובצי callback לדוגמה במקור הבא. אין להשאיר DriverEntry נוסף מן התבנית.</p>
-<p>המקור הוא C++ מצומצם: אין STL, חריגות או RTTI, ואין הנחה ש־CRT של תוכנת משתמש זמין. בונים דרך פרויקט WDK עם כלי WindowsKernelModeDriver10.0, ולא באמצעות פקודת cl של console. התקנה וחבילת INF נעשות רק ב־VM כפי שמפורט בפרויקט.</p>
+<p>הבסיס הלימודי הוא Visual Studio 2022 עם WDK 26100.6584 ו-SDK תואם, יעד Windows 11 ב-x64 ו-KMDF 1.33. זו בחירת גרסה לקורס, לא טענה שזו הגרסה החדשה ביותר. יוצרים פרויקט Kernel Mode Driver מסוג KMDF, בוחרים Debug ו-x64 ומחליפים את קובצי callback לדוגמה במקור הבא. אין להשאיר DriverEntry נוסף מן התבנית.</p>
+<p>המקור הוא C++ מצומצם: אין STL, חריגות או RTTI, ואין הנחה ש-CRT של תוכנת משתמש זמין. בונים דרך פרויקט WDK עם כלי WindowsKernelModeDriver10.0, ולא באמצעות פקודת cl של console. התקנה וחבילת INF נעשות רק ב-VM כפי שמפורט בפרויקט.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ntddk.h&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;wdf.h&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;initguid.h&gt;</span>
@@ -3909,18 +3909,18 @@
 <a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a><span class="w">    </span><span class="n">WdfRequestCompleteWithInformation</span><span class="p">(</span><span class="n">request</span><span class="p">,</span><span class="w"> </span><span class="n">STATUS_SUCCESS</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="n">output</span><span class="p">));</span>
 <a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a><span class="p">}</span>
 </code></pre></div>
-<p>ה־input וה־output של METHOD_BUFFERED יכולים להתייחס לאותו system buffer. לכן מעתיקים את הקלט לערך מקומי לפני כתיבה לפלט. בדיקת האורך נעשית לפני retrieval, וה־API עדיין נבדק משום שהחוזה של הבקשה הוא מקור האמת הסופי. המידע שמוחזר ב־completion הוא מספר הבתים שנכתבו בפועל, לא גודל buffer שהמשתמש ביקש.</p>
+<p>ה-input וה-output של METHOD_BUFFERED יכולים להתייחס לאותו system buffer. לכן מעתיקים את הקלט לערך מקומי לפני כתיבה לפלט. בדיקת האורך נעשית לפני retrieval, וה-API עדיין נבדק כי החוזה של הבקשה הוא מקור האמת הסופי. המידע שמוחזר ב-completion הוא מספר הבתים שנכתבו בפועל, לא גודל buffer שהמשתמש ביקש.</p>
 <h2 id="_2">עץ אובייקטים אינו רישיון לגישה מאוחרת<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>אובייקט device הוא הורה של התור כברירת מחדל. ה־framework מנקה ילדים לפי חוזי החיים שלו כאשר ההורה נמחק. אפשר להצמיד context לאובייקט ולהשתמש ב־WDF_DECLARE_CONTEXT_TYPE_WITH_NAME כדי לקבל גישה מטיפוס מוגדר.</p>
-<p>ההורות אינה אומרת ש־pointer גולמי ל־context נשאר תקף בכל callback עתידי. אם work item חיצוני מחזיק אותו, צריך להבטיח שהעבודה הסתיימה לפני מחיקת ההורה או להחזיק reference לפי החוזה. גם ניקוי אוטומטי אינו פוטר משחרור משאב שאינו אובייקט WDF.</p>
+<p>אובייקט device הוא הורה של התור כברירת מחדל. ה-framework מנקה ילדים לפי חוזי החיים שלו כאשר ההורה נמחק. אפשר להצמיד context לאובייקט ולהשתמש ב-WDF_DECLARE_CONTEXT_TYPE_WITH_NAME כדי לקבל גישה מטיפוס מוגדר.</p>
+<p>ההורות לא אומרת ש-pointer גולמי ל-context נשאר תקף בכל callback עתידי. אם work item חיצוני מחזיק אותו, צריך להבטיח שהעבודה הסתיימה לפני מחיקת ההורה או להחזיק reference לפי החוזה. גם ניקוי אוטומטי לא פוטר משחרור משאב שהוא לא אובייקט WDF.</p>
 <h2 id="_3">שלושה סוגי תורים<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>תור sequential מוסר בקשה אחת בכל פעם לפי חוזה ההתקדמות שלו. תור parallel מאפשר כמה בקשות להימסר, ולכן דורש תיאום על מצב משותף. תור manual שומר בקשות עד שה־driver מבקש אותן במפורש. בפרויקט נשתמש בתור קבלה ובתור manual כדי להפריד בין בדיקת בקשה לבין ביצוע מושהה.</p>
-<p>מסירה sequential אינה הבטחה שכל callbacks של ההתקן מסונכרנים זה עם זה. טיימר, callback של target או מסלול PnP יכולים לדרוש סנכרון נפרד. מנגד, synchronization scope של framework אינו בהכרח הגבלה על מספר הבקשות שכבר נמסרו ולא הושלמו. סוג התור וסוג הסנכרון פותרים בעיות שונות.</p>
+<p>תור sequential מוסר בקשה אחת בכל פעם לפי חוזה ההתקדמות שלו. תור parallel מאפשר כמה בקשות להימסר, ולכן דורש תיאום על מצב משותף. תור manual שומר בקשות עד שה-driver מבקש אותן במפורש. בפרויקט נשתמש בתור קבלה ובתור manual כדי להפריד בין בדיקת בקשה לבין ביצוע מושהה.</p>
+<p>מסירה sequential היא לא הבטחה שכל callbacks של ההתקן מסונכרנים זה עם זה. טיימר, callback של target או מסלול PnP יכולים לדרוש סנכרון נפרד. מנגד, synchronization scope של framework לא בהכרח הגבלה על מספר הבקשות שכבר נמסרו ולא הושלמו. סוג התור וסוג הסנכרון פותרים בעיות שונות.</p>
 <h2 id="callback">רמת ביצוע וסביבת callback<a class="headerlink" href="#callback" title="Permanent link">&para;</a></h2>
-<p>בדוגמה ביקשנו PASSIVE_LEVEL עבור callbacks הרלוונטיים. הדבר מאפשר אפשרויות מסוימות שלא קיימות ב־DISPATCH_LEVEL, אך אינו מבטיח context של תהליך המשתמש המקורי. לכן אין להשתמש בכתובת משתמש גולמית רק משום שה־IRQL נמוך.</p>
-<p>בפרויקט המושהה נבחר callbacks קצרים שאינם חוסמים, ונציין במפורש אילו מהם פועלים ב־DISPATCH_LEVEL. כל פונקציה שנקראת מהם חייבת להתאים לאותו חוזה, כולל קוד עזר שנראה תמים.</p>
+<p>בדוגמה ביקשנו PASSIVE_LEVEL עבור callbacks הרלוונטיים. הדבר מאפשר אפשרויות מסוימות שלא קיימות ב-DISPATCH_LEVEL, אך לא מבטיח context של תהליך המשתמש המקורי. לכן אין להשתמש בכתובת משתמש גולמית רק בגלל שה-IRQL נמוך.</p>
+<p>בפרויקט המושהה נבחר callbacks קצרים שלא חוסמים, ונציין במפורש אילו מהם פועלים ב-DISPATCH_LEVEL. כל פונקציה שנקראת מהם חייבת להתאים לאותו חוזה, כולל קוד עזר שנראה תמים.</p>
 <h2 id="_4">קריאה להעמקה<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>התיעוד של <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/dispatching-methods-for-i-o-requests">תורי KMDF</a>, <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/using-automatic-synchronization">סנכרון אוטומטי</a> ו<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/kmdf-version-history">היסטוריית גרסאות KMDF</a> מגדיר את הבחירות. הקוד דורש בניית WDK ובדיקת VM; בדיקת C++ רגילה עם Windows SDK אינה מאמתת driver.</p>
+<p>התיעוד של <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/dispatching-methods-for-i-o-requests">תורי KMDF</a>, <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/using-automatic-synchronization">סנכרון אוטומטי</a> ו<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/wdf/kmdf-version-history">היסטוריית גרסאות KMDF</a> מגדיר את הבחירות. הקוד דורש בניית WDK ובדיקת VM; בדיקת C++ רגילה עם Windows SDK לא מאמתת driver.</p>
 
 
 
@@ -3941,7 +3941,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

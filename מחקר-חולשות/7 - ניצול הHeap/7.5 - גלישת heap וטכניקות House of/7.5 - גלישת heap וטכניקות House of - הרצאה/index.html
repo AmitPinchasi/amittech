@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשיעורים הקודמים בפרק הזה פירקנו את המקצה של glibc לגורמים: ראינו את מבנה ה-chunk, את ה-tcache וה-fastbins, וכבר ניצלנו use-after-free, double-free...">
+        <meta name="description" content="הטכניקות הקודמות בפרק (UAF, double-free ו-unlink) נשענו על שחרור שגוי של מצביעים. משפחה אחרת לגמרי של באגים היא גלישת heap (heap overflow), שבה כתיבה...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="7.5 - גלישת heap וטכניקות House of - הרצאה - עמית טק" />
-<meta property="og:description" content="בשיעורים הקודמים בפרק הזה פירקנו את המקצה של glibc לגורמים: ראינו את מבנה ה-chunk, את ה-tcache וה-fastbins, וכבר ניצלנו use-after-free, double-free..." />
+<meta property="og:description" content="הטכניקות הקודמות בפרק (UAF, double-free ו-unlink) נשענו על שחרור שגוי של מצביעים. משפחה אחרת לגמרי של באגים היא גלישת heap (heap overflow), שבה כתיבה..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="7.5 - גלישת heap וטכניקות House of - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשיעורים הקודמים בפרק הזה פירקנו את המקצה של glibc לגורמים: ראינו את מבנה ה-chunk, את ה-tcache וה-fastbins, וכבר ניצלנו use-after-free, double-free..." />
+<meta property="twitter:description" content="הטכניקות הקודמות בפרק (UAF, double-free ו-unlink) נשענו על שחרור שגוי של מצביעים. משפחה אחרת לגמרי של באגים היא גלישת heap (heap overflow), שבה כתיבה..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of/7.5%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20heap%20%D7%95%D7%98%D7%9B%D7%A0%D7%99%D7%A7%D7%95%D7%AA%20House%20of%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -238,7 +238,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#heap-chunk-heap-overflow" class="md-skip">
+        <a href="#heap-chunk" class="md-skip">
           לדלג לתוכן
         </a>
       
@@ -2079,10 +2079,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#heap-chunk-heap-overflow" class="md-nav__link">
+  <a href="#heap-chunk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        גלישת heap אל chunk שכן - heap overflow
+        גלישת heap אל chunk שכן
       
     </span>
   </a>
@@ -2101,10 +2101,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-size-field" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שדה הגודל ודגלי הבקרה - size field
+        שדה הגודל ודגלי הבקרה
       
     </span>
   </a>
@@ -2135,7 +2135,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -2146,7 +2146,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         החישוב
@@ -2157,7 +2157,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         דמו והרצה
@@ -2196,7 +2196,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -2207,7 +2207,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         הבדיקות שצריך לעבור
@@ -2218,7 +2218,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         דמו
@@ -2229,7 +2229,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         מתי זה מתאים
@@ -2257,7 +2257,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -2268,7 +2268,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_9" class="md-nav__link">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         המגבלה
@@ -2295,21 +2295,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מתי כל טכניקה מתאימה
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סיכום
+        מתי כל טכניקה מתאימה
       
     </span>
   </a>
@@ -2339,7 +2328,7 @@
   <span class="md-ellipsis">
     
   
-    תרגול - שיטות מחקר מתקדמות של מקצה הזיכרון (House of)
+    תרגול - התנהגות מקצה הזיכרון ובדיקות תקינות ב-glibc
   
 
     
@@ -3001,10 +2990,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#heap-chunk-heap-overflow" class="md-nav__link">
+  <a href="#heap-chunk" class="md-nav__link">
     <span class="md-ellipsis">
       
-        גלישת heap אל chunk שכן - heap overflow
+        גלישת heap אל chunk שכן
       
     </span>
   </a>
@@ -3023,10 +3012,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-size-field" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שדה הגודל ודגלי הבקרה - size field
+        שדה הגודל ודגלי הבקרה
       
     </span>
   </a>
@@ -3057,7 +3046,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -3068,7 +3057,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         החישוב
@@ -3079,7 +3068,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         דמו והרצה
@@ -3118,7 +3107,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -3129,7 +3118,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         הבדיקות שצריך לעבור
@@ -3140,7 +3129,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         דמו
@@ -3151,7 +3140,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         מתי זה מתאים
@@ -3179,7 +3168,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         התנאים המוקדמים
@@ -3190,7 +3179,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_9" class="md-nav__link">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         המגבלה
@@ -3217,21 +3206,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מתי כל טכניקה מתאימה
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סיכום
+        מתי כל טכניקה מתאימה
       
     </span>
   </a>
@@ -3375,9 +3353,9 @@
 
   <h1>7.5 - גלישת heap וטכניקות House of - הרצאה</h1>
 
-<p>בשיעורים הקודמים בפרק הזה פירקנו את המקצה של glibc לגורמים: ראינו את מבנה ה-chunk, את ה-tcache וה-fastbins, וכבר ניצלנו use-after-free, double-free ו-unlink. כל אלה נשענו על שחרור שגוי של מצביע. עכשיו נסתכל על משפחה אחרת של באגים - overflow של ממש בתוך ה-heap, כשכתיבה overflows מ-chunk אחד אל ה-chunk שמעליו ודורסת את המטא-דאטה שלו. מתוך הoverflow הזו נצמחה משפחה שלמה של טכניקות עם שמות ציוריים - House of Force, House of Spirit, House of Einherjar - וגם הבאג האמיתי והנפוץ ביותר בשטח, ה-poison null byte. בהרצאה הזו נבין מה כל אחת מהן דורשת, מה היא נותנת, ובאיזו גרסת glibc היא עדיין עובדת.</p>
-<h2 id="heap-chunk-heap-overflow">גלישת heap אל chunk שכן - heap overflow<a class="headerlink" href="#heap-chunk-heap-overflow" title="Permanent link">&para;</a></h2>
-<p>גלישת heap היא בדיוק מה שהיא נשמעת: כותבים לתוך chunk יותר בתים ממה שהוקצה לו, והכתיבה דולפת אל ה-chunk הפיזי שמעליו. בניגוד למחסנית, כאן אין return address שמחכה מעל הbuffer. במקום זה יש את המטא-דאטה של המקצה עצמו. בואו ניזכר איך שני chunks שכנים יושבים בזיכרון:</p>
+<p>הטכניקות הקודמות בפרק (UAF, double-free ו-unlink) נשענו על שחרור שגוי של מצביעים. משפחה אחרת לגמרי של באגים היא גלישת heap (heap overflow), שבה כתיבה חורגת מ-chunk אחד אל ה-chunk הפיזי שמעליו ודורסת את המטא-דאטה שלו. על הבסיס הזה נבנתה משפחת טכניקות ה-House of (Force, Spirit, Einherjar) וגם הבאג הנפוץ בשטח, poison null byte. נעבור על התנאים של כל טכניקה, מה היא משיגה, ועד איזו גרסת glibc היא עובדת.</p>
+<h2 id="heap-chunk">גלישת heap אל chunk שכן<a class="headerlink" href="#heap-chunk" title="Permanent link">&para;</a></h2>
+<p>גלישת heap היא בדיוק מה שהיא נשמעת: כותבים לתוך chunk יותר בתים ממה שהוקצה לו, והכתיבה דולפת אל ה-chunk הפיזי שמעליו. בניגוד למחסנית, כאן אין return address שמחכה מעל ה-buffer. במקום זה יש את המטא-דאטה של המקצה עצמו. בואו ניזכר איך שני chunks שכנים יושבים בזיכרון:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>כתובות נמוכות
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>+---------------------------+  &lt;-- chunk A (מוקצה)
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>| prev_size / נתונים של A    |
@@ -3399,10 +3377,10 @@
 <p><img alt="תרשים המראה כתיבה שמתחילה בנתוני המשתמש של chunk A וממשיכה כלפי כתובות גבוהות אל תוך המטא-דאטה של השכן הפיזי chunk B, ודורסת קודם את prev_size ואז את size" src="../../../../images/illustrations/vuln-7-5-heap-overflow-neighbor.svg" /></p>
 <h2 id="-">דריסת נתונים לעומת דריסת מטא-דאטה<a class="headerlink" href="#-" title="Permanent link">&para;</a></h2>
 <p>חשוב להפריד בין שני סוגי exploit של אותה overflow, כי הם דורשים עבודה שונה לגמרי.</p>
-<p>הסוג הראשון הוא <strong>דריסת נתונים</strong> של ה-chunk השכן. אם ב-B יש, למשל, מצביע לפונקציה, אורך של buffer, או אינדקס - הoverflow מ-A פשוט דורסת אותם. זו החולשה הכי נוחה לexploit, כי אנחנו לא נלחמים בשום בדיקה של המקצה. אם התוכנית שומרת ב-heap struct עם מצביע ל-callback, overflow שמחליפה את המצביע נותנת חטיפת זרימה ישירה, בלי לגעת ב-malloc בכלל. תמיד תשאלו קודם: האם יש נתונים שימושיים ב-chunk השכן? זה הפתרון הפשוט ביותר.</p>
+<p>הסוג הראשון הוא <strong>דריסת נתונים</strong> של ה-chunk השכן. אם ב-B יש, למשל, מצביע לפונקציה, אורך של buffer או אינדקס - הגלישה מ-A פשוט דורסת אותם. זו החולשה הכי נוחה לניצול, כי אנחנו לא נלחמים בשום בדיקה של המקצה. אם התוכנית שומרת ב-heap struct עם מצביע ל-callback, overflow שמחליפה את המצביע נותנת חטיפת זרימה ישירה, בלי לגעת ב-malloc בכלל. תמיד תשאלו קודם: האם יש נתונים שימושיים ב-chunk השכן? זה הפתרון הפשוט ביותר.</p>
 <p>הסוג השני הוא <strong>דריסת מטא-דאטה</strong> - שדה ה-<code>size</code> והדגלים. זה מסובך יותר, כי עכשיו אנחנו משחקים בתוך הכללים של glibc: כל בדיקת שפיות שהמקצה עושה עלולה לתפוס אותנו. אבל דווקא כאן מסתתר הכוח. שליטה בשדה ה-<code>size</code> וב-<code>prev_size</code> היא השער אל כל משפחת ה-House of. את שאר ההרצאה נקדיש לסוג הזה.</p>
-<h2 id="-size-field">שדה הגודל ודגלי הבקרה - size field<a class="headerlink" href="#-size-field" title="Permanent link">&para;</a></h2>
-<p>נזכיר את מה שכבר ראינו ב-7.1, כי הכל מסתובב סביבו. שדה ה-<code>size</code> של chunk הוא שמונה בתים, אבל שלושת הביטים התחתונים שלו אינם חלק מהגודל - הם דגלים, כי כל גודל chunk aligned ל-16 ולכן הביטים התחתונים תמיד אפס:</p>
+<h2 id="_1">שדה הגודל ודגלי הבקרה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>נזכיר את מה שכבר ראינו ב-7.1, כי הכל מסתובב סביבו. שדה ה-<code>size</code> של chunk הוא שמונה בתים, אבל שלושת הביטים התחתונים שלו לא חלק מהגודל - הם דגלים, כי כל גודל chunk aligned ל-16 ולכן הביטים התחתונים תמיד אפס:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>size = 0x0000000000000211
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>                        ^^^
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>                        | | +-- PREV_INUSE (P)   : האם ה-chunk הקודם בשימוש
@@ -3412,8 +3390,8 @@
 <p>הדגל שיעניין אותנו יותר מכל הוא <strong>PREV_INUSE (הביט 0x1)</strong>. הוא מספר למקצה אם ה-chunk הפיזי שמתחת ל-chunk הנוכחי עדיין בשימוש. אם הוא כבוי, glibc מסיק שה-chunk שמתחת פנוי, ובזמן free ינסה לאחד איתו לאחור - וזה בדיוק המנוף של House of Einherjar ושל ה-poison null byte.</p>
 <p>הנקודה המרכזית: כשגולשים מ-A אל שדה ה-<code>size</code> של B, אפשר לשנות גם את הגודל שהמקצה חושב שיש ל-B, וגם את הדגלים. שתי היכולות האלה - לזייף גודל ולזייף את ביט ה-PREV_INUSE - הן הבסיס לכל מה שבא עכשיו.</p>
 <h2 id="-house-of-">משפחת ה-House of - סקירה<a class="headerlink" href="#-house-of-" title="Permanent link">&para;</a></h2>
-<p>השם "House of" הגיע ממאמר קלאסי משנת 2005 בשם "The Malloc Maleficarum", שנתן כינויים ציוריים לטכניקות שונות לexploit המקצה. כל טכניקה מתקיפה חוליה אחרת בלוגיקה של glibc. ההיגיון המשותף: לגרום ל-malloc להחזיר מצביע לכתובת שאנחנו בוחרים, או לגרום ל-free לאחד chunks בצורה שיוצרת חפיפה שאנחנו שולטים בה. מרגע שיש לנו allocation בכתובת שרירותית, הדרך לחטיפת זרימה קצרה - דורסים <code>__malloc_hook</code>, כניסת GOT, מצביע לפונקציה, או return address על המחסנית.</p>
-<p>לפני שנצלול, טבלה קצרה שתשמור אתכם ממוקדים:</p>
+<p>השם "House of" הגיע ממאמר קלאסי משנת 2005 בשם "The Malloc Maleficarum", שנתן כינויים ציוריים לטכניקות שונות לניצול המקצה. כל טכניקה מתקיפה חוליה אחרת בלוגיקה של glibc. ההיגיון המשותף: לגרום ל-malloc להחזיר מצביע לכתובת שאנחנו בוחרים, או לגרום ל-free לאחד chunks בצורה שיוצרת חפיפה שאנחנו שולטים בה. מרגע שיש לנו allocation בכתובת שרירותית, הדרך לחטיפת זרימה קצרה - דורסים <code>__malloc_hook</code>, כניסת GOT, מצביע לפונקציה, או return address על המחסנית.</p>
+<p>לפני שנעבור על כל טכניקה בנפרד, הנה השוואה מהירה:</p>
 <table>
 <thead>
 <tr>
@@ -3444,7 +3422,7 @@
 </tr>
 <tr>
 <td>poison null byte</td>
-<td>הoverflow בית null יחיד מעבר לbuffer</td>
+<td>כתיבת בית null יחיד מעבר ל-buffer</td>
 <td>חפיפת chunks</td>
 <td>קשה מ-2.29</td>
 </tr>
@@ -3453,15 +3431,15 @@
 <p>עכשיו אחת-אחת.</p>
 <h2 id="house-of-force">מתקפת House of Force<a class="headerlink" href="#house-of-force" title="Permanent link">&para;</a></h2>
 <p>ה-top chunk (או ה-wilderness) הוא ה-chunk הגדול שממנו malloc חותך הקצאות כשאין bin שמתאים. הרעיון של House of Force פשוט ומרושע: אם נדרוס את שדה ה-<code>size</code> של ה-top chunk בערך ענק (למשל <code>0xffffffffffffffff</code>), נשכנע את malloc שה-top הוא כמעט אינסופי. מאותו רגע, כל בקשת malloc - לא משנה כמה גדולה - תעבור את בדיקת הגודל של ה-top, ו-malloc "יחתוך" מה-top ויקדם את מצביע ה-top בדיוק במספר הבתים שביקשנו. אם נבחר את הגודל בקפידה, נוכל להזיז את ה-top לכל כתובת שנרצה, וההקצאה הבאה תיפול בדיוק שם.</p>
-<h3 id="_1">התנאים המוקדמים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<h3 id="_2">התנאים המוקדמים<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
 <p>כדי ש-House of Force יעבוד צריך שלושה דברים:</p>
 <ol>
-<li><strong>הoverflow שמגיעה עד שדה ה-size של ה-top chunk</strong>, כדי לדרוס אותו ל-<code>-1</code>.</li>
+<li><strong>גלישה שמגיעה עד שדה ה-size של ה-top chunk</strong>, כדי לדרוס אותו ל-<code>-1</code>.</li>
 <li><strong>שליטה בגודל של קריאת malloc אחת</strong> אחרי הדריסה - זו הבקשה שמזיזה את ה-top.</li>
 <li><strong>ידיעת הכתובת של ה-top chunk</strong> (בדרך כלל דרך leak כתובת heap) ושל היעד.</li>
 </ol>
-<h3 id="_2">החישוב<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
-<p>נסמן ב-<code>top</code> את הכתובת של כותרת ה-top chunk (המקום שבו יושב שדה ה-<code>size</code>), וב-<code>target</code> את הכתובת שאנחנו רוצים ש-malloc יחזיר בהקצאה הבאה. malloc מחזיר תמיד מצביע שהוא <code>top + 0x10</code> של ה-chunk שנחתך, ומקדם את ה-top ב-<code>nb</code> (הגודל הaligned של הבקשה). לכן, כדי שאחרי הקצאה אחת ה-top יגיע ל-<code>target - 0x10</code>, נבקש:</p>
+<h3 id="_3">החישוב<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
+<p>נסמן ב-<code>top</code> את הכתובת של כותרת ה-top chunk (המקום שבו יושב שדה ה-<code>size</code>), וב-<code>target</code> את הכתובת שאנחנו רוצים ש-malloc יחזיר בהקצאה הבאה. malloc מחזיר תמיד מצביע שהוא <code>top + 0x10</code> של ה-chunk שנחתך, ומקדם את ה-top ב-<code>nb</code> (הגודל המיושר של הבקשה). לכן, כדי שאחרי הקצאה אחת ה-top יגיע ל-<code>target - 0x10</code>, נבקש:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>evil_size = target - 0x10 - top
 </code></pre></div>
 <p>אם <code>target</code> נמוך מ-<code>top</code> (למשל היעד הוא ב-bss וה-heap גבוה ממנו), ההפרש שלילי - וכאן נכנס ה-"Force": בחשבון של unsigned 64-bit הערך "מתגלגל" למספר ענק, וזה בסדר גמור, כי הגדרנו את ה-top כאינסופי. הזזה כזו מחזירה את ה-top אחורה, אל היעד. חשוב: היעד חייב להיות aligned ל-16, כי malloc תמיד מחזיר מצביעים aligned.</p>
@@ -3474,8 +3452,8 @@
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>+------------------+               | right here        |
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>                                   +------------------+
 </code></pre></div>
-<h3 id="_3">דמו והרצה<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
-<p>הנה בינארי קטן שממחיש הכל. הוא leaks כתובת heap, נותן overflow שמגיעה ל-top, קורא גודל malloc מהמשתמש, ולבסוף קורא ל-<code>hook</code> אם דרסנו אותו:</p>
+<h3 id="_4">דמו והרצה<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<p>הנה בינארי קטן שממחיש את המנגנון: הוא מדליף כתובת heap, מאפשר גלישה שמגיעה ל-top, קורא גודל <code>malloc</code> מהמשתמש, ולבסוף קורא ל-<code>hook</code> אם דרסנו אותו:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// hof.c</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">// gcc -fno-stack-protector -no-pie -o hof hof.c   (glibc &lt;= 2.28)</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
@@ -3506,7 +3484,7 @@
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>RELRO<span class="w">           </span>STACK<span class="w"> </span>CANARY<span class="w">   </span>NX<span class="w">            </span>PIE
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>Partial<span class="w"> </span>RELRO<span class="w">   </span>No<span class="w"> </span>canary<span class="w">      </span>NX<span class="w"> </span>enabled<span class="w">    </span>No<span class="w"> </span>PIE
 </code></pre></div>
-<p>מכיוון שאין PIE, הכתובות של <code>win</code> ו-<code>hook</code> קבועות, ואין צורך בleak libc. ה-exploit המלא:</p>
+<p>מכיוון שאין PIE, הכתובות של <code>win</code> ו-<code>hook</code> קבועות, ואין צורך בהדלפת כתובת libc. ה-exploit המלא:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="ch">#!/usr/bin/env python3</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pwn</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
@@ -3537,16 +3515,16 @@
 </code></pre></div>
 <p>בזמן פיתוח תמיד מאמתים את ההזזה ב-gdb. אחרי ה-<code>malloc(evil_size)</code>, בדקו את מצביע ה-top עם <code>top</code> או <code>heap</code> ב-pwndbg. אם ה-top לא נחת בדיוק על <code>target - 0x10</code>, כווננו את <code>evil_size</code> בהפרש שאתם רואים (בדרך כלל <code>0x8</code> או <code>0x10</code>, בגלל עיגול של <code>request2size</code>).</p>
 <h3 id="-glibc-229">המגבלה - למה זה מת ב-glibc 2.29<a class="headerlink" href="#-glibc-229" title="Permanent link">&para;</a></h3>
-<p>ב-glibc 2.29 נוספה בדיקה פשוטה ב-<code>_int_malloc</code>: לפני שחותכים מה-top, המקצה מוודא שגודל ה-top אינו גדול מכמות הזיכרון הכוללת של ה-arena (<code>chunksize(top) &lt;= av-&gt;system_mem</code>). ה-<code>size = -1</code> שלנו נופל מיד בבדיקה הזו, והתוכנית מתה עם <code>malloc(): corrupted top size</code>. לכן House of Force הוא טכניקה שעובדת עד glibc 2.28 (Ubuntu 18.04 וישן יותר). על glibc מודרני נעבור ל-House of Spirit או לתקיפות tcache שנראה בשיעור הבא.</p>
+<p>ב-glibc 2.29 נוספה בדיקה פשוטה ב-<code>_int_malloc</code>: לפני שחותכים מה-top, המקצה מוודא שגודל ה-top לא גדול מכמות הזיכרון הכוללת של ה-arena (<code>chunksize(top) &lt;= av-&gt;system_mem</code>). ה-<code>size = -1</code> שלנו נופל מיד בבדיקה הזו, והתוכנית מתה עם <code>malloc(): corrupted top size</code>. לכן House of Force הוא טכניקה שעובדת עד glibc 2.28 (Ubuntu 18.04 וישן יותר). על glibc מודרני נעבור ל-House of Spirit או לתקיפות tcache שנראה בשיעור הבא.</p>
 <h2 id="house-of-spirit">מתקפת House of Spirit<a class="headerlink" href="#house-of-spirit" title="Permanent link">&para;</a></h2>
 <p>הטכניקה House of Spirit הולכת מהכיוון ההפוך. במקום להטעות את malloc, מטעים את free. הרעיון: מזייפים chunk בזיכרון שאנחנו שולטים בו (מחסנית, bss, או chunk קיים), משכנעים את התוכנית לקרוא <code>free</code> על המצביע המזויף, וה-chunk נכנס ל-bin. אחר כך, כשהתוכנית תקרא <code>malloc</code> באותו גודל, היא תשלוף בחזרה את ה-chunk המזויף שלנו ותחזיר מצביע לכתובת שבחרנו.</p>
-<h3 id="_4">התנאים המוקדמים<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
+<h3 id="_5">התנאים המוקדמים<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <ol>
 <li><strong>היכולת לגרום ל-free על מצביע שאנחנו שולטים בו</strong> - או שהתוכנית משחררת מצביע שאנחנו קובעים, או שיש UAF שנותן לנו לשלוט בתוכן לפני ה-free.</li>
 <li><strong>מקום כתיב לזייף בו את ה-chunk</strong> - צריך לכתוב שדה <code>size</code> תקין בכתובת שלפני ה-mem המזויף.</li>
 </ol>
-<h3 id="_5">הבדיקות שצריך לעבור<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
-<p>בגרסאות ישנות (בלי tcache), free שולח chunk קטן ל-fastbin, ובודק כמה דברים. שדה ה-<code>size</code> של ה-chunk המזויף חייב להיות בטווח fastbin (עד <code>0x80</code> כברירת מחדל) וaligned. וחשוב במיוחד: ה-chunk הפיזי הבא (בכתובת <code>fake + size</code>) חייב גם הוא להחזיק שדה <code>size</code> "הגיוני" - גדול מ-<code>0x10</code> וקטן מ-<code>av-&gt;system_mem</code>. לכן בזיוף fastbin צריך לצייר גם "chunk הבא" עם גודל תקין:</p>
+<h3 id="_6">הבדיקות שצריך לעבור<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>בגרסאות ישנות (בלי tcache), free שולח chunk קטן ל-fastbin, ובודק כמה דברים. שדה ה-<code>size</code> של ה-chunk המזויף חייב להיות בטווח fastbin (עד <code>0x80</code> כברירת מחדל) ומיושר (aligned). וחשוב במיוחד: ה-chunk הפיזי הבא (בכתובת <code>fake + size</code>) חייב גם הוא להחזיק שדה <code>size</code> "הגיוני" - גדול מ-<code>0x10</code> וקטן מ-<code>av-&gt;system_mem</code>. לכן בזיוף fastbin צריך לצייר גם "chunk הבא" עם גודל תקין:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>address        content                    why
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>fake+0x00      prev_size (not checked)     padding
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>fake+0x08      size = 0x41                valid fastbin size + PREV_INUSE
@@ -3556,7 +3534,7 @@
 <a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>fake+0x48      size = 0x41                to pass the size check of the next chunk
 </code></pre></div>
 <p>הנה החדשות הטובות: מאז glibc 2.26, chunk בגודל tcache נכנס קודם כל ל-tcache, ומסלול ה-tcache ב-<code>_int_free</code> כמעט לא בודק כלום. הוא מוודא alignment וש-<code>size &gt;= 0x20</code>, ומאז 2.29 מוסיף בדיקת מפתח נגד double-free - אבל <strong>אין</strong> בו את בדיקת ה-size של ה-chunk הבא. כלומר, על glibc מודרני House of Spirit קל בהרבה: מספיק לזייף chunk עם שדה <code>size</code> תקין בטווח tcache (למשל <code>0x41</code>), לשחרר אותו, ו-malloc באותו גודל יחזיר אותו. לא צריך לצייר "chunk הבא".</p>
-<h3 id="_6">דמו<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<h3 id="_7">דמו<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <p>בינארי שנותן לנו לזייף chunk על המחסנית ולשחרר מצביע לבחירתנו:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// hos.c</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1">// gcc -fno-stack-protector -no-pie -o hos hos.c</span>
@@ -3581,25 +3559,25 @@
 <a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a><span class="p">}</span>
 </code></pre></div>
-<p>הרעיון בexploit: מציירים <code>size = 0x41</code> ב-<code>fake[1]</code>, משחררים את <code>&amp;fake[2]</code>, וה-chunk המזויף נכנס ל-tcache של גודל <code>0x40</code>. הקריאה <code>malloc(0x30)</code> מחזירה את <code>&amp;fake[2]</code> - מצביע אל תוך המחסנית. עכשיו ה-<code>read</code> האחרון overflows מ-<code>&amp;fake[2]</code> והלאה, דורס את return address של <code>main</code>, ומכוון אותה ל-<code>win</code>. את ה-offset המדויק מ-<code>&amp;fake[2]</code> עד return address מודדים עם <code>cyclic</code>, בדיוק כמו boverflow מחסנית רגיל. את הפיצוח המלא נבנה בתרגול.</p>
-<h3 id="_7">מתי זה מתאים<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
-<p>הטכניקה House of Spirit זורחת כשיש לנו שליטה על מה שמשוחרר, אבל אין לנו UAF נקי או double-free. הוא הופך "free שרירותי" ל-"malloc שרירותי". יעד קלאסי: לזייף chunk על המחסנית כדי לקבל allocation שחופף לreturn address, או לזייף chunk שחופף ל-struct רגיש.</p>
+<p>מהלך הניצול: כותבים <code>size = 0x41</code> ב-<code>fake[1]</code>, משחררים את <code>&amp;fake[2]</code>, וה-chunk המזויף נכנס ל-tcache של גודל <code>0x40</code>. הקריאה <code>malloc(0x30)</code> מחזירה את <code>&amp;fake[2]</code> - מצביע אל תוך המחסנית. עכשיו ה-<code>read</code> האחרון גולש מ-<code>&amp;fake[2]</code> והלאה, דורס את כתובת החזרה של <code>main</code> ומכוון אותה ל-<code>win</code>. את ה-offset המדויק מ-<code>&amp;fake[2]</code> עד ל-return address מודדים עם <code>cyclic</code>, בדיוק כמו בגלישת מחסנית רגילה. את הפיצוח המלא נבנה בתרגול.</p>
+<h3 id="_8">מתי זה מתאים<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>הטכניקה House of Spirit זורחת כשיש לנו שליטה על מה שמשוחרר, אבל אין לנו UAF נקי או double-free. הוא הופך "free שרירותי" ל-"malloc שרירותי". יעד קלאסי: לזייף chunk על המחסנית כדי לקבל הקצאה שחופפת ל-return address, או לזייף chunk שחופף ל-struct רגיש.</p>
 <h2 id="house-of-einherjar">מתקפת House of Einherjar<a class="headerlink" href="#house-of-einherjar" title="Permanent link">&para;</a></h2>
-<p>הטכניקה House of Einherjar היא צעד יותר מתוחכם, ומופעלת על ידי הבאג הכי צנוע שיש - <strong>off-by-one</strong>. נניח שoverflow נותנת לנו לכתוב בית אחד בלבד מעבר לbuffer. הבית הזה נופל בדיוק על הבית הנמוך של שדה ה-<code>size</code> של ה-chunk הבא. אם נאפס אותו, אנחנו מכבים את ביט ה-<code>PREV_INUSE</code> (0x1) של ה-chunk הבא.</p>
+<p>הטכניקה House of Einherjar היא צעד יותר מתוחכם, ומופעלת על ידי הבאג הכי צנוע שיש - <strong>off-by-one</strong>. נניח שגלישה נותנת לנו לכתוב בית אחד בלבד מעבר ל-buffer. הבית הזה נופל בדיוק על הבית הנמוך של שדה ה-<code>size</code> של ה-chunk הבא. אם נאפס אותו, אנחנו מכבים את ביט ה-<code>PREV_INUSE</code> (0x1) של ה-chunk הבא.</p>
 <p>מה קורה כשמכבים את PREV_INUSE ואז משחררים את אותו chunk? glibc מסיק שה-chunk הפיזי שמתחתיו פנוי, ומנסה לאחד איתו לאחור. כדי למצוא את תחילת ה-chunk הקודם, הוא קורא את שדה ה-<code>prev_size</code> ומחשב:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>prev_chunk = P - prev_size(P)
 </code></pre></div>
-<p>וכאן הקסם: אם אנחנו שולטים גם ב-<code>prev_size</code> (הוא יושב בשטח הנתונים של ה-chunk שלנו, אז הoverflow כותבת אותו), נוכל לגרום ל-glibc לחשב <code>prev_chunk</code> שמצביע אל <strong>chunk מזויף שהכנו</strong> - למשל ב-bss או במקום אחר ב-heap. glibc ינסה לבצע unlink על ה-chunk המזויף הזה. אם ציירנו בו <code>fd</code> ו-<code>bk</code> שעוברים את בדיקות ה-unlink (<code>fd-&gt;bk == p</code> ו-<code>bk-&gt;fd == p</code>), האיחוד מצליח, וה-chunk המשוחרר "נבלע" לתוך האזור המזויף שלנו - מה שנותן chunk ענק שחופף לזיכרון שאנחנו שולטים בו.</p>
-<h3 id="_8">התנאים המוקדמים<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>וכאן נכנס הטריק: אם אנחנו שולטים גם ב-<code>prev_size</code> (הוא יושב בשטח הנתונים של ה-chunk שלנו, אז הגלישה כותבת אותו), נוכל לגרום ל-glibc לחשב <code>prev_chunk</code> שמצביע אל <strong>chunk מזויף שהכנו</strong> - למשל ב-bss או במקום אחר ב-heap. glibc ינסה לבצע unlink על ה-chunk המזויף הזה. אם ציירנו בו <code>fd</code> ו-<code>bk</code> שעוברים את בדיקות ה-unlink (<code>fd-&gt;bk == p</code> ו-<code>bk-&gt;fd == p</code>), האיחוד מצליח, וה-chunk המשוחרר "נבלע" לתוך האזור המזויף שלנו - מה שנותן chunk ענק שחופף לזיכרון שאנחנו שולטים בו.</p>
+<h3 id="_9">התנאים המוקדמים<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>off-by-one</strong> (או overflow קצרה) שמכבה את PREV_INUSE של ה-chunk הבא.</li>
+<li><strong>גלישת off-by-one</strong> (או גלישה קצרה) שמכבה את PREV_INUSE של ה-chunk הבא.</li>
 <li><strong>שליטה ב-prev_size</strong> של אותו chunk.</li>
-<li><strong>chunk מזויף</strong> במקום ידוע, עם <code>fd</code>/<code>bk</code> שעוברים unlink (בדרך כלל בונים אותו כך ש-<code>fd = bk = &amp;fake</code> עצמו, טריק ה-"self-linking").</li>
+<li><strong>בניית chunk מזויף</strong> במקום ידוע, עם <code>fd</code>/<code>bk</code> שעוברים unlink (בדרך כלל בונים אותו כך ש-<code>fd = bk = &amp;fake</code> עצמו, טריק ה-"self-linking").</li>
 </ol>
-<h3 id="_9">המגבלה<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<h3 id="_10">המגבלה<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
 <p>ב-glibc 2.29 נוספה בדיקת עקביות: בזמן איחוד לאחור, glibc מוודא ש-<code>prev_size(next) == chunksize(p)</code> של ה-chunk שהוא עומד לבלוע. הבדיקה הזו מקשה מאוד על Einherjar הקלאסי, כי היא מכריחה את התוקף לסדר גדלים תואמים. עדיין יש עקיפות, אבל הן מעבר לשיעור הזה.</p>
 <h2 id="-poison-null-byte">הרעלת בית אפס - poison null byte<a class="headerlink" href="#-poison-null-byte" title="Permanent link">&para;</a></h2>
-<p>זו לא באמת "House" חדשה, אלא הביטוי המעשי והנפוץ ביותר של הרעיון של Einherjar. הבאג: הרבה פונקציות מחרוזת כותבות בית <code>\x00</code> מסיים אחד מעבר לגבול הbuffer. זה off-by-one קלאסי בעולם האמיתי - <code>strcpy</code>, לולאת העתקה עם <code>&lt;=</code> במקום <code>&lt;</code>, וכדומה. הבית האפס נופל על הבית הנמוך של שדה ה-<code>size</code> של ה-chunk הבא.</p>
+<p>זה הביטוי המעשי והנפוץ ביותר בשטח של רעיון Einherjar. הבאג מופיע כשהרבה פונקציות מחרוזת כותבות בית <code>\x00</code> מסיים אחד מעבר לגבול ה-buffer. זה off-by-one קלאסי בעולם האמיתי - <code>strcpy</code>, לולאת העתקה עם <code>&lt;=</code> במקום <code>&lt;</code>, וכדומה. הבית האפס נופל על הבית הנמוך של שדה ה-<code>size</code> של ה-chunk הבא.</p>
 <p>בגלל שכל הגדלים aligned ל-16, לביט האפס הזה יש אפקט כפול. קחו chunk פנוי עם <code>size = 0x211</code> (כלומר גודל <code>0x210</code> עם PREV_INUSE דלוק). אפוס הבית הנמוך הופך אותו ל-<code>0x200</code>: גם כיבינו את PREV_INUSE, וגם <strong>הקטנּו</strong> את הגודל מ-<code>0x210</code> ל-<code>0x200</code>. עכשיו יש חוסר עקביות בין מה שהמקצה חושב על ה-chunk לבין מה שבאמת יש שם, ומתוך הפער הזה בונים chunks חופפים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>before poison:                       after zeroing the low byte:
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>+------------------+                +------------------+
@@ -3611,7 +3589,7 @@
 <a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>                                    reality -&gt; overlap
 </code></pre></div>
 <p>בטכניקה המלאה (מוכרת גם כ-"shrink free chunk"), משתמשים בפער כדי לגרום לשני מצביעים חוקיים להצביע לאזורי זיכרון חופפים. מרגע שיש חפיפה, אפשר לכתוב דרך chunk אחד ולשנות מטא-דאטה או <code>fd</code> של chunk אחר שנראה למקצה תמים - וזה מוביל בקלות ל-tcache/fastbin poisoning ולכתיבה שרירותית. גם כאן בדיקת ה-<code>prev_size == chunksize</code> מ-glibc 2.29 חסמה את הגרסה הפשוטה, אבל ה-poison null byte נשאר אחד הבאגים הכי שכיחים בקוד אמיתי, ושווה לזהות אותו מיד.</p>
-<h2 id="_10">מתי כל טכניקה מתאימה<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<h2 id="_11">מתי כל טכניקה מתאימה<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 <ul>
 <li>ראיתם גלישת heap והשכן מחזיק <strong>נתונים שימושיים</strong> (מצביע לפונקציה, אורך)? דרסו אותם ישירות. אל תסבכו.</li>
 <li>יש לכם overflow עד ה-<strong>top chunk</strong> ו-malloc בגודל נשלט, על glibc ישן? House of Force נותן malloc שרירותי במכה אחת.</li>
@@ -3619,16 +3597,6 @@
 <li>יש לכם <strong>off-by-one</strong> (או בית null בודד) על שדה ה-size של השכן? זה עולם ה-Einherjar / poison null byte - כיבוי PREV_INUSE ואיחוד לאחור אל chunk מזויף.</li>
 </ul>
 <p>בכל המקרים, כדאי קודם לבדוק את גרסת ה-glibc של המטרה (<code>ldd --version</code> או <code>strings libc.so.6 | grep 'GNU C'</code>), כי היא קובעת אילו טכניקות בכלל אפשריות.</p>
-<h2 id="_11">סיכום<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
-<ul>
-<li>גלישת heap דורסת את המטא-דאטה או הנתונים של ה-chunk השכן. דריסת נתונים פשוטה; דריסת מטא-דאטה פותחת את משפחת ה-House of.</li>
-<li>שדה ה-<code>size</code> והדגל <strong>PREV_INUSE</strong> הם הצירים שסביבם הכל סובב.</li>
-<li><strong>House of Force</strong> - דורסים את size של ה-top ל-<code>-1</code>, ואז malloc בגודל <code>target - 0x10 - top</code> מזיז את ה-top לכל כתובת. מת ב-glibc 2.29 בגלל בדיקת גודל ה-top.</li>
-<li><strong>House of Spirit</strong> - מזייפים chunk, משחררים אותו, ו-malloc מחזיר אותו. הופך free שרירותי ל-malloc שרירותי. קל במיוחד דרך tcache, שכמעט לא בודק.</li>
-<li><strong>House of Einherjar</strong> - off-by-one שמכבה PREV_INUSE, plus שליטה ב-prev_size, מפעיל איחוד לאחור אל chunk מזויף. קשה מ-glibc 2.29 בגלל בדיקת <code>prev_size == chunksize</code>.</li>
-<li><strong>poison null byte</strong> - הביטוי האמיתי של Einherjar: בית null בודד מקטין ומכבה PREV_INUSE, ויוצר chunks חופפים. הבאג הנפוץ ביותר בשטח.</li>
-<li>תמיד לבדוק את גרסת ה-glibc לפני שבוחרים טכניקה.</li>
-</ul>
 
 
 
@@ -3649,7 +3617,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 09:14:39 UTC">2026-07-20 09:14:39</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

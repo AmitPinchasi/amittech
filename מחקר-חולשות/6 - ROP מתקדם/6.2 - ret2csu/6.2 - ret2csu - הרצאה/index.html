@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בפרק הזה אנחנו מעמיקים ב-ROP ומתמודדים עם מצבים שבהם הבינארי לא נותן לנו את מה שאנחנו צריכים "על מגש". בשיעור הקודם על stack pivoting ראינו מה עושים כשאין...">
+        <meta name="description" content="כשרוצים לקרוא לפונקציה עם שלושה ארגומנטים ב-64 ביט, בינארים קטנים כמעט אף פעם לא כוללים גאדג'ט pop rdx ; ret ולפעמים גם pop rsi חסר. הטכניקה ret2csu עוקפת...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="6.2 - ret2csu - הרצאה - עמית טק" />
-<meta property="og:description" content="בפרק הזה אנחנו מעמיקים ב-ROP ומתמודדים עם מצבים שבהם הבינארי לא נותן לנו את מה שאנחנו צריכים "על מגש". בשיעור הקודם על stack pivoting ראינו מה עושים כשאין..." />
+<meta property="og:description" content="כשרוצים לקרוא לפונקציה עם שלושה ארגומנטים ב-64 ביט, בינארים קטנים כמעט אף פעם לא כוללים גאדג'ט pop rdx ; ret ולפעמים גם pop rsi חסר. הטכניקה ret2csu עוקפת..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/6%20-%20ROP%20%D7%9E%D7%AA%D7%A7%D7%93%D7%9D/6.2%20-%20ret2csu/6.2%20-%20ret2csu%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/6%20-%20ROP%20%D7%9E%D7%AA%D7%A7%D7%93%D7%9D/6.2%20-%20ret2csu/6.2%20-%20ret2csu%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="6.2 - ret2csu - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בפרק הזה אנחנו מעמיקים ב-ROP ומתמודדים עם מצבים שבהם הבינארי לא נותן לנו את מה שאנחנו צריכים "על מגש". בשיעור הקודם על stack pivoting ראינו מה עושים כשאין..." />
+<meta property="twitter:description" content="כשרוצים לקרוא לפונקציה עם שלושה ארגומנטים ב-64 ביט, בינארים קטנים כמעט אף פעם לא כוללים גאדג'ט pop rdx ; ret ולפעמים גם pop rsi חסר. הטכניקה ret2csu עוקפת..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/6%20-%20ROP%20%D7%9E%D7%AA%D7%A7%D7%93%D7%9D/6.2%20-%20ret2csu/6.2%20-%20ret2csu%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -1957,17 +1957,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1991,7 +1980,7 @@
   <span class="md-ellipsis">
     
   
-    תרגול - שימוש בקטעי אתחול (ret2csu)
+    תרגול - ניתוח פונקציית האתחול (ret2csu)
   
 
     
@@ -2911,17 +2900,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
-      
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -3059,7 +3037,7 @@
 
   <h1>6.2 - ret2csu - הרצאה</h1>
 
-<p>בפרק הזה אנחנו מעמיקים ב-ROP ומתמודדים עם מצבים שבהם הבינארי לא נותן לנו את מה שאנחנו צריכים "על מגש". בשיעור הקודם על stack pivoting ראינו מה עושים כשאין מספיק מקום למחסנית מזויפת. עכשיו ניגע בבעיה אחרת ומאוד נפוצה: אנחנו רוצים לקרוא לפונקציה עם שלושה ארגומנטים ב-64 ביט, אבל בבינארי הקטן אין גאדג'ט <code>pop rsi</code> ואין <code>pop rdx</code>. במקום להתייאש, נשתמש בטריק אלגנטי שנקרא <code>ret2csu</code>, שמנצל שתי חתיכות קוד שהמהדר משאיר כמעט בכל בינארי קלאסי - בתוך הפונקציה <code>__libc_csu_init</code>. עם שתי החתיכות האלה נשתלט על <code>rdi</code>, <code>rsi</code> ו-<code>rdx</code> בבת אחת, ואפילו נקרא לפונקציה שרירותית.</p>
+<p>כשרוצים לקרוא לפונקציה עם שלושה ארגומנטים ב-64 ביט, בינארים קטנים כמעט אף פעם לא כוללים גאדג'ט <code>pop rdx ; ret</code> ולפעמים גם <code>pop rsi</code> חסר. הטכניקה <code>ret2csu</code> עוקפת את המחסור הזה בעזרת שני גאדג'טים שהמהדר מכניס כמעט לכל בינארי קלאסי בתוך <code>__libc_csu_init</code> - וכך אפשר לטעון את <code>rdi</code>, <code>rsi</code> ו-<code>rdx</code> בבת אחת ולקרוא לפונקציה דרך מצביע.</p>
 <h2 id="-">הבעיה - כשחסרים גאדג'טים לאוגרים<a class="headerlink" href="#-" title="Permanent link">&para;</a></h2>
 <p>נזכיר את קונבנציית הקריאה של System V ב-64 ביט: שלושת הארגומנטים הראשונים עוברים ב-<code>rdi</code>, <code>rsi</code>, <code>rdx</code>. כדי לקרוא ל-<code>func(a, b, c)</code> דרך ROP, אנחנו צריכים גאדג'ט שיטען כל אחד מהאוגרים האלה. הגאדג'ט <code>pop rdi ; ret</code> כמעט תמיד קיים, כי מהדרים משתמשים בו הרבה. <code>pop rsi</code> כבר פחות נפוץ, ולרוב מגיע כ-<code>pop rsi ; pop r15 ; ret</code>. אבל <code>pop rdx ; ret</code> הוא נדיר מאוד בבינארים קטנים - פשוט אין קוד שדורש שליפה של <code>rdx</code> מהמחסנית.</p>
 <p>בואו נראה את זה בפועל. נניח שיש לנו בינארי לא-PIE, בלי canary, עם NX פעיל, ואנחנו רוצים לקרוא ל-<code>write(1, buf, len)</code> או לפונקציה כלשהי שדורשת ערך מדויק ב-<code>rdx</code>:</p>
@@ -3099,12 +3077,12 @@
 </code></pre></div>
 <p>בתוך הקטע הקצר הזה מסתתרים שני גאדג'טים שביחד נותנים לנו שליטה מלאה. נסמן אותם:</p>
 <ul>
-<li><strong>גאדג'ט ה-pop</strong> בכתובת <code>0x4011f4</code>: רצף של שש הוראות <code>pop</code> שטוענות את <code>rbx</code>, <code>rbp</code>, <code>r12</code>, <code>r13</code>, <code>r14</code>, <code>r15</code> מהמחסנית, ואז <code>ret</code>.</li>
-<li><strong>גאדג'ט ה-mov/call</strong> בכתובת <code>0x4011da</code>: מעביר <code>r15</code> ל-<code>rdx</code>, את <code>r14</code> ל-<code>rsi</code>, את <code>r13d</code> ל-<code>edi</code>, ואז קורא ל-<code>[r12+rbx*8]</code>.</li>
+<li>גאדג'ט ה-pop בכתובת <code>0x4011f4</code>: רצף של שש הוראות <code>pop</code> שטוענות את <code>rbx</code>, <code>rbp</code>, <code>r12</code>, <code>r13</code>, <code>r14</code>, <code>r15</code> מהמחסנית, ואז <code>ret</code>.</li>
+<li>גאדג'ט ה-mov/call בכתובת <code>0x4011da</code>: מעביר <code>r15</code> ל-<code>rdx</code>, את <code>r14</code> ל-<code>rsi</code>, את <code>r13d</code> ל-<code>edi</code>, ואז קורא ל-<code>[r12+rbx*8]</code>.</li>
 </ul>
 <h2 id="-pop-movcall">שני הגאדג'טים - pop ו-mov/call<a class="headerlink" href="#-pop-movcall" title="Permanent link">&para;</a></h2>
 <h3 id="-pop">גאדג'ט ראשון - טעינת אוגרי הביניים - pop<a class="headerlink" href="#-pop" title="Permanent link">&para;</a></h3>
-<p>הגאדג'ט הזה הוא הבסיס. הוא לא טוען את <code>rdi/rsi/rdx</code> ישירות, אלא אוגרים "מתווכים":</p>
+<p>הגאדג'ט הראשון טוען שישה אוגרים "מתווכים" שישמשו את הגאדג'ט השני:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nf">pop</span><span class="w"> </span><span class="no">rbx</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nf">pop</span><span class="w"> </span><span class="no">rbp</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nf">pop</span><span class="w"> </span><span class="no">r12</span>
@@ -3123,7 +3101,7 @@
 <p>זה הלב של הטריק. הוא לוקח את שלושת האוגרים שטענו בגאדג'ט הראשון ומעביר אותם למקומות הנכונים לפי קונבנציית הקריאה, ואז מבצע קריאה <strong>עקיפה</strong> דרך זיכרון: הוא קורא מצביע פונקציה מהכתובת <code>r12+rbx*8</code> וקופץ אליו. שימו לב שהקריאה היא דרך <code>[r12+rbx*8]</code>, כלומר <code>r12</code> צריך להצביע על <strong>תא בזיכרון שמכיל את כתובת הפונקציה</strong>, ולא על הפונקציה עצמה. זו נקודה קריטית שנחזור אליה.</p>
 <p><img alt="שני הגאדג'טים של ret2csu - גאדג'ט ה-pop טוען שישה אוגרים מהמחסנית, וגאדג'ט ה-mov/call מעביר שלושה מהם לאוגרי הארגומנטים rdi, rsi, rdx וקורא לפונקציה דרך מצביע בזיכרון" src="../../../../images/illustrations/vuln-6-2-csu-gadgets.svg" /></p>
 <h2 id="-_1">הרכבת הקריאה - איך משרשרים<a class="headerlink" href="#-_1" title="Permanent link">&para;</a></h2>
-<p>עכשיו נחבר את שני הגאדג'טים לchain אחת שקוראת ל-<code>func(arg1, arg2, arg3)</code>. הרעיון:</p>
+<p>עכשיו נחבר את שני הגאדג'טים לשרשרת אחת שקוראת ל-<code>func(arg1, arg2, arg3)</code>. הרעיון:</p>
 <ol>
 <li>קופצים לגאדג'ט ה-pop, וטוענים ממנו את ששת האוגרים.</li>
 <li>קופצים לגאדג'ט ה-mov/call, שמעביר ל-<code>rdi/rsi/rdx</code> וקורא לפונקציה.</li>
@@ -3137,7 +3115,7 @@
 <li><code>r14 = arg2</code> - יגיע ל-<code>rsi</code>.</li>
 <li><code>r15 = arg3</code> - יגיע ל-<code>rdx</code>.</li>
 </ul>
-<p>עכשיו, מה קורה אחרי הקריאה? הפונקציה שקראנו לה רצה, מסיימת, ומבצעת <code>ret</code> שמחזיר אותנו לתוך <code>__libc_csu_init</code> בדיוק אחרי ה-<code>call</code>, בכתובת של <code>add rbx, 1</code>. משם <code>rbp == rbx</code> אז לא נכנסים שוב ללולאה, ומגיעים לאפילוג: <code>add rsp, 0x8</code> (מדלג על 8 בתים), ואז שש הוראות <code>pop</code> (48 בתים), ואז <code>ret</code>. כלומר, אחרי כתובת גאדג'ט ה-mov/call בchain שלנו צריך למקם <strong>שבעה סלוטים של padding</strong> (סלוט אחד ל-<code>add rsp, 8</code> ועוד שישה לשישה ה-pop), ורק אחריהם את היעד הבא בchain.</p>
+<p>עכשיו, מה קורה אחרי הקריאה? הפונקציה שקראנו לה רצה, מסיימת, ומבצעת <code>ret</code> שמחזיר אותנו לתוך <code>__libc_csu_init</code> בדיוק אחרי ה-<code>call</code>, בכתובת של <code>add rbx, 1</code>. משם <code>rbp == rbx</code> אז לא נכנסים שוב ללולאה, ומגיעים לאפילוג: <code>add rsp, 0x8</code> (מדלג על 8 בתים), ואז שש הוראות <code>pop</code> (48 בתים), ואז <code>ret</code>. כלומר, אחרי כתובת גאדג'ט ה-mov/call בשרשרת שלנו צריך למקם <strong>שבעה סלוטים של padding</strong> (סלוט אחד ל-<code>add rsp, 8</code> ועוד שישה לשישה ה-pop), ורק אחריהם את היעד הבא בשרשרת.</p>
 <p>הנה מפת המחסנית המזויפת המלאה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>low addresses (top of stack)
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>+------------------------------+
@@ -3212,7 +3190,7 @@
 <p>נקמפל בלי canary ובלי PIE כדי לבודד את הטכניקה, ונוודא שבאמת נשארה <code>__libc_csu_init</code> בבינארי:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>gcc<span class="w"> </span>-fno-stack-protector<span class="w"> </span>-no-pie<span class="w"> </span>-o<span class="w"> </span>demo<span class="w"> </span>demo.c
 </code></pre></div>
-<p>הנחות ההגנה שלנו: NX פעיל (לא מריצים shellcode), אין canary (הoverflow עוברת), אין PIE (כתובות <code>print_flag</code>, <code>g_target</code> והגאדג'טים קבועות). <code>ret2csu</code> עצמו לא תלוי ב-ASLR של libc, כי כל מה שאנחנו צריכים נמצא בבינארי עצמו.</p>
+<p>הנחות ההגנה שלנו: NX פעיל (לא מריצים shellcode), אין canary (הגלישה עוברת), אין PIE (כתובות <code>print_flag</code>, <code>g_target</code> והגאדג'טים קבועות). <code>ret2csu</code> עצמו לא תלוי ב-ASLR של libc, כי כל מה שאנחנו צריכים נמצא בבינארי עצמו.</p>
 <p>בדיקת הגנות:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>$<span class="w"> </span>checksec<span class="w"> </span>--file<span class="o">=</span>./demo
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>RELRO<span class="w">           </span>STACK<span class="w"> </span>CANARY<span class="w">   </span>NX<span class="w">            </span>PIE
@@ -3227,7 +3205,7 @@
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>$<span class="w"> </span>objdump<span class="w"> </span>-t<span class="w"> </span>./demo<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>g_target
 <a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="m">0000000000404050</span><span class="w"> </span>g<span class="w">     </span>O<span class="w"> </span>.data<span class="w">  </span><span class="m">0000000000000008</span><span class="w"> </span>g_target
 </code></pre></div>
-<p>וה-exploit המלא ב-pwntools, בבנייה ידנית של הchain:</p>
+<p>וה-exploit המלא ב-pwntools, בבנייה ידנית של השרשרת:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="ch">#!/usr/bin/env python3</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pwn</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
@@ -3264,7 +3242,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>[+] Starting local process './demo': pid 12345
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>FLAG{ret2csu_three_args_pwned}
 </code></pre></div>
-<p>הזרימה, צעד אחר צעד: ה-<code>ret</code> של <code>vuln</code> קופץ ל-<code>csu_pop</code>, ששולף <code>rbx=0, rbp=1, r12=&amp;g_target, r13=0xdeadbeef, r14=0xcafe..., r15=0x1337...</code>. ה-<code>ret</code> של גאדג'ט ה-pop קופץ ל-<code>csu_call</code>, שמעביר <code>rdx=r15</code>, <code>rsi=r14</code>, <code>edi=r13d</code>, וקורא ל-<code>[g_target]</code> שזה <code>print_flag</code>. שלושת הערכים תואמים, הדגל מודפס, <code>print_flag</code> חוזרת, ה-<code>add rsp,8</code> וששת ה-pop אוכלים את הpadding, וה-<code>ret</code> האחרון קופץ ל-<code>exit</code>.</p>
+<p>הזרימה, צעד אחר צעד: ה-<code>ret</code> של <code>vuln</code> קופץ ל-<code>csu_pop</code>, ששולף <code>rbx=0, rbp=1, r12=&amp;g_target, r13=0xdeadbeef, r14=0xcafe..., r15=0x1337...</code>. ה-<code>ret</code> של גאדג'ט ה-pop קופץ ל-<code>csu_call</code>, שמעביר <code>rdx=r15</code>, <code>rsi=r14</code>, <code>edi=r13d</code>, וקורא ל-<code>[g_target]</code> שזה <code>print_flag</code>. שלושת הערכים תואמים, הדגל מודפס, <code>print_flag</code> חוזרת, ה-<code>add rsp,8</code> וששת ה-pop אוכלים את הריפוד, וה-<code>ret</code> האחרון קופץ ל-<code>exit</code>.</p>
 <h2 id="-libc-got">וריאציה - קריאה לפונקציית libc דרך ה-GOT<a class="headerlink" href="#-libc-got" title="Permanent link">&para;</a></h2>
 <p>מה אם היעד הוא פונקציית libc, למשל <code>write(1, addr, len)</code>, ולא פונקציה מקומית? אז אנחנו לא צריכים מצביע גלובלי משלנו - יש כבר תא מוכן: ה-<strong>GOT</strong>. הכניסה של פונקציה בטבלת ה-GOT מכילה את הכתובת המפוענחת של אותה פונקציה ב-libc. אז אם נכוון את <code>r12</code> על <code>write@got</code>, אז <code>call [r12]</code> יקרא בדיוק ל-<code>write</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># r12 = elf.got['write']   -&gt; call [write@got] == call write</span>
@@ -3283,11 +3261,11 @@
 <p>זה בדיוק הדפוס שמשתמשים בו כדי לדלוף כתובות (<code>write(1, got_entry, 8)</code> מדליף כתובת libc) לפני מעבר ל-ret2libc. שימו לב ש-<code>fd = 1</code> הוא ערך קטן שנכנס יפה ב-32 הביטים של <code>edi</code>.</p>
 <h2 id="_1">מלכודות נפוצות<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>שוכחים <code>rbp = 1</code></strong>: אם <code>rbp</code> לא שווה ל-<code>rbx+1</code> אחרי הקריאה, נכנסים שוב ללולאה וקוראים ל-<code>[r12+8]</code> עם זבל. תמיד <code>rbx=0, rbp=1</code>.</li>
-<li><strong>מבלבלים בין <code>r12</code> לפונקציה</strong>: <code>r12</code> הוא כתובת של <strong>תא</strong> שמכיל את מצביע הפונקציה, לא הפונקציה עצמה. אם תשימו את הכתובת של <code>print_flag</code> ישר ב-<code>r12</code>, ה-<code>call [r12]</code> יקרא לזבל שנמצא בבתים של קוד <code>print_flag</code>.</li>
-<li><strong>הpadding אחרי גאדג'ט ה-call</strong>: קל לספור לא נכון. זכרו: <code>add rsp, 8</code> (סלוט אחד) ועוד שישה <code>pop</code> (שישה סלוטים) = שבעה סלוטי padding לפני היעד הסופי.</li>
-<li><strong>מגבלת ה-32 ביט של <code>rdi</code></strong>: אם הארגומנט הראשון הוא כתובת מלאה של 64 ביט, <code>ret2csu</code> לבד לא יספיק - שלבו גם <code>pop rdi ; ret</code>.</li>
-<li><strong>הalignment של המחסנית ל-movaps</strong>: אם הפונקציה שאתם קוראים לה היא <code>system</code>/<code>printf</code> "כבדה", ייתכן שתיתקלו בקריסת <code>movaps</code> מבעיית alignment, בדיוק כמו שראינו ב-2.3. אם קורס בתוך libc, נסו להוסיף גאדג'ט <code>ret</code> בודד לalignment.</li>
+<li>שוכחים <code>rbp = 1</code>: אם <code>rbp</code> לא שווה ל-<code>rbx+1</code> אחרי הקריאה, נכנסים שוב ללולאה וקוראים ל-<code>[r12+8]</code> עם זבל. תמיד <code>rbx=0, rbp=1</code>.</li>
+<li>מבלבלים בין <code>r12</code> לפונקציה: <code>r12</code> הוא כתובת של <strong>תא</strong> שמכיל את מצביע הפונקציה, לא הפונקציה עצמה. אם תשימו את הכתובת של <code>print_flag</code> ישר ב-<code>r12</code>, ה-<code>call [r12]</code> יקרא לזבל שנמצא בבתים של קוד <code>print_flag</code>.</li>
+<li>הריפוד אחרי גאדג'ט ה-call: קל לספור לא נכון. זכרו: <code>add rsp, 8</code> (סלוט אחד) ועוד שישה <code>pop</code> (שישה סלוטים) = שבעה סלוטי padding לפני היעד הסופי.</li>
+<li>מגבלת ה-32 ביט של <code>rdi</code>: אם הארגומנט הראשון הוא כתובת מלאה של 64 ביט, <code>ret2csu</code> לבד לא יספיק - שלבו גם <code>pop rdi ; ret</code>.</li>
+<li>היישור של המחסנית ל-movaps: אם הפונקציה שאתם קוראים לה היא <code>system</code>/<code>printf</code> "כבדה", ייתכן שתיתקלו בקריסת <code>movaps</code> מבעיית alignment, בדיוק כמו שראינו ב-2.3. אם קורס בתוך libc, נסו להוסיף גאדג'ט <code>ret</code> בודד ליישור.</li>
 </ul>
 <h2 id="ret2csu-">מתי ret2csu לא זמין - בינארים חדשים<a class="headerlink" href="#ret2csu-" title="Permanent link">&para;</a></h2>
 <p>הטריק הזה מסתמך על קיומה של <code>__libc_csu_init</code>. בגרסאות חדשות של glibc (החל מ-glibc 2.34, בערך משנת 2021) שינו את <code>__libc_start_main</code> כך שהוא כבר לא מקבל מצביעי init/fini, והמהדר הפסיק לפלוט את <code>__libc_csu_init</code> ואת <code>__libc_csu_fini</code>. כלומר, בבינארי שקומפל על מערכת מודרנית, קרוב לוודאי <strong>לא תמצאו</strong> את הפונקציה הזו ולא את הגאדג'טים שלה. בדיקה מהירה:</p>
@@ -3296,20 +3274,10 @@
 </code></pre></div>
 <p>מה עושים אז? יש כמה חלופות, שחלקן נלמד בהמשך הפרק:</p>
 <ul>
-<li><strong>חיפוש גאדג'טים שקולים אחרים בבינארי</strong>: לפעמים יש קטעי קוד אחרים שטוענים <code>rdx</code> או שמבצעים <code>call</code> עקיף. שווה להריץ <code>ROPgadget --binary ./x | grep 'mov rdx'</code> ולראות מה יש.</li>
-<li><strong>גאדג'טים מתוך libc</strong>: אם יש לכם leak של כתובת libc, מרחב הגאדג'טים העצום של libc כמעט תמיד יכיל <code>pop rdx ; ret</code> או שקול לו. הכלי <code>one_gadget ./libc.so.6</code> אף מוצא כתובת יחידה שפותחת shell בלי לדאוג בכלל לארגומנטים.</li>
-<li><strong>טכניקת SROP</strong> (השיעור הבא, 6.3): בעזרת חתימה מזויפת של signal frame קובעים את <strong>כל</strong> האוגרים בבת אחת, כולל <code>rdx</code> - חלופה מצוינת כשאין גאדג'טים.</li>
-<li><strong>טכניקת ret2dlresolve</strong> (6.4): מכריחים את ה-dynamic linker לפענח ולקרוא לפונקציה עבורנו, בלי צורך בleak או בגאדג'טים לאוגרים.</li>
-</ul>
-<h2 id="_2">סיכום<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<ul>
-<li>כשחסרים גאדג'טים כמו <code>pop rsi</code> ו-<code>pop rdx</code>, <code>ret2csu</code> מנצל שני גאדג'טים מתוך <code>__libc_csu_init</code> כדי לשלוט ב-<code>rdi</code>, <code>rsi</code>, <code>rdx</code> ולקרוא לפונקציה שרירותית.</li>
-<li>הגאדג'ט הראשון (<code>pop rbx ; pop rbp ; pop r12 ; pop r13 ; pop r14 ; pop r15 ; ret</code>) טוען את אוגרי הביניים.</li>
-<li>הגאדג'ט השני (<code>mov rdx,r15 ; mov rsi,r14 ; mov edi,r13d ; call [r12+rbx*8]</code>) מעביר לאוגרי הארגומנטים וקורא לפונקציה דרך מצביע.</li>
-<li>הערכים הקבועים: <code>rbx=0</code> ו-<code>rbp=1</code> כדי שהקריאה תהיה <code>call [r12]</code> ולא נחזור ללולאה. <code>r12</code> הוא כתובת של תא שמכיל את מצביע הפונקציה (מצביע גלובלי או כניסת GOT).</li>
-<li><code>mov edi, r13d</code> מגביל את הארגומנט הראשון ל-32 ביט. לכתובת מלאה של 64 ביט משלבים <code>pop rdi ; ret</code>.</li>
-<li>אחרי גאדג'ט ה-call צריך שבעה סלוטי padding (סלוט ל-<code>add rsp,8</code> ושישה ל-<code>pop</code>) ואז היעד הסופי.</li>
-<li>בבינארים חדשים (glibc 2.34 ומעלה) <code>__libc_csu_init</code> נעלמה. החלופות: גאדג'טים מ-libc, <code>one_gadget</code>, SROP (6.3), ו-ret2dlresolve (6.4).</li>
+<li>חיפוש גאדג'טים שקולים אחרים בבינארי: לפעמים יש קטעי קוד אחרים שטוענים <code>rdx</code> או שמבצעים <code>call</code> עקיף. שווה להריץ <code>ROPgadget --binary ./x | grep 'mov rdx'</code> ולראות מה יש.</li>
+<li>גאדג'טים מתוך libc: אם יש לכם leak של כתובת libc, מרחב הגאדג'טים העצום של libc כמעט תמיד יכיל <code>pop rdx ; ret</code> או שקול לו. הכלי <code>one_gadget ./libc.so.6</code> אף מוצא כתובת יחידה שפותחת shell בלי לדאוג בכלל לארגומנטים.</li>
+<li>טכניקת SROP (השיעור הבא, 6.3): בעזרת חתימה מזויפת של signal frame קובעים את <strong>כל</strong> האוגרים בבת אחת, כולל <code>rdx</code> - חלופה מצוינת כשאין גאדג'טים.</li>
+<li>טכניקת ret2dlresolve (6.4): מכריחים את ה-dynamic linker לפענח ולקרוא לפונקציה עבורנו, בלי צורך בדליפה או בגאדג'טים לאוגרים.</li>
 </ul>
 
 
@@ -3331,7 +3299,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 09:14:39 UTC">2026-07-20 09:14:39</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

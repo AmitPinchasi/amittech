@@ -2250,7 +2250,7 @@
   <span class="md-ellipsis">
     
   
-    סנכרון בקרנל - kernel synchronization
+    6.10 - סנכרון בקרנל - הרצאה
   
 
     
@@ -3730,7 +3730,7 @@
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">this_cpu_inc</span><span class="p">(</span><span class="n">packet_count</span><span class="p">);</span>
 </code></pre></div>
 <p><strong>ב. עץ עם allocation זיכרון בעדכון</strong></p>
-<p><strong>mutex</strong> - כי העדכון כולל allocation זיכרון (kmalloc עם GFP_KERNEL), שיכולה לישון. ב-spinlock אסור לישון, אז mutex הוא הבחירה הנכונה. זה גם מתרחש רק ב-process context (יצירת קובץ ע"י משתמש).</p>
+<p>הבחירה היא <strong>mutex</strong> - כי העדכון כולל הקצאת זיכרון (<code>kmalloc</code> עם <code>GFP_KERNEL</code>), שיכולה לישון. ב-spinlock אסור לישון, אז mutex הוא הבחירה הנכונה. זה גם מתרחש רק ב-process context (יצירת קובץ ע"י משתמש).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">static</span><span class="w"> </span><span class="n">DEFINE_MUTEX</span><span class="p">(</span><span class="n">tree_mutex</span><span class="p">);</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kt">void</span><span class="w"> </span><span class="nf">create_file_entry</span><span class="p">(...)</span>
@@ -3742,7 +3742,7 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
 </code></pre></div>
 <p><strong>ג. טבלת ניתוב - קריאות תכופות, כתיבות נדירות</strong></p>
-<p><strong>RCU</strong> - זה בדיוק ה-use case הקלאסי של RCU. הקריאות (lookup לכל חבילה) קורות אלפי פעמים בשנייה ולא צריכות מנעול בכלל. העדכונים הנדירים משלמים מחיר גבוה יותר (העתקה ו-grace period), אבל זה קורה רק לעיתים רחוקות. בפועל, זה בדיוק מה שלינוקס עושה עם טבלת הניתוב.</p>
+<p>הבחירה היא <strong>RCU</strong> - זה בדיוק ה-use case הקלאסי של RCU. הקריאות (lookup לכל חבילה) קורות אלפי פעמים בשנייה ולא צריכות מנעול בכלל. העדכונים הנדירים משלמים מחיר גבוה יותר (העתקה ו-grace period), אבל זה קורה רק לעיתים רחוקות. בפועל, זה בדיוק מה שלינוקס עושה עם טבלת הניתוב.</p>
 <p><strong>ד. מונה context switches לכל CPU</strong></p>
 <p><strong>משתנים per-CPU</strong> - כל CPU סופר רק את ה-context switches שלו, אז אין צורך בסנכרון כלל. זה בדיוק מה שהקרנל עושה בפועל.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">DEFINE_PER_CPU</span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">cs_count</span><span class="p">);</span>
@@ -3751,7 +3751,7 @@
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">this_cpu_inc</span><span class="p">(</span><span class="n">cs_count</span><span class="p">);</span>
 </code></pre></div>
 <p><strong>ה. רשימת חיבורים - גישה מ-interrupt handler ומ-process context</strong></p>
-<p><strong>spinlock עם irqsave</strong> - כי interrupt handler צריך לגשת לרשימה (אסור mutex), וגם process context ניגש (צריך להגן מפני interrupts). חייבים להשתמש ב-<code>spin_lock_irqsave</code> כדי למנוע דדלוק בין process context ל-interrupt handler.</p>
+<p>הבחירה היא <strong>spinlock עם irqsave</strong> - כי interrupt handler צריך לגשת לרשימה (אסור mutex), וגם process context ניגש (צריך להגן מפני interrupts). חייבים להשתמש ב-<code>spin_lock_irqsave</code> כדי למנוע דדלוק בין process context ל-interrupt handler.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">DEFINE_SPINLOCK</span><span class="p">(</span><span class="n">conn_lock</span><span class="p">);</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1">// in the interrupt handler:</span>
@@ -3801,7 +3801,7 @@
 <p>הקוד תקין - mutex יכול לישון, ו-<code>kmalloc</code> עם <code>GFP_KERNEL</code> יכול לישון, ושניהם ב-process context. מותר לישון כשמחזיקים mutex (בניגוד ל-spinlock). הקוד גם מטפל נכון בכשלון (משחרר את ה-mutex לפני return).</p>
 <h3 id="-_2">קטע ד - שגוי! (לא דדלוק, אבל באג)<a class="headerlink" href="#-_2" title="Permanent link">&para;</a></h3>
 <p><strong>זו שגיאה, לא בהכרח דדלוק.</strong></p>
-<p><code>mutex_lock</code> יכול לישון, ו-interrupt handler <strong>לא יכול לישון</strong> (הוא לא שייך לprocess, אז אין לו process context שניתן להרדים). זה יגרום ל-kernel oops/panic.</p>
+<p>הפונקציה <code>mutex_lock</code> יכולה לישון, ו-interrupt handler <strong>לא יכול לישון</strong> (הוא לא שייך ל-process, אז אין לו process context שניתן להרדים). זה יגרום ל-kernel oops/panic.</p>
 <p><strong>תיקון:</strong> להשתמש ב-spinlock (עם irqsave אם צריך):<br />
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kt">void</span><span class="w"> </span><span class="nf">my_interrupt_handler</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">irq</span><span class="p">,</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">dev</span><span class="p">)</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="p">{</span>
@@ -3864,7 +3864,7 @@
 <p><strong>הסבר:</strong><br />
 - השתמשנו ב-spinlock כי <code>get_message</code> נקראת מ-interrupt handler (שלא יכול לישון)<br />
 - השתמשנו ב-<code>irqsave</code> כי <code>add_message</code> עלולה להיקרא מ-process context ואז interrupt שקוראת ל-<code>get_message</code> תיצור דדלוק<br />
-- השתמשנו ב-<code>GFP_ATOMIC</code> כי הallocation קורית בהקשר שצריך spinlock (אם הallocation תמיד מ-process context, אפשר להקצות לפני הנעילה עם GFP_KERNEL)</p>
+- השתמשנו ב-<code>GFP_ATOMIC</code> כי ההקצאה קורית בהקשר שצריך spinlock (אם ההקצאה תמיד מ-process context, אפשר להקצות לפני הנעילה עם <code>GFP_KERNEL</code>)</p>
 <h2 id="4-rcu">תרגיל 4 - RCU<a class="headerlink" href="#4-rcu" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">config</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">max_connections</span><span class="p">;</span>
@@ -3982,7 +3982,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

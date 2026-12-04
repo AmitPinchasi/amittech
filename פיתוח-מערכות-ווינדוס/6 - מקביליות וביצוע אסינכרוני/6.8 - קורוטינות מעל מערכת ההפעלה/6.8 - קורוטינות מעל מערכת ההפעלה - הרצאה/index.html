@@ -3824,10 +3824,10 @@
 
 
 <h1 id="_1">קורוטינות מעל מערכת ההפעלה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>נניח שאנחנו רוצים לכתוב "קרא כותרת, בדוק אותה ואז קרא תוכן" בלי לפצל את ההיגיון לשלושה callbacks. קורוטינה מאפשרת להשעות פונקציה ולהמשיך אותה בהמשך. היא אינה thread חדש, ואינה הופכת קריאה חוסמת לאסינכרונית מעצמה. מישהו עדיין צריך להגיש את ה־I/O ולקשר את ההשלמה להמשך הפונקציה.</p>
-<p>המצב שנדרש בין נקודות ההשהיה נשמר ב־coroutine frame. הוא יכול לכלול פרמטרים, משתנים מקומיים, promise ומצב של awaiter. המסגרת היא משאב עם בעלות, בדיוק כמו buffer. אם ה־OVERLAPPED נמצא בה והמסגרת נהרסת מוקדם, המערכת נשארת עם כתובת לא תקפה.</p>
+<p>נניח שאנחנו רוצים לכתוב "קרא כותרת, בדוק אותה ואז קרא תוכן" בלי לפצל את ההיגיון לשלושה callbacks. קורוטינה מאפשרת להשעות פונקציה ולהמשיך אותה בהמשך. היא לא thread חדש, ולא הופכת קריאה חוסמת לאסינכרונית מעצמה. מישהו עדיין צריך להגיש את ה-I/O ולקשר את ההשלמה להמשך הפונקציה.</p>
+<p>המצב שנדרש בין נקודות ההשהיה נשמר ב-coroutine frame. הוא יכול לכלול פרמטרים, משתנים מקומיים, promise ומצב של awaiter. המסגרת היא משאב עם בעלות, בדיוק כמו buffer. אם ה-OVERLAPPED נמצא בה והמסגרת נהרסת מוקדם, המערכת נשארת עם כתובת לא תקפה.</p>
 <h2 id="_2">התחלה קטנה שאפשר לראות<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>התוכנית הבאה אינה מבצעת I/O. היא מראה מסגרת שנעצרת פעם אחת והמשך שמופעל במפורש:</p>
+<p>התוכנית הבאה לא מבצעת I/O. היא מראה מסגרת שנעצרת פעם אחת והמשך שמופעל במפורש:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;coroutine&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;exception&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;iostream&gt;</span>
@@ -3876,11 +3876,11 @@
 <a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">    </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">task</span><span class="p">.</span><span class="n">resume</span><span class="p">())</span><span class="w"> </span><span class="p">{}</span>
 <a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="p">}</span>
 </code></pre></div>
-<p>ה־initial_suspend דוחה את תחילת גוף הפונקציה עד resume ראשון. המשתנה value שורד את ההשהיה משום שהמהדר משמר את המצב הנדרש במסגרת. ה־final_suspend משאיר את המסגרת קיימת אחרי סיום הגוף, כדי שהבעלים יוכל להרוס אותה פעם אחת. אין לקרוא resume על קורוטינה שכבר הגיעה לסיום.</p>
-<p>ה־Step הפשוט מותר להריסה בזמן השהיה מפני שאין גורם חיצוני שמחזיק כתובת מתוכה. העתקת אותו destructor למתאם I/O תהיה טעות. ברגע שהקרנל מחזיק OVERLAPPED מתוך המסגרת, הבעלים חייב להמתין להשלמה לפני destroy.</p>
+<p>ה-initial_suspend דוחה את תחילת גוף הפונקציה עד resume ראשון. המשתנה value שורד את ההשהיה כי המהדר משמר את המצב הנדרש במסגרת. ה-final_suspend משאיר את המסגרת קיימת אחרי סיום הגוף, כדי שהבעלים יוכל להרוס אותה פעם אחת. אין לקרוא resume על קורוטינה שכבר הגיעה לסיום.</p>
+<p>ה-Step הפשוט מותר להריסה בזמן השהיה כי אין גורם חיצוני שמחזיק כתובת מתוכה. העתקת אותו destructor למתאם I/O תהיה טעות. ברגע שהקרנל מחזיק OVERLAPPED מתוך המסגרת, הבעלים חייב להמתין להשלמה לפני destroy.</p>
 <h2 id="awaiter">חוזה של awaiter<a class="headerlink" href="#awaiter" title="Permanent link">&para;</a></h2>
-<p>ה־awaiter קובע שלושה שלבים: בדיקה אם התוצאה זמינה, רישום המשך בזמן ההשהיה ואיסוף התוצאה כשממשיכים. במתאם IOCP של הפרויקט נשתמש במצב שבו ההגשה וריקון התור מתבצעים על אותו thread. ההגבלה מכוונת: שום callback אחר אינו יכול לחדש את הקורוטינה באמצע await_suspend.</p>
-<p>הקטע הבא הוא ליבת המתאם לשילוב ב־event loop, ולא תוכנית עצמאית. המבנה Request מכיל OVERLAPPED יציב, buffer, שגיאה, ספירת בתים ו־coroutine_handle בשם continuation. המנוע מספק רישום והסרה של בקשה לפני הגשה ואחרי השלמה:</p>
+<p>ה-awaiter קובע שלושה שלבים: בדיקה אם התוצאה זמינה, רישום המשך בזמן ההשהיה ואיסוף התוצאה כשממשיכים. במתאם IOCP של הפרויקט נשתמש במצב שבו ההגשה וריקון התור מתבצעים על אותו thread. ההגבלה מכוונת: שום callback אחר לא יכול לחדש את הקורוטינה באמצע await_suspend.</p>
+<p>הקטע הבא הוא ליבת המתאם לשילוב ב-event loop, ולא תוכנית עצמאית. המבנה Request מכיל OVERLAPPED יציב, buffer, שגיאה, ספירת בתים ו-coroutine_handle בשם continuation. המנוע מספק רישום והסרה של בקשה לפני הגשה ואחרי השלמה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">await_ready</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kt">bool</span><span class="w"> </span><span class="nf">await_suspend</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">coroutine_handle</span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">continuation</span><span class="p">)</span><span class="w"> </span><span class="k">noexcept</span><span class="w"> </span><span class="p">{</span>
@@ -3912,16 +3912,16 @@
 <a id="__codelineno-1-29" name="__codelineno-1-29" href="#__codelineno-1-29"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">request</span><span class="p">.</span><span class="n">bytes</span><span class="p">;</span>
 <a id="__codelineno-1-30" name="__codelineno-1-30" href="#__codelineno-1-30"></a><span class="p">}</span>
 </code></pre></div>
-<p>ה־false שחוזר מ־await_suspend אומר שאין להישאר בהשהיה, ולכן await_resume יכול לדווח על שגיאת הגשה. במסלול שהתקבל, כולל הצלחה מיידית עם הודעות completion רגילות, המנוע יחדש את הקורוטינה אחרי צריכת החבילה. ההגדרה המלאה של Request ושל המנוע מופיעה בפתרון פרויקט הפרק, עם קוד שאפשר לבנות כמכלול.</p>
+<p>ה-false שחוזר מ-await_suspend אומר שאין להישאר בהשהיה, ולכן await_resume יכול לדווח על שגיאת הגשה. במסלול שהתקבל, כולל הצלחה מיידית עם הודעות completion רגילות, המנוע יחדש את הקורוטינה אחרי צריכת החבילה. ההגדרה המלאה של Request ושל המנוע מופיעה בפתרון פרויקט הפרק, עם קוד שאפשר לבנות כמכלול.</p>
 <h2 id="_3">החידוש יכול להרוס את מה שחידשנו<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>ה־dispatcher מוצא את הבקשה, מסיר אותה מטבלת הפעילות ושומר בה את התוצאה. לאחר מכן הוא מעתיק את continuation למשתנה מקומי וקורא resume. מרגע הקריאה, הקורוטינה יכולה לעבור הלאה ולסיים את חיי ה־awaiter. לכן אין לגשת שוב לבקשה דרך אותו pointer אחרי resume אלא אם יש הוכחת חיים נפרדת.</p>
-<p>במנוע עם כמה threads, completion יכול להגיע בזמן שהגשת הבקשה עדיין חוזרת. אחרי פרסום handle ההמשך, thread אחר עשוי לחדש את הקורוטינה ואף להרוס את ה־awaiter לפני ש־await_suspend סיימה. פתרון דורש handshake מפורש בין "נרשם", "הושעה" ו"הושלם", או תזמון שמבטיח שחידוש מתבצע רק לאחר יציאה מן ההגשה. הוספת atomic bool בלי מכונת מצבים אינה מספיקה.</p>
+<p>ה-dispatcher מוצא את הבקשה, מסיר אותה מטבלת הפעילות ושומר בה את התוצאה. לאחר מכן הוא מעתיק את continuation למשתנה מקומי וקורא resume. מרגע הקריאה, הקורוטינה יכולה לעבור הלאה ולסיים את חיי ה-awaiter. לכן אין לגשת שוב לבקשה דרך אותו pointer אחרי resume אלא אם יש הוכחת חיים נפרדת.</p>
+<p>במנוע עם כמה threads, completion יכול להגיע בזמן שהגשת הבקשה עדיין חוזרת. אחרי פרסום handle ההמשך, thread אחר עשוי לחדש את הקורוטינה ואף להרוס את ה-awaiter לפני ש-await_suspend סיימה. פתרון דורש handshake מפורש בין "נרשם", "הושעה" ו"הושלם", או תזמון שמבטיח שחידוש מתבצע רק לאחר יציאה מן ההגשה. הוספת atomic bool בלי מכונת מצבים לא מספיקה.</p>
 <h2 id="_4">ביטול וחריגות<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>בקשת ביטול צריכה להגיע ל־CancelIoEx של הבקשה הפעילה, אבל המסגרת נשארת חיה עד שהשלמתה נצרכה. אחרי completion אפשר לחדש את הקורוטינה עם שגיאה ולתת לה לנקות את משתניה. בעל task שרוצה להפסיק אינו רשאי פשוט לקרוא destroy.</p>
-<p>ה־promise יכול לשמור exception_ptr כדי שהבעלים יקבל שגיאה אחרי הסיום. בכך נשמר ההבדל בין כשל הקצאת המסגרת, כשל הגשה וכשל שמתקבל בהשלמה. גם פרמטר reference לקורוטינה דורש זהירות: המסגרת שומרת reference, ולא בהכרח עותק של האובייקט שאליו הוא מצביע.</p>
-<p>ממשק future מפריד גם הוא בין תוצאה עתידית לבין הקוד שמייצר אותה, אבל אין להניח שכל future הוא awaitable או שכל קורוטינה משתמשת ב־future. סוג ההחזרה, ה־promise וה־awaiter הם אלה שמגדירים את המדיניות.</p>
+<p>בקשת ביטול צריכה להגיע ל-CancelIoEx של הבקשה הפעילה, אבל המסגרת נשארת חיה עד שהשלמתה נצרכה. אחרי completion אפשר לחדש את הקורוטינה עם שגיאה ולתת לה לנקות את משתניה. בעל task שרוצה להפסיק לא רשאי פשוט לקרוא destroy.</p>
+<p>ה-promise יכול לשמור exception_ptr כדי שהבעלים יקבל שגיאה אחרי הסיום. בכך נשמר ההבדל בין כשל הקצאת המסגרת, כשל הגשה וכשל שמתקבל בהשלמה. גם פרמטר reference לקורוטינה דורש זהירות: המסגרת שומרת reference, ולא בהכרח עותק של האובייקט שאליו הוא מצביע.</p>
+<p>ממשק future מפריד גם הוא בין תוצאה עתידית לבין הקוד שמייצר אותה, אבל אין להניח שכל future הוא awaitable או שכל קורוטינה משתמשת ב-future. סוג ההחזרה, ה-promise וה-awaiter הם אלה שמגדירים את המדיניות.</p>
 <h2 id="_5">קריאה להעמקה<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>ההגדרה של <a href="https://eel.is/c++draft/dcl.fct.def.coroutine">פונקציות קורוטינה</a> ושל <a href="https://eel.is/c++draft/expr.await">ביטוי ההמתנה</a> מסבירה את סדר הקריאות. חברו אותה לחוזה IOCP של השיעור הקודם לפני שמרחיבים את מספר עובדי ה־dispatcher.</p>
+<p>ההגדרה של <a href="https://eel.is/c++draft/dcl.fct.def.coroutine">פונקציות קורוטינה</a> ושל <a href="https://eel.is/c++draft/expr.await">ביטוי ההמתנה</a> מסבירה את סדר הקריאות. חברו אותה לחוזה IOCP של השיעור הקודם לפני שמרחיבים את מספר עובדי ה-dispatcher.</p>
 
 
 
@@ -3942,7 +3942,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

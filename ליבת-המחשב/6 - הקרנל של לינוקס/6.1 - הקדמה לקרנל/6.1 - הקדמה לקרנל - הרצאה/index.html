@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בפרקים הקודמים למדנו איך לינוקס נראה מצד היוזר מוד - syscall-ים, processes, fork, סיגנלים, mmap, threads, ועוד. עכשיו הגיע הזמן לצלול פנימה, אל הצד השני...">
+        <meta name="description" content="עד עכשיו עבדנו מול לינוקס מהצד של ה-user space: תהליכים, fork, סיגנלים, mmap, threads וקריאות מערכת. מפה והלאה נעבור לצד השני של הגדר ונראה איך הקרנל עצמו...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="6.1 - הקדמה לקרנל - הרצאה - עמית טק" />
-<meta property="og:description" content="בפרקים הקודמים למדנו איך לינוקס נראה מצד היוזר מוד - syscall-ים, processes, fork, סיגנלים, mmap, threads, ועוד. עכשיו הגיע הזמן לצלול פנימה, אל הצד השני..." />
+<meta property="og:description" content="עד עכשיו עבדנו מול לינוקס מהצד של ה-user space: תהליכים, fork, סיגנלים, mmap, threads וקריאות מערכת. מפה והלאה נעבור לצד השני של הגדר ונראה איך הקרנל עצמו..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="6.1 - הקדמה לקרנל - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בפרקים הקודמים למדנו איך לינוקס נראה מצד היוזר מוד - syscall-ים, processes, fork, סיגנלים, mmap, threads, ועוד. עכשיו הגיע הזמן לצלול פנימה, אל הצד השני..." />
+<meta property="twitter:description" content="עד עכשיו עבדנו מול לינוקס מהצד של ה-user space: תהליכים, fork, סיגנלים, mmap, threads וקריאות מערכת. מפה והלאה נעבור לצד השני של הגדר ונראה איך הקרנל עצמו..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C/6.1%20-%20%D7%94%D7%A7%D7%93%D7%9E%D7%94%20%D7%9C%D7%A7%D7%A8%D7%A0%D7%9C%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -238,7 +238,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#_1" class="md-skip">
+        <a href="#-kernel" class="md-skip">
           לדלג לתוכן
         </a>
       
@@ -1759,21 +1759,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הקדמה
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#-kernel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מה זה קרנל - kernel?
+        מה זה קרנל - kernel
       
     </span>
   </a>
@@ -1788,45 +1777,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="קרנל מונוליטי מול מיקרוקרנל - monolithic vs microkernel">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-monolithic-kernel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        קרנל מונוליטי - monolithic kernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-microkernel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מיקרוקרנל - microkernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        לינוקס - מונוליטי אבל מודולרי
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1850,105 +1800,16 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="תהליך האתחול - boot process">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-bios-uefi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 1: הBIOS או UEFI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-bootloader-grub" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 2: הbootloader (בדרך כלל GRUB)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 3: הקרנל עולה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-process-init-process-1-pid-1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 4: הprocess הinit (process 1 - PID 1)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
   <a href="#-kernel-space-vs-user-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מרחב קרנל ומרחב יוזר - kernel space vs user space
+        מרחב קרנל מול מרחב יוזר - kernel space vs user space
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="מרחב קרנל ומרחב יוזר - kernel space vs user space">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        בארכיטקטורת 32 ביט
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#64" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        בארכיטקטורת 64 ביט
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הנקודה החשובה
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1965,43 +1826,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        פקודות לניהול מודולים
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        כתיבת מודול בסיסי - "שלום עולם"
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        קימפול המודול
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        טעינה והסרה
+        כתיבה וקימפול של מודול ראשון
       
     </span>
   </a>
@@ -2014,21 +1842,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-dmesg" class="md-nav__link">
+  <a href="#proc-sys" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הלוג של הקרנל - dmesg
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#interfaces-proc-sys" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הinterfaces לקרנל - proc ו-sys
+        הלוג של הקרנל ומערכות הקבצים proc ו-sys
       
     </span>
   </a>
@@ -2040,17 +1857,6 @@
     <span class="md-ellipsis">
       
         פניקת קרנל - kernel panic
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -3664,21 +3470,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הקדמה
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#-kernel" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מה זה קרנל - kernel?
+        מה זה קרנל - kernel
       
     </span>
   </a>
@@ -3693,45 +3488,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="קרנל מונוליטי מול מיקרוקרנל - monolithic vs microkernel">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-monolithic-kernel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        קרנל מונוליטי - monolithic kernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-microkernel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מיקרוקרנל - microkernel
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        לינוקס - מונוליטי אבל מודולרי
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3755,105 +3511,16 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="תהליך האתחול - boot process">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#1-bios-uefi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 1: הBIOS או UEFI
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-bootloader-grub" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 2: הbootloader (בדרך כלל GRUB)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 3: הקרנל עולה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-process-init-process-1-pid-1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 4: הprocess הinit (process 1 - PID 1)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
   <a href="#-kernel-space-vs-user-space" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מרחב קרנל ומרחב יוזר - kernel space vs user space
+        מרחב קרנל מול מרחב יוזר - kernel space vs user space
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="מרחב קרנל ומרחב יוזר - kernel space vs user space">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        בארכיטקטורת 32 ביט
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#64" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        בארכיטקטורת 64 ביט
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הנקודה החשובה
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3870,43 +3537,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        פקודות לניהול מודולים
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#-_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        כתיבת מודול בסיסי - "שלום עולם"
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        קימפול המודול
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        טעינה והסרה
+        כתיבה וקימפול של מודול ראשון
       
     </span>
   </a>
@@ -3919,21 +3553,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-dmesg" class="md-nav__link">
+  <a href="#proc-sys" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הלוג של הקרנל - dmesg
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#interfaces-proc-sys" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הinterfaces לקרנל - proc ו-sys
+        הלוג של הקרנל ומערכות הקבצים proc ו-sys
       
     </span>
   </a>
@@ -3945,17 +3568,6 @@
     <span class="md-ellipsis">
       
         פניקת קרנל - kernel panic
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -4099,146 +3711,94 @@
 
   <h1>6.1 - הקדמה לקרנל - הרצאה</h1>
 
-<h2 id="_1">הקדמה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>בפרקים הקודמים למדנו איך לינוקס נראה מצד היוזר מוד - syscall-ים, processes, fork, סיגנלים, mmap, threads, ועוד.<br />
-עכשיו הגיע הזמן לצלול פנימה, אל הצד השני של המשוואה - <strong>הקרנל עצמו</strong>.</p>
-<p>בפרק הזה נלמד מה זה קרנל, איך קוד המקור של הקרנל של לינוקס מאורגן, איך הקרנל עולה כשאנחנו מדליקים את המחשב, ואיך אפשר להרחיב את הקרנל בזמן ריצה עם מודולים.</p>
-<h2 id="-kernel">מה זה קרנל - kernel?<a class="headerlink" href="#-kernel" title="Permanent link">&para;</a></h2>
-<p>הקרנל הוא התוכנה המרכזית שרצה על המחשב. היא רצה ב-Ring 0 (קרנל מוד), ויש לה גישה מלאה לחומרה, לזכרון, ולכל משאב במערכת.<br />
-כזכור מפרק 2, ב-Protected Mode הגדרנו הפרדה בין קוד קרנלי (Ring 0) לקוד יוזר מודי (Ring 3). הקרנל הוא בדיוק הקוד שרץ ב-Ring 0.</p>
-<p>התפקידים המרכזיים של הקרנל:<br />
-- <strong>ניהול חומרה</strong> - מדבר עם הדיסקים, כרטיסי הרשת, המסך, המקלדת, ושאר ההתקנים<br />
-- <strong>ניהול זכרון</strong> - מנהל את הpaging (כזכור מפרק 2.5), מקצה זכרון פיזי ווירטואלי לprocesses<br />
-- <strong>ניהול processes</strong> - יוצר processes, מבצע context switch ביניהם (כזכור מפרק 2.4), ומחליט מי רץ<br />
-- <strong>הinterface למשתמש</strong> - חושף את כל היכולות האלה ליוזר מוד דרך syscall-ים (כזכור מפרק 5.1)</p>
-<p>אפשר להגיד שהקרנל הוא "התוכנה שמנהלת את כל שאר התוכנות". כל תוכנה יוזר מודית שרצה על המחשב - תלויה בקרנל כדי לקבל זכרון, לפתוח קבצים, לתקשר ברשת, ולעשות כל פעולה שדורשת גישה לחומרה.</p>
+<p>עד עכשיו עבדנו מול לינוקס מהצד של ה-user space: תהליכים, <code>fork</code>, סיגנלים, <code>mmap</code>, <code>threads</code> וקריאות מערכת. מפה והלאה נעבור לצד השני של הגדר ונראה איך הקרנל עצמו בנוי, איך קוד המקור שלו מאורגן, איך הוא עולה מרגע הדלקת המחשב, ואיך טוענים אליו קוד חדש בזמן ריצה.</p>
+<h2 id="-kernel">מה זה קרנל - kernel<a class="headerlink" href="#-kernel" title="Permanent link">&para;</a></h2>
+<p>הקרנל הוא התוכנה שרצה ב-Ring 0 (מצב קרנל) עם גישה מלאה לחומרה, לזיכרון ולכל משאב במערכת. בפרק 2 ראינו את ההפרדה ב-Protected Mode בין Ring 0 ל-Ring 3; הקרנל הוא הקוד שיושב ב-Ring 0 ומנהל את כל התוכנות הרגילות שרצות מעליו ב-Ring 3.</p>
+<p>העבודה שלו מתחלקת לארבעה תחומים עיקריים: דיבור עם החומרה (דיסקים, כרטיסי רשת, מסך, מקלדת), ניהול זיכרון פיזי ווירטואלי (paging והקצאות), ניהול processes ותזמון (יצירה, context switch והחלטה מי רץ על איזו ליבה), וחשיפת כל היכולות האלה ל-user space דרך syscalls.</p>
 <h2 id="-monolithic-vs-microkernel">קרנל מונוליטי מול מיקרוקרנל - monolithic vs microkernel<a class="headerlink" href="#-monolithic-vs-microkernel" title="Permanent link">&para;</a></h2>
-<p>יש שתי גישות עיקריות לבניית קרנל:</p>
-<h3 id="-monolithic-kernel">קרנל מונוליטי - monolithic kernel<a class="headerlink" href="#-monolithic-kernel" title="Permanent link">&para;</a></h3>
-<p>בגישה הזו, כל הקוד של הקרנל - דרייברים, מערכת קבצים, ניהול זכרון, רשת - הכל רץ באותו מרחב כתובות, באותו Ring 0. זה מה שלינוקס עושה.</p>
-<p>היתרון: ביצועים גבוהים. כשהקרנל צריך לקרוא לדרייבר או למערכת הקבצים, זו פשוט קריאת פונקציה רגילה - אין צורך במעבר הרשאות או context switch.</p>
-<p>החיסרון: באג בדרייבר אחד יכול להפיל את כל המערכת. אם דרייבר של כרטיס רשת כותב לכתובת לא חוקית, כל הקרנל קורס.</p>
-<h3 id="-microkernel">מיקרוקרנל - microkernel<a class="headerlink" href="#-microkernel" title="Permanent link">&para;</a></h3>
-<p>בגישה הזו, רק הליבה הקטנה ביותר רצה ב-Ring 0 (context switch, IPC בסיסי, ניהול הרשאות). כל השאר - דרייברים, מערכת קבצים, רשת - רץ ביוזר מוד כprocesses נפרדים.</p>
-<p>דוגמאות: Minix, QNX, GNU Hurd.</p>
-<p>היתרון: אם דרייבר קורס, אפשר פשוט להפעיל אותו מחדש בלי שכל המערכת נופלת.</p>
-<p>החיסרון: כל תקשורת בין הרכיבים דורשת מעבר הרשאות (מיוזר מוד לקרנל ובחזרה), מה שמאט משמעותית.</p>
-<h3 id="-">לינוקס - מונוליטי אבל מודולרי<a class="headerlink" href="#-" title="Permanent link">&para;</a></h3>
-<p>לינוקס הוא קרנל מונוליטי, אבל הוא מודולרי - ניתן לטעון ולהסיר קוד מהקרנל בזמן ריצה באמצעות <strong>מודולים של קרנל</strong> (kernel modules). ניתן לחשוב על זה כעל DLL-ים של הקרנל. למשל, דרייבר של כרטיס רשת חדש יכול להיטען בלי לאתחל מחדש את המחשב. נדבר על זה בהמשך ההרצאה.</p>
+<p>בעיצוב מערכות הפעלה יש שתי ארכיטקטורות מרכזיות. בקרנל מונוליטי (monolithic kernel), כמו לינוקס, כל הקוד של הקרנל - דרייברים, מערכות קבצים, מחסנית רשת וניהול זיכרון - רץ יחד באותו מרחב כתובות ב-Ring 0. היתרון ברור: מהירות. מעבר בין מערכת הקבצים לדרייבר הדיסק הוא קריאת פונקציה רגילה בלי context switch. המחיר הוא בידוד: באג אחד בדרייבר שכותב לכתובת לא חוקית מפיל את כל המערכת.</p>
+<p>במיקרוקרנל (כמו Minix, QNX או GNU Hurd) משאירים ב-Ring 0 רק את המינימום ההכרחי (context switch, IPC בסיסי והרשאות), ומוציאים דרייברים, רשת ומערכות קבצים ל-processes נפרדים ב-user space. אם דרייבר קורס, פשוט מרימים אותו מחדש. החיסרון הוא שכל תקשורת בין רכיבים דורשת מעברי הרשאות ו-IPC, מה שפוגע בביצועים.</p>
+<p>לינוקס בחר בגישה המונוליטית אבל הוסיף לה מודולריות: אפשר לטעון ולהסיר קטעי קוד לתוך הקרנל בזמן ריצה (kernel modules) בלי לקמפל את הקרנל מחדש ובלי אתחול.</p>
 <h2 id="-source-tree">עץ קוד המקור של לינוקס - source tree<a class="headerlink" href="#-source-tree" title="Permanent link">&para;</a></h2>
-<p>הקרנל של לינוקס הוא פרויקט קוד פתוח ענק - מיליוני שורות קוד. אבל הוא מאורגן בצורה מאוד ברורה. הנה התיקיות המרכזיות בעץ קוד המקור:</p>
+<p>למרות שיש בקרנל עשרות מיליוני שורות קוד, המבנה העליון של העץ פשוט ועקבי:</p>
 <table>
 <thead>
 <tr>
-<th>תיקיה</th>
-<th>מה יש בה</th>
+<th>תיקייה</th>
+<th>מה נמצא בה</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>arch/</code></td>
-<td>קוד ספציפי לארכיטקטורה - x86, ARM, RISC-V וכו'. כאן נמצא הקוד של כניסת ה-syscall, ה-boot, ניהול הpaging הספציפי לx86, וכו'</td>
+<td>קוד תלוי-ארכיטקטורה (x86, ARM, RISC-V): כניסת syscall, אתחול ו-paging ספציפי למעבד</td>
 </tr>
 <tr>
 <td><code>kernel/</code></td>
-<td>הליבה של הקרנל - הscheduler, סיגנלים, fork, ניהול processes</td>
+<td>ליבת הקרנל: ה-scheduler, סיגנלים, <code>fork</code> וניהול processes</td>
 </tr>
 <tr>
 <td><code>mm/</code></td>
-<td>ניהול זכרון - page allocator, slab allocator, mmap, page fault handler</td>
+<td>ניהול זיכרון: buddy allocator, slab, <code>mmap</code> וטיפול ב-page faults</td>
 </tr>
 <tr>
 <td><code>fs/</code></td>
-<td>מערכות קבצים - ext4, proc, tmpfs, ומעל הכל שכבת ה-VFS (interface אחיד לכל מערכות הקבצים)</td>
+<td>מערכות קבצים (<code>ext4</code>, <code>proc</code>, <code>tmpfs</code>) ושכבת ה-VFS האחידה מעליהן</td>
 </tr>
 <tr>
 <td><code>drivers/</code></td>
-<td>דרייברים - החלק הכי גדול בקרנל! דרייברים לכל סוגי החומרה</td>
+<td>דרייברים לחומרה (התיקייה הכי גדולה בעץ)</td>
 </tr>
 <tr>
 <td><code>net/</code></td>
-<td>מחסנית הרשת - TCP/IP, UDP, sockets, ניתוב</td>
+<td>מחסנית הרשת: TCP/IP, UDP, סוקטים וניתוב</td>
 </tr>
 <tr>
 <td><code>include/</code></td>
-<td>קבצי header - הגדרות של מבני נתונים, מאקרואים, interfaces</td>
+<td>קבצי header עם הגדרות structs, מאקרואים וממשקים</td>
 </tr>
 <tr>
 <td><code>init/</code></td>
-<td>קוד אתחול - כאן נמצאת הפונקציה <code>start_kernel()</code> שממנה הכל מתחיל</td>
+<td>קוד האתחול, כולל <code>start_kernel()</code></td>
 </tr>
 </tbody>
 </table>
-<p>כשנלמד בפרקים הבאים על syscall-ים מבפנים או על הscheduler, נראה קוד אמיתי מתוך התיקיות האלה.</p>
 <h2 id="-boot-process">תהליך האתחול - boot process<a class="headerlink" href="#-boot-process" title="Permanent link">&para;</a></h2>
-<p>בואו נבין מה קורה מרגע שמדליקים את המחשב ועד שהקרנל רץ. זה חיבור ישיר למה שלמדנו בפרק 2 על Protected Mode ו-Paging.</p>
-<h3 id="1-bios-uefi">שלב 1: הBIOS או UEFI<a class="headerlink" href="#1-bios-uefi" title="Permanent link">&para;</a></h3>
-<p>כשהמחשב נדלק, המעבד מתחיל לבצע קוד מכתובת קבועה ב-ROM. הקוד הזה הוא ה-BIOS (או UEFI במחשבים מודרניים). הוא מבצע בדיקות חומרה בסיסיות (POST), מזהה דיסקים, ומחפש bootloader.</p>
-<h3 id="2-bootloader-grub">שלב 2: הbootloader (בדרך כלל GRUB)<a class="headerlink" href="#2-bootloader-grub" title="Permanent link">&para;</a></h3>
-<p>ה-BIOS טוען את ה-bootloader מהדיסק. בלינוקס זה בדרך כלל GRUB. ה-bootloader מציג תפריט (אם יש כמה מערכות הפעלה), ואז טוען את image דחוס של הקרנל לזכרון.</p>
-<h3 id="3">שלב 3: הקרנל עולה<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
-<p>הקרנל מפרק את עצמו מה-image הדחוס, עובר ל-Protected Mode (אם עדיין ב-Real Mode), מפעיל את ה-Paging, ומתחיל לרוץ מהפונקציה <code>start_kernel()</code> שנמצאת בקובץ <code>init/main.c</code>.</p>
-<p>הפונקציה <code>start_kernel()</code> היא הפונקציה המרכזית שמאתחלת את כל תתי המערכות של הקרנל:<br />
+<p>מהרגע שלוחצים על כפתור ההפעלה ועד שנפתח טרמינל עוברים ארבעה שלבים:</p>
+<ol>
+<li><strong>BIOS / UEFI</strong> - המעבד מתחיל להריץ קוד מכתובת קבועה ב-ROM. הקושחה בודקת חומרה בסיסית (POST), מאתרת התקני אחסון ומחפשת bootloader.</li>
+<li><strong>ה-bootloader (לרוב GRUB)</strong> - נטען מהדיסק, מציג תפריט בחירה אם יש כמה מערכות הפעלה, וטוען את קובץ ה-image הדחוס של הקרנל לזיכרון.</li>
+<li><strong>עליית הקרנל (<code>start_kernel</code>)</strong> - הקרנל פורס את עצמו בזיכרון, מפעיל Protected/Long Mode ו-Paging, ונכנס לפונקציה <code>start_kernel()</code> ב-<code>init/main.c</code> שמאתחלת את כל תתי-המערכות:</li>
+</ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// init/main.c (simplified)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">asmlinkage</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__init</span><span class="w"> </span><span class="n">start_kernel</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">{</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="c1">// Initialize the kernel logs</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="n">setup_log_buf</span><span class="p">();</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="c1">// Initialize the scheduler</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="n">sched_init</span><span class="p">();</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="c1">// Initialize memory management</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="n">mm_init</span><span class="p">();</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="c1">// Initialize the VFS (virtual file system)</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="n">vfs_caches_init</span><span class="p">();</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="c1">// Initialize interrupts</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="n">init_IRQ</span><span class="p">();</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="c1">// Initialize the timer</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="n">time_init</span><span class="p">();</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="c1">// ... plenty more initialization ...</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="c1">// Finally - starts the init process</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="n">rest_init</span><span class="p">();</span><span class="w">  </span><span class="c1">// creates process PID 1</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="p">}</span>
-</code></pre></div></p>
-<h3 id="4-process-init-process-1-pid-1">שלב 4: הprocess הinit (process 1 - PID 1)<a class="headerlink" href="#4-process-init-process-1-pid-1" title="Permanent link">&para;</a></h3>
-<p>אחרי שהקרנל סיים לאתחל את כל תתי המערכות, הוא מעלה (mount) את מערכת הקבצים הראשית (root filesystem), ואז מריץ את התוכנית <code>/sbin/init</code> (או <code>systemd</code> בהפצות מודרניות) כprocess יוזר מודי ראשון - עם PID 1.<br />
-מכאן ואילך, הכל רץ כמו שלמדנו בפרק 5 - processes שיוצרים processes אחרים עם fork ו-execve, שירותים שעולים, ובסוף אנחנו מקבלים terminal שאנחנו יכולים לעבוד בו.</p>
-<p>זוכרים שדיברנו על עץ הprocesses בפרק 5.2? הprocess ה-init הוא השורש של העץ הזה.</p>
-<h2 id="-kernel-space-vs-user-space">מרחב קרנל ומרחב יוזר - kernel space vs user space<a class="headerlink" href="#-kernel-space-vs-user-space" title="Permanent link">&para;</a></h2>
-<p>בפרק 2.5 למדנו על Paging - כל process רואה מרחב כתובות וירטואלי משלו. אבל מה בדיוק נמצא במרחב הזה?</p>
-<h3 id="32">בארכיטקטורת 32 ביט<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
-<p>במערכת 32 ביט יש 4GB של מרחב כתובות וירטואלי. לינוקס מחלק אותו כך:<br />
-- <strong>הגיגה העליונה</strong> (0xC0000000 עד 0xFFFFFFFF) - שייכת לקרנל<br />
-- <strong>3 הג'יגה-בייטים התחתונים</strong> (0x00000000 עד 0xBFFFFFFF) - שייכים ליוזר מוד</p>
-<h3 id="64">בארכיטקטורת 64 ביט<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
-<p>ב-64 ביט המרחב הוא הרבה יותר גדול, והחלוקה שונה - החצי העליון של המרחב הוא של הקרנל, והחצי התחתון הוא של היוזר מוד. בפועל רק חלק קטן מהמרחב מנוצל.</p>
-<h3 id="_2">הנקודה החשובה<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
-<p>הpages של הקרנל ממופים בטבלאות הpaging של <strong>כל</strong> process. כלומר, לא משנה איזה process רץ, הכתובות העליונות תמיד מצביעות לאותו קוד ונתונים של הקרנל. ההבדל הוא שהpages האלה מסומנים ברמת הרשאות Ring 0 - אז קוד יוזר מודי לא יכול לגשת אליהם. אם process יוזר מודי מנסה לקרוא מכתובת בקרנל, המעבד ייצר page fault ומערכת ההפעלה תהרוג את הprocess עם SIGSEGV.</p>
-<p>זו הסיבה שכשמתבצע syscall ועוברים מ-Ring 3 ל-Ring 0, אין צורך להחליף את טבלאות הpaging (את ה-CR3). הקוד של הקרנל כבר ממופה - המעבד פשוט מקבל הרשאה לגשת אליו כי עכשיו אנחנו ב-Ring 0.</p>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="n">setup_log_buf</span><span class="p">();</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="n">sched_init</span><span class="p">();</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="n">mm_init</span><span class="p">();</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">vfs_caches_init</span><span class="p">();</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="n">init_IRQ</span><span class="p">();</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="n">time_init</span><span class="p">();</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="c1">// ... additional subsystem initialization ...</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="n">rest_init</span><span class="p">();</span><span class="w">  </span><span class="c1">// spawns PID 1</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">}</span>
+</code></pre></div>
+<ol>
+<li><strong>תהליך האתחול (<code>init</code> / <code>systemd</code>, PID 1)</strong> - הקרנל מעגן (mount) את מערכת הקבצים הראשית ומריץ את <code>/sbin/init</code> (לרוב <code>systemd</code>) בתור ה-process הראשון ב-user space. משם כל שאר ה-processes נולדים דרך <code>fork</code> ו-<code>execve</code>, וזה השורש של עץ התהליכים שראינו ב-5.2.</li>
+</ol>
+<h2 id="-kernel-space-vs-user-space">מרחב קרנל מול מרחב יוזר - kernel space vs user space<a class="headerlink" href="#-kernel-space-vs-user-space" title="Permanent link">&para;</a></h2>
+<p>ב-32 ביט (4GB וירטואליים), לינוקס מחלק את המרחב ל-3GB התחתונים ל-user space (<code>0x00000000</code> עד <code>0xBFFFFFFF</code>) ו-1GB העליון לקרנל (<code>0xC0000000</code> עד <code>0xFFFFFFFF</code>). ב-64 ביט החלוקה דומה עקרונית: החצי התחתון של המרחב שייך ל-user space והחצי העליון לקרנל.</p>
+<p>הפרט הקריטי הוא שה-pages של הקרנל ממופים בתוך טבלת ה-paging של <strong>כל</strong> process. לא משנה איזו תוכנית רצה כרגע, הכתובות העליונות תמיד מצביעות לקוד ולנתונים של הקרנל, רק שהן מסומנות ברמת הרשאה Ring 0. אם קוד ב-user space ינסה לגעת בהן, המעבד יזרוק page fault והתהליך יחטוף <code>SIGSEGV</code>. היתרון של הסידור הזה הוא שבזמן syscall, כשעוברים מ-Ring 3 ל-Ring 0, לא צריך להחליף את טבלאות ה-paging (<code>CR3</code>) - הקרנל כבר ממופה ופשוט הופך לנגיש.</p>
 <h2 id="-kernel-modules">מודולים של קרנל - kernel modules<a class="headerlink" href="#-kernel-modules" title="Permanent link">&para;</a></h2>
-<p>אמרנו שלינוקס הוא קרנל מונוליטי אבל מודולרי. מה זה אומר בפועל?</p>
-<p>מודול של קרנל (kernel module) הוא קטע קוד שאפשר לטעון לתוך הקרנל <strong>בזמן ריצה</strong>, בלי לאתחל מחדש את המחשב ובלי לקמפל את כל הקרנל מחדש. ברגע שמודול נטען, הוא רץ ב-Ring 0 כחלק מהקרנל.</p>
-<p>דוגמאות לשימושים:<br />
-- דרייברים לחומרה (כרטיס רשת, כרטיס מסך, USB)<br />
-- מערכות קבצים (NTFS, exFAT)<br />
-- פרוטוקולי רשת<br />
-- מודולי אבטחה</p>
-<h3 id="_3">פקודות לניהול מודולים<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
-<ul>
-<li><code>lsmod</code> - מציגה את כל המודולים הטעונים כרגע</li>
-<li><code>insmod module.ko</code> - טוענת מודול לקרנל</li>
-<li><code>rmmod module</code> - מסירה מודול מהקרנל</li>
-<li><code>modprobe module</code> - טוענת מודול כולל כל התלויות שלו (יותר חכם מ-insmod)</li>
-<li><code>modinfo module</code> - מציגה מידע על מודול</li>
-</ul>
-<h3 id="-_1">כתיבת מודול בסיסי - "שלום עולם"<a class="headerlink" href="#-_1" title="Permanent link">&para;</a></h3>
-<p>בואו נכתוב את המודול הכי פשוט שיש - מודול שמדפיס הודעה כשהוא נטען ועוד הודעה כשהוא מוסר:</p>
+<p>מודול קרנל (<code>.ko</code> - kernel object) הוא קטע קוד שאפשר לטעון לתוך הקרנל בזמן ריצה (דרייברים, מערכות קבצים כמו NTFS/exFAT, פרוטוקולי רשת ומודולי אבטחה). מרגע שהוא נטען, הוא רץ ב-Ring 0 בדיוק כמו שאר הקרנל.</p>
+<p>הפקודות המרכזיות לניהול מודולים:<br />
+- <code>lsmod</code> - רשימת כל המודולים שטעונים כרגע.<br />
+- <code>insmod module.ko</code> - טעינת קובץ מודול ספציפי.<br />
+- <code>rmmod module</code> - הסרת מודול מהקרנל.<br />
+- <code>modprobe module</code> - טעינת מודול כולל כל התלויות שלו.<br />
+- <code>modinfo module</code> - הצגת מידע, מחבר, רישיון ופרמטרים של מודול.</p>
+<h3 id="_1">כתיבה וקימפול של מודול ראשון<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
+<p>הנה מודול מינימלי שמדפיס הודעה בטעינה והודעה בהסרה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/init.h&gt;</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/module.h&gt;</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;linux/kernel.h&gt;</span>
@@ -4259,18 +3819,8 @@
 <a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a><span class="n">module_init</span><span class="p">(</span><span class="n">hello_init</span><span class="p">);</span>
 <a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a><span class="n">module_exit</span><span class="p">(</span><span class="n">hello_exit</span><span class="p">);</span>
 </code></pre></div>
-<p>בואו נפרק את הקוד:<br />
-- <strong><code>#include &lt;linux/init.h&gt;</code></strong> - מכיל את המאקרואים <code>__init</code> ו-<code>__exit</code><br />
-- <strong><code>#include &lt;linux/module.h&gt;</code></strong> - מכיל את המאקרואים <code>module_init</code> ו-<code>module_exit</code><br />
-- <strong><code>#include &lt;linux/kernel.h&gt;</code></strong> - מכיל את <code>printk</code> ואת מאקרואי רמות הלוג כמו <code>KERN_INFO</code><br />
-- <strong><code>MODULE_LICENSE("GPL")</code></strong> - מגדיר את הרישיון של המודול. הקרנל דורש את זה, ומודולים ללא רישיון GPL מקבלים פחות גישה לAPI פנימי<br />
-- <strong><code>__init</code></strong> - סימון שהפונקציה רלוונטית רק בזמן טעינה, ואפשר לשחרר את הזכרון שלה אחרי<br />
-- <strong><code>__exit</code></strong> - סימון שהפונקציה רלוונטית רק בזמן הסרה<br />
-- <strong><code>printk</code></strong> - הגרסה הקרנלית של printf. לא ניתן להשתמש ב-printf רגיל בקרנל! כי printf הוא פונקציה של libc, ו-libc היא ספרייה יוזר מודית. הפונקציה printk כותבת ללוג הקרנלי שאפשר לקרוא עם <code>dmesg</code><br />
-- <strong><code>module_init(hello_init)</code></strong> - מגדיר איזו פונקציה תיקרא כשטוענים את המודול<br />
-- <strong><code>module_exit(hello_exit)</code></strong> - מגדיר איזו פונקציה תיקרא כשמסירים את המודול</p>
-<h3 id="_4">קימפול המודול<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
-<p>כדי לקמפל מודול של קרנל, צריך Makefile מיוחד שמשתמש במערכת הבנייה של הקרנל:</p>
+<p>שימו לב למה אי אפשר להשתמש כאן ב-<code>printf</code>: הפונקציה <code>printf</code> שייכת ל-<code>libc</code> של user space, שלא קיימת בקרנל. במקום זה משתמשים ב-<code>printk</code>, שכותבת ל-ring buffer של הקרנל. המאקרו <code>MODULE_LICENSE("GPL")</code> נדרש כדי שהקרנל יחשוף למודול את מלוא ה-API הפנימי שלו, והסימונים <code>__init</code> ו-<code>__exit</code> מסמנים לקרנל שהזיכרון של פונקציות הטעינה וההסרה לא צריך להישאר תפוס אחרי שהן מסיימות.</p>
+<p>לקימפול משתמשים במערכת הבנייה של הקרנל דרך <code>Makefile</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">obj-m</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span>hello.o
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nf">all</span><span class="o">:</span>
@@ -4279,66 +3829,26 @@
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nf">clean</span><span class="o">:</span>
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">    </span>make<span class="w"> </span>-C<span class="w"> </span>/lib/modules/<span class="k">$(</span>shell<span class="w"> </span>uname<span class="w"> </span>-r<span class="k">)</span>/build<span class="w"> </span><span class="nv">M</span><span class="o">=</span><span class="k">$(</span>PWD<span class="k">)</span><span class="w"> </span>clean
 </code></pre></div>
-<p>מה שקורה כאן: ה-Makefile מפנה את הקימפול למערכת הבנייה של הקרנל המותקן (<code>/lib/modules/...</code>), שיודעת לקמפל את הקובץ בפורמט הנכון ועם כל הדגלים הנכונים. התוצאה היא קובץ <code>hello.ko</code> (ko = kernel object).</p>
-<h3 id="_5">טעינה והסרה<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># load the module</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>sudo<span class="w"> </span>insmod<span class="w"> </span>hello.ko
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># see the message in the kernel log</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="c1"># Hello from kernel module!</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="c1"># remove the module</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>sudo<span class="w"> </span>rmmod<span class="w"> </span>hello
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="c1"># see the goodbye message</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="c1"># Goodbye from kernel module!</span>
+<p>טעינה, בדיקה בלוג והסרה:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>sudo<span class="w"> </span>insmod<span class="w"> </span>hello.ko
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Hello from kernel module!</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>sudo<span class="w"> </span>rmmod<span class="w"> </span>hello
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-1
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Goodbye from kernel module!</span>
 </code></pre></div>
 <p><img alt="תרשים מחזור החיים של מודול קרנל שבו insmod מריץ את hello_init ו-rmmod מריץ את hello_exit ומשחרר את הזכרון" src="../../../../images/illustrations/core-6-1-module-lifecycle.svg" /></p>
-<h2 id="-dmesg">הלוג של הקרנל - dmesg<a class="headerlink" href="#-dmesg" title="Permanent link">&para;</a></h2>
-<p>הקרנל לא יכול להדפיס למסך כמו תוכנית יוזר מודית רגילה (אין לו stdout). במקום זאת, כל ההודעות של הקרנל נכתבות לbuffer פנימי שנקרא ring buffer.</p>
-<p>הפקודה <code>dmesg</code> מאפשרת לקרוא את ההודעות האלה:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># all the kernel messages</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>dmesg
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="c1"># only the last 10 messages</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>dmesg<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-10
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="c1"># real-time follow (like tail -f)</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>dmesg<span class="w"> </span>-w
-</code></pre></div></p>
-<p>ההודעות של הקרנל כוללות מידע על אתחול החומרה, טעינת דרייברים, שגיאות, ועוד. אם יש בעיות חומרה או שגיאות קרנליות, <code>dmesg</code> הוא המקום הראשון לחפש בו.</p>
-<h2 id="interfaces-proc-sys">הinterfaces לקרנל - proc ו-sys<a class="headerlink" href="#interfaces-proc-sys" title="Permanent link">&para;</a></h2>
-<p>בפרק 5.9 למדנו על מערכת הקבצים <code>/proc</code> - מערכת קבצים וירטואלית שהקרנל חושף דרכה מידע על processes ועל המערכת.</p>
-<p>יש מערכת קבצים וירטואלית נוספת שכדאי להכיר: <strong><code>/sys</code></strong> (sysfs). בעוד ש-<code>/proc</code> מכיל בעיקר מידע על processes ומידע כללי על המערכת, <code>/sys</code> מכיל מידע על <strong>חומרה ודרייברים</strong> בצורה מאורגנת ומסודרת.</p>
-<p>דוגמאות:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># information about the CPUs</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>ls<span class="w"> </span>/sys/devices/system/cpu/
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># information about disk blocks</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>ls<span class="w"> </span>/sys/block/
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># screen brightness (on a laptop)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>cat<span class="w"> </span>/sys/class/backlight/*/brightness
-</code></pre></div></p>
-<p>גם <code>/proc</code> וגם <code>/sys</code> הם לא קבצים אמיתיים על הדיסק - הם נוצרים דינמית על ידי הקרנל כשקוראים אותם. זה interface נוח שמאפשר ליוזר מוד לקרוא מידע מהקרנל ולפעמים גם לכתוב אליו (למשל לשנות הגדרות).</p>
+<h2 id="proc-sys">הלוג של הקרנל ומערכות הקבצים proc ו-sys<a class="headerlink" href="#proc-sys" title="Permanent link">&para;</a></h2>
+<p>בגלל שלקרנל אין <code>stdout</code>, כל ההודעות שלו נשמרות ב-ring buffer פנימי שאפשר לקרוא עם <code>dmesg</code> (או <code>dmesg -w</code> למעקב בזמן אמת). אם דרייבר נכשל או חומרה עושה בעיות, <code>dmesg</code> הוא המקום הראשון לבדוק.</p>
+<p>בנוסף ל-<code>/proc</code> שראינו ב-5.9 (מידע על processes וסטטיסטיקות מערכת), הקרנל חושף גם את <strong><code>/sys</code></strong> (<code>sysfs</code>), שמסודר סביב חומרה ודרייברים:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ls<span class="w"> </span>/sys/devices/system/cpu/
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>ls<span class="w"> </span>/sys/block/
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>cat<span class="w"> </span>/sys/class/backlight/*/brightness
+</code></pre></div>
+<p>כמו ב-<code>/proc</code>, אלה לא קבצים אמיתיים על הדיסק אלא ממשק וירטואלי שדרכו ה-user space יכול לקרוא נתונים מהקרנל ולפעמים גם לכתוב הגדרות.</p>
 <h2 id="-kernel-panic">פניקת קרנל - kernel panic<a class="headerlink" href="#-kernel-panic" title="Permanent link">&para;</a></h2>
-<p>כשהקרנל נתקל בשגיאה שהוא לא יכול להתאושש ממנה, הוא מבצע <strong>kernel panic</strong> - עוצר הכל ומציג הודעת שגיאה. זה המקבילה הקרנלית של segfault ביוזר מוד, אבל הרבה יותר גרוע - כי אם הקרנל קורס, כל המערכת קורסת.</p>
-<p>דוגמאות למצבים שגורמים ל-kernel panic:<br />
-- באג בדרייבר שגורם לכתיבה לכתובת לא חוקית בזכרון הקרנל<br />
-- הקרנל לא מצליח למצוא את מערכת הקבצים הראשית (root filesystem) בזמן boot<br />
-- קורפשן (corruption) במבני נתונים פנימיים קריטיים של הקרנל</p>
-<p>כשיש kernel panic, המערכת נתקעת ובדרך כלל צריך לאתחל ידנית. הודעת הpanic נשמרת בלוג ואפשר לראות אותה אחרי האתחול עם <code>dmesg</code> (אם המערכת הצליחה לשמור אותה).</p>
-<h2 id="_6">סיכום<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
-<p>בהרצאה הזו הנחנו את הבסיס להבנת הקרנל של לינוקס:<br />
-- הקרנל הוא התוכנה שרצה ב-Ring 0 ומנהלת את כל החומרה, הזכרון והprocesses<br />
-- לינוקס הוא קרנל מונוליטי מודולרי - כל הקוד ב-Ring 0, אבל אפשר לטעון ולהסיר מודולים<br />
-- הקרנל עולה דרך שרשרת של BIOS -&gt; bootloader -&gt; start_kernel -&gt; init<br />
-- מרחב הכתובות מחולק בין קרנל ליוזר מוד, כשהקרנל ממופה בכל טבלת paging<br />
-- מודולים של קרנל מרחיבים את הקרנל בזמן ריצה<br />
-- הקרנל מתקשר דרך printk ו-dmesg, ודרך מערכות הקבצים הוירטואליות proc ו-sys</p>
-<p>בפרקים הבאים ניכנס לעומק - נראה מה קורה בתוך הקרנל כשקוראים ל-syscall, ואיך הscheduler מחליט מי רץ.</p>
+<p>כשהקרנל נתקל במצב שהוא לא יכול להתאושש ממנו - למשל דרייבר שכותב לכתובת קרנל לא חוקית, השחתה של מבנה נתונים פנימי או כשל בעיגון ה-root filesystem בזמן boot - הוא נכנס ל-<strong>kernel panic</strong> ועוצר את המערכת כולה. זו המקבילה הקרנלית של <code>SIGSEGV</code>, רק שכאן אין שכבה מעליו שתוכל פשוט להרוג את התהליך ולהמשיך הלאה.</p>
 
 
 
@@ -4359,7 +3869,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="10 בנובמבר 2026 13:25:01 UTC">2026-11-10 13:25:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

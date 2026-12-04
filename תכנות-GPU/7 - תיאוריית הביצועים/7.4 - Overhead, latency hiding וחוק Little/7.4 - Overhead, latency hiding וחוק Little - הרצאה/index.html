@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשלושת השיעורים הקודמים של הפרק בנינו את התמונה הגדולה של ניתוח ביצועים. בשיעור 7.1 הגדרנו צוואר-בקבוק (bottleneck) ואת מודל ה-Roofline, בשיעור 7.2 הפרדנו...">
+        <meta name="description" content="בשיעורים 7.1 עד 7.3 בנינו את מודל ה-Roofline, הגדרנו arithmetic intensity, וחישבנו את רוחבי הפס וקצב השיא של החומרה. אבל נשאר פער ברור: kernels אמיתיים...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="7.4 - Overhead, latency hiding וחוק Little - הרצאה - עמית טק" />
-<meta property="og:description" content="בשלושת השיעורים הקודמים של הפרק בנינו את התמונה הגדולה של ניתוח ביצועים. בשיעור 7.1 הגדרנו צוואר-בקבוק (bottleneck) ואת מודל ה-Roofline, בשיעור 7.2 הפרדנו..." />
+<meta property="og:description" content="בשיעורים 7.1 עד 7.3 בנינו את מודל ה-Roofline, הגדרנו arithmetic intensity, וחישבנו את רוחבי הפס וקצב השיא של החומרה. אבל נשאר פער ברור: kernels אמיתיים..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="7.4 - Overhead, latency hiding וחוק Little - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשלושת השיעורים הקודמים של הפרק בנינו את התמונה הגדולה של ניתוח ביצועים. בשיעור 7.1 הגדרנו צוואר-בקבוק (bottleneck) ואת מודל ה-Roofline, בשיעור 7.2 הפרדנו..." />
+<meta property="twitter:description" content="בשיעורים 7.1 עד 7.3 בנינו את מודל ה-Roofline, הגדרנו arithmetic intensity, וחישבנו את רוחבי הפס וקצב השיא של החומרה. אבל נשאר פער ברור: kernels אמיתיים..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little/7.4%20-%20Overhead%2C%20latency%20hiding%20%D7%95%D7%97%D7%95%D7%A7%20Little%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -2132,10 +2132,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#latency-latency-hiding" class="md-nav__link">
+  <a href="#-latency-hiding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הסתרת latency - latency hiding
+        הסתרת השהיה - latency hiding
       
     </span>
   </a>
@@ -2157,7 +2157,7 @@
   <a href="#-latency-warps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מ-latency ל-מספר warps
+        מ-latency למספר warps
       
     </span>
   </a>
@@ -2176,32 +2176,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-overhead-bound-compute-bound-memory-bound" class="md-nav__link">
+  <a href="#-compute-bound-memory-bound-overhead-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        אבחון - overhead-bound מול compute-bound מול memory-bound
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-occupancy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הגשר ל-occupancy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        אבחון - compute-bound מול memory-bound מול overhead-bound
       
     </span>
   </a>
@@ -2682,10 +2660,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#latency-latency-hiding" class="md-nav__link">
+  <a href="#-latency-hiding" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הסתרת latency - latency hiding
+        הסתרת השהיה - latency hiding
       
     </span>
   </a>
@@ -2707,7 +2685,7 @@
   <a href="#-latency-warps" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מ-latency ל-מספר warps
+        מ-latency למספר warps
       
     </span>
   </a>
@@ -2726,32 +2704,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-overhead-bound-compute-bound-memory-bound" class="md-nav__link">
+  <a href="#-compute-bound-memory-bound-overhead-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        אבחון - overhead-bound מול compute-bound מול memory-bound
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-occupancy" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הגשר ל-occupancy
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        אבחון - compute-bound מול memory-bound מול overhead-bound
       
     </span>
   </a>
@@ -2895,44 +2851,43 @@
 
   <h1>7.4 - Overhead, latency hiding וחוק Little - הרצאה</h1>
 
-<p>בשלושת השיעורים הקודמים של הפרק בנינו את התמונה הגדולה של ניתוח ביצועים. בשיעור 7.1 הגדרנו צוואר-בקבוק (bottleneck) ואת מודל ה-Roofline, בשיעור 7.2 הפרדנו בין kernel חסום-חישוב (compute-bound) לבין kernel חסום-זיכרון (memory-bound), ובשיעור 7.3 מדדנו את ה-arithmetic intensity (עצימות אריתמטית) שקובעת באיזה צד של נקודת-הרכס אנחנו יושבים. אבל שמנו לב לפרט מטריד: kernels אמיתיים כמעט אף פעם לא נוגעים בגג. הם יושבים מתחתיו, ומודל ה-Roofline - שמצייר רק רוחבי-פס ותפוקות - לא מסביר למה. הסיבה היא הקטגוריה השלישית של העבודה, זו שלא מופיעה על ה-Roofline כלל: תקורה (overhead). בשיעור הזה נשלים את המשולש. נגדיר תקורה כזמן שבו ה-GPU יושב בטל וממתין לעבודה, נבדיל אותה חדות מצוואר-בקבוק (שבו הוא עובד במלוא הכוח), ונכיר את שתי מקורות התקורה העיקריים - תקורת המארח (host, ה-CPU) ותקורת התקשורת. משם נעבור לצד השני של המטבע: הסתרת latency (latency hiding), המנגנון שבזכותו ה-GPU שומר על תפוקה גבוהה למרות ש-latency של פעולה בודדת ארוך מאוד, ולבסוף לחוק Little (Little's Law) - הנוסחה הכמותית שאומרת לנו בדיוק כמה מקביליות צריך כדי להסתיר את ה-latency הזה. חוק Little הוא היסוד התיאורטי ל-occupancy (תפוסה), שנקדיש לו את פרק 8 כולו.</p>
+<p>בשיעורים 7.1 עד 7.3 בנינו את מודל ה-Roofline, הגדרנו arithmetic intensity, וחישבנו את רוחבי הפס וקצב השיא של החומרה. אבל נשאר פער ברור: kernels אמיתיים כמעט אף פעם לא נוגעים באף אחד משני הגגות, וה-Roofline - שמצייר רק רוחבי פס ותפוקות - לא אומר למה. החלק החסר הוא הקטגוריה השלישית של העבודה: תקורה (overhead) והסתרת latency. בשיעור הזה נפרק את מקורות ה-overhead מחוץ ל-GPU ובתוכו, ונכיר את חוק Little (Little's Law), שנותן נוסחה מדויקת לכמה מקביליות צריך כדי להסתיר את ה-latency ולהגיע לביצועים גבוהים.</p>
 <h2 id="-overhead">התקורה - הצוואר השלישי - overhead<a class="headerlink" href="#-overhead" title="Permanent link">&para;</a></h2>
-<p>ה-glossary מגדיר overhead במשפט אחד חד: <strong>הoverhead היא הזמן שמושקע בלי שנעשית עבודה שימושית.</strong> זו ההגדרה, וכל השאר נגזר ממנה. שימו לב להבחנה שהיא יוצרת מול שני הצווארים שכבר הכרנו. כש-kernel compute-bound, ה-GPU עובד <strong>במלוא המהירות</strong> - יחידות ה-CUDA Core וה-Tensor Core רוויות, פשוט אין להן יותר מה לתת. כש-kernel memory-bound, מערכת הזיכרון רוויה - ה-HBM מזרים בייטים בקצב המרבי שלו. בשני המקרים המשאב המגביל <strong>עובד קשה</strong>. הoverhead היא ההפך הגמור: ה-GPU <strong>יושב בטל</strong>, ממתין לקבל עבודה או ממתין לתלות שתיפתר. לא עבודה איטית - היעדר עבודה.</p>
-<p>זו בדיוק הסיבה שoverhead איננה מופיעה על ה-Roofline. ה-Roofline מציב שני גגות - רוחב-פס אריתמטי ורוחב-פס של הזיכרון - שניהם <strong>קצבים</strong> (throughput). הoverhead איננה קצב; היא <strong>latency</strong> של המתנה. שני צירי ה-Roofline (ops/byte ו-ops/s) פשוט לא יכולים לבטא אותה. לכן kernel חסום-תקורה (overhead-bound) יושב עמוק מתחת לשני הגגות: הוא לא נכשל כי החומרה איטית, אלא כי החומרה מבזבזת זמן בהמתנה. הדוגמה הקנונית של ה-glossary לעומס overhead-bound היא <strong>פעולות על מערכים קטנים</strong> - kernel שרץ מיקרו-שניות בודדות על הdevice, אבל עלה להost מיקרו-שניות בודדות רק כדי לdispatch אותו.</p>
+<p>תקורה (overhead) היא כל הזמן שבו לא מתבצעת עבודה שימושית. ההבחנה שלה מול שני צווארי הבקבוק האחרים חדה: כש-kernel הוא compute-bound, יחידות החישוב רוויות ועובדות בשיא הקצב. כש-kernel הוא memory-bound, ה-HBM מזרים בייטים במקסימום. בשני המקרים המשאב המגביל עובד קשה. ב-overhead קורה ההפך - ה-GPU יושב בטל ומחכה לעבודה או לתלות שתיפתר.</p>
+<p>לכן overhead לא מופיעה על ה-Roofline. הגרף מצייר רק קצבים ותפוקות (<code>FLOP/byte</code> מול <code>FLOP/s</code>), ואין בו שום דרך לייצג latency של המתנה. התוצאה היא ש-kernel שהוא overhead-bound נופל עמוק מתחת לשני הגגות. הדוגמה הקלאסית היא פעולות על מערכים קטנים: kernel שרץ מיקרו-שנייה אחת על ה-GPU, אבל לקח ל-CPU כמה מיקרו-שניות רק כדי לשגר אותו.</p>
 <p><img alt="איור מונפש של שרשרת תלויה של פקודות שמצטברת ל-416 מחזורי המתנה שאותם צריך להסתיר במקביליות" src="../../../../images/illustrations/gpu-7-4-dependency-latency.svg" /></p>
-<p>נחלק את העבודה של כל kernel לשלוש קטגוריות (הפירוק המיוחס להרצאה של Horace He):</p>
+<p>כך נראית החלוקה המלאה לשלוש קטגוריות העבודה (לפי החלוקה של Horace He):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>   All kernel work breaks down into:
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   ┌──────────────┬──────────────────────────────────────────┐
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   │ Compute      │ floating-point operations on CUDA / Tensor Cores │ -&gt; compute-bound
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   ├──────────────┼──────────────────────────────────────────┤
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   │ Memory       │ moving data through the memory hierarchy   │ -&gt; memory-bound
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   ├──────────────┼──────────────────────────────────────────┤
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   │ Overhead     │ "everything else" - idle time, waiting, bookkeeping │ -&gt; overhead-bound
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   └──────────────┴──────────────────────────────────────────┘
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>   ┌──────────────┬──────────────────────────────────────────────────────┐
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>   │ Compute      │ floating-point operations on CUDA / Tensor Cores     │ -&gt; compute-bound
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>   ├──────────────┼──────────────────────────────────────────────────────┤
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>   │ Memory       │ moving data through the memory hierarchy             │ -&gt; memory-bound
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>   ├──────────────┼──────────────────────────────────────────────────────┤
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>   │ Overhead     │ "everything else" - idle time, waiting, bookkeeping  │ -&gt; overhead-bound
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>   └──────────────┴──────────────────────────────────────────────────────┘
 </code></pre></div>
-<p>שלוש קטגוריות העבודה ממפות אחת-לאחת לשלושת סוגי הצווארים. את השניים הראשונים כיסינו בפרק. עכשיו התור של השלישי.</p>
 <h2 id="-host-overhead">תקורת המארח - host overhead<a class="headerlink" href="#-host-overhead" title="Permanent link">&para;</a></h2>
-<p>מקור הoverhead הראשון והנפוץ ביותר הוא <strong>host overhead</strong>: הזמן שה-CPU מבזבז כדי לגרום ל-GPU לעבוד. ה-glossary נותן את המספר המכונן: <strong>בערך 10 מיקרו-שניות של זמן CPU לכל launch kernel.</strong> כשאתם כותבים <code>myKernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(args)</code>, ה-<code>&lt;&lt;&lt; &gt;&gt;&gt;</code> הוא סוכר תחבירי שמתורגם לרצף קריאות אל ה-Runtime API (בעיקר <code>cudaLaunchKernel</code>, כפי שראינו בפרק 5). הרצף הזה עושה עבודת CPU אמיתית: אריזת הארגומנטים למערך, העתקת תצורת הlaunch (grid, block, shared memory, stream), ופנייה לדרייבר שכותב פקודה לתור החומרה. כל זה עולה בסדר גודל של יחידות מיקרו-שניות - גם אם ה-kernel עצמו רץ על הdevice במיקרו-שנייה אחת.</p>
-<p>וכשמעורב framework כמו PyTorch או TensorFlow, התמונה מחמירה: לפני הlaunch עצמה, ה-framework מבצע <strong>קבלת החלטות</strong> - איזה kernel לבחור, איזה dispatch לגזרת הטיפוס והצורה, בדיקות אוטו-גראד - וזה מוסיף <strong>מיקרו-שניות רבות</strong> נוספות על גבי ה-10 של ה-API. הoverhead של השכבה הפייתונית לבדה עלולה להיות גדולה מזמן הlaunch של CUDA.</p>
-<p>כל עוד ה-kernels גדולים - רצים מילישניות שלמות - הoverhead זניחה. הבעיה מתלקחת כשה-kernels <strong>קטנים ורבים</strong>. נעשה חשבון על צעד decode יחיד של מודל שפה בסגנון Transformer, בן 32 שכבות:</p>
+<p>מקור ה-overhead הנפוץ ביותר הוא <strong>host overhead</strong> - הזמן שה-CPU משקיע רק כדי לשגר עבודה ל-GPU. סדר הגודל האופייני הוא בערך <strong>10 מיקרו-שניות של זמן CPU לכל שיגור kernel</strong>. התחביר <code>myKernel&lt;&lt;&lt;grid, block&gt;&gt;&gt;(args)</code> מתורגם מאחורי הקלעים לקריאות ל-Runtime API (בעיקר <code>cudaLaunchKernel</code>, פרק 5): אריזת הארגומנטים, העברת תצורת ה-grid/block וה-stream, ופנייה לדרייבר שדוחף פקודה לתור החומרה. המחיר הזה משולם בכל שיגור, גם אם ה-kernel עצמו נמשך מיקרו-שנייה אחת.</p>
+<p>כשעובדים דרך framework כמו PyTorch או TensorFlow, מתווספת שכבה נוספת לפני השיגור: בחירת ה-kernel המתאים לטיפוס ולצורה, ניהול autograd ולוגיקת dispatch בפייתון. זה מוסיף עוד עשרות מיקרו-שניות, ולפעמים עולה יותר מהשיגור של CUDA עצמו.</p>
+<p>ב-kernels כבדים שרצים מילישניות שלמות, 5-10 מיקרו-שניות נבלעות ברעש. הבעיה פורצת כשיש המון kernels קטנים. תראו חשבון קצר על צעד decode אחד במודל Transformer בן 32 שכבות:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>   per layer, roughly: QKV projection, RoPE, attention, output
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>   projection, two GEMMs for the MLP, two normalizations, and more
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>   -&gt;  roughly 15 kernels per layer
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>   32 layers x ~15 kernels   ≈   480 launches per token
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>   32 layers x ~15 kernels        ≈   480 launches per token
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>   480 launches x ~5 microseconds ≈   2.4 milliseconds of CPU overhead alone
 </code></pre></div>
-<p>אם יעד ה-latency הוא 10 מילישניות לטוקן, אז 2.4 מילישניות נשרפים בoverhead לפני שה-GPU חישב ביט אחד - כמעט רבע מהתקציב. וגרוע מכך: אם ה-kernels קצרים מהזמן שלוקח להost לdispatch את הבא בתור, ה-GPU <strong>מורעב</strong> (starved) - מסיים את ה-kernel הנוכחי ויושב בטל בזמן שה-CPU עדיין טורח על הlaunch הבאה. זהו בדיוק המצב הoverhead-bound: לא חישוב איטי ולא זיכרון איטי, אלא host שלא מספיק להזין את הdevice.</p>
-<p><strong>כיצד מקטינים host overhead.</strong> האסטרטגיה הכללית אחת: לשלם את מחיר הlaunch <strong>פחות פעמים</strong>, על עבודה <strong>גדולה יותר</strong>. ארבע הגרסאות המעשיות:</p>
+<p>אם תקציב ה-latency שלכם הוא 10 מילישניות ל-token, כמעט רבע ממנו נשרף ב-host overhead עוד לפני שה-GPU עשה חישוב אחד. ברגע שה-kernels קצרים יותר מהזמן שלוקח ל-CPU לשגר את הבא בתור, ה-GPU מורעב (starved) ויושב ריק בין שיגורים.</p>
+<p>כדי להקטין host overhead צריך לשלם את מחיר השיגור פחות פעמים, על נתחי עבודה גדולים יותר:</p>
 <ul>
-<li><strong>גרפים - CUDA Graphs.</strong> לוכדים DAG שלם של launches ומגישים אותו בקריאת host אחת שאפשר להריץ מחדש (replay) בזול. זו התרופה הישירה, והקדשנו לה את שיעור 5.5. במקום 480 launches לטוקן - <code>cudaGraphLaunch</code> אחד.</li>
-<li><strong>מיזוג - fusion.</strong> מאחדים כמה פעולות ל-kernel אחד (למשל bias + activation + dropout ל-kernel יחיד). פחות kernels = פחות launches = פחות overhead, וגם פחות תעבורת זיכרון (שיעור 7.3).</li>
-<li><strong>קיבוץ - batching.</strong> משגרים kernel אחד שמעבד batch גדול במקום הרבה kernels קטנים. אותו מספר launches פורש על יותר עבודה - הoverhead לlaunch נשארת אבל חלקה היחסי בזמן צונח.</li>
-<li><strong>פחות launches, גדולות יותר.</strong> העיקרון שמאחד את כולן: כל טריק שמוריד את מספר הlaunches או מגדיל את העבודה לכל launch מקטין את חלק הoverhead.</li>
+<li><strong>שימוש ב-CUDA Graphs (שיעור 5.5)</strong> - לוכדים רצף שלם של שיגורים ומגישים את כולו בקריאת host אחת (<code>cudaGraphLaunch</code>), כך ש-480 שיגורים הופכים לאחד.</li>
+<li><strong>מיזוג (kernel fusion)</strong> - מאחדים כמה פעולות קטנות (כמו bias + activation + dropout) ל-kernel יחיד. מרוויחים פחות שיגורים וגם פחות תעבורת זיכרון.</li>
+<li><strong>קיבוץ (batching)</strong> - מריצים kernel אחד על batch גדול במקום הרבה שיגורים קטנים, כך שה-overhead מתחלק על הרבה יותר עבודה.</li>
 </ul>
 <h2 id="-communication-overhead">תקורת תקשורת - communication overhead<a class="headerlink" href="#-communication-overhead" title="Permanent link">&para;</a></h2>
-<p>מקור הoverhead השני הוא <strong>תקשורת</strong>: זמן ההשהיה בהזזת נתונים בין CPU ל-GPU, או בין GPU ל-GPU. כשמעתיקים נתונים על-פני ה-PCIe בין הhost להdevice, או על-פני NVLink בין שני GPUs, אנחנו מוציאים זמן על תנועת נתונים, לא על חישוב. ה-glossary נותן מסגור מדויק ורב-עוצמה לזה: <strong>כשרוחב-הפס של התקשורת מגביל את הביצועים, יש להתייחס לזה כאל צורה של חסימת-זיכרון (memory-boundedness) על-פני מערכת מבוזרת.</strong> במילים אחרות, אותו ניתוח Roofline שלמדנו למערכת בודדת חל גם על אשכול (cluster) שלם: ה"זיכרון" הוא הצומת המרוחק, ורוחב-הפס של הרשת (NVLink, InfiniBand) הוא הגג המשופע.</p>
+<p>מקור ה-overhead השני הוא <strong>תקשורת</strong>: העברת נתונים בין CPU ל-GPU על גבי PCIe, או בין GPUs וצמתים על גבי NVLink ו-InfiniBand. כשרוחב הפס של התקשורת הוא שמגביל את הריצה, אפשר לנתח את זה בדיוק כמו <strong>memory-boundedness על פני מערכת מבוזרת</strong>: אותו מודל Roofline, רק שרוחב הפס של הרשת או ה-PCIe הוא שיפוע הגג המשופע.</p>
+<p>הפער בין השכבות משתרע על פני סדרי גודל:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>   the "bandwidth" hierarchy - from fastest to slowest:
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>   register file  &lt;-&gt; SM         : ~tens of TB/s     (inside the SM)
@@ -2941,63 +2896,63 @@
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>   PCIe Gen5      CPU &lt;-&gt; GPU    : ~64 GB/s           (host-device)
 <a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>   InfiniBand     node &lt;-&gt; node  : ~tens of GB/s      (between machines)
 </code></pre></div>
-<p>ככל שיורדים בהיררכיה רוחב-הפס צונח בסדרי גודל. לכן העברה של tensor על-פני PCIe או על-פני הרשת עלולה בקלות להפוך לצוואר-הבקבוק של אימון או inference מבוזר - וזו הסיבה שספריות כמו NCCL מתאמצות כל-כך לחפוף תקשורת עם חישוב. התרופות דומות לhost overhead בעיקרון: <strong>פחות העברות, גדולות יותר</strong> (איחוד הודעות קטנות לגדולה), חפיפה של תקשורת עם חישוב (streams, שיעור 5.3), והשארת נתונים על הdevice ככל האפשר במקום הלוך-ושוב אל הhost.</p>
-<h2 id="latency-latency-hiding">הסתרת latency - latency hiding<a class="headerlink" href="#latency-latency-hiding" title="Permanent link">&para;</a></h2>
-<p>עד כאן דיברנו על overhead שנוצרת מחוץ ל-GPU (הhost, הרשת). אבל יש latency גם <strong>בתוך</strong> ה-GPU: פקודת load מהזיכרון הגלובלי לוקחת מאות מחזורי-שעון, ואפילו פקודות אריתמטיות לוקחות כמה מחזורים. אם ה-GPU היה עוצר ומחכה לכל load, הוא היה בטל רוב הזמן. הפתרון הוא <strong>הסתרת latency</strong>: אסטרטגיה למסך פעולות ארוכות-latency על-ידי הרצת רבות מהן במקביל. זהו הרעיון המכונן של ארכיטקטורת ה-GPU, ובו נגענו כבר בשיעור 1.4 כשהכרנו את ה-warp scheduler.</p>
-<p>התובנה המרכזית, שה-glossary מנסח בחדות: <strong>warps, לא threads, הם יחידת ההנפקה של פקודות.</strong> ("Threads are not the unit of instruction issuance, warps are.") ה-warp scheduler שומר על מאגר גדול של warps תושבים (resident) על ה-SM, ובכל מחזור בוחר warp אחד <strong>כשיר</strong> (eligible) ומנפיק לו פקודה. כשה-warp הזה נתקע (stalled) בהמתנה ל-load, המתזמן פשוט מנפיק מ-warp כשיר <strong>אחר</strong>. מיתוג ההקשר הזה כמעט חינמי - מצב האוגרים של כל warp נשאר תושב בקובץ-האוגרים של ה-SM, ולכן החלפת warp עולה בערך מחזור-שעון אחד (זה בדיוק המספר שראינו ל-H100 בשיעור 1.2). בזמן שה-load של warp אחד "בטיסה", המתזמן ממלא את החורים בעבודה של warps אחרים. ה-latency של ה-load הבודד נשאר ארוך - אבל הוא <strong>מוסתר</strong> מאחורי עבודה מועילה.</p>
-<p>יש עוד ממד להסתרה: <strong>warps שונים יכולים לתפוס pipes שונים בו-זמנית.</strong> ב-H100 יש בכל SM ארבעה warp schedulers, וכל אחד שולט על pipelines שונות: Tensor Core, CUDA Core (FP32/INT32), ו-LSU (load/store unit). בזמן ש-warp אחד מריץ כפל-מטריצות על ה-Tensor Cores, warp שני מריץ אריתמטיקה על ה-CUDA Cores, ו-warp שלישי מושך נתונים דרך ה-LSU - כל השלושה חופפים ומסתירים זה את ה-latency של זה. זו הקבלה ל-SMT (Simultaneous Multi-Threading) של מעבדים, רק בקנה-מידה גדול בהרבה: במקום 2 threads לליבה, עשרות warps ל-SM.</p>
-<p>נראה זאת על SASS קונקרטי - שרשרת תלויה של פקודות (כל אחת תלויה בתוצאה של קודמתה), עם ה-latency האופייני של כל פקודה:</p>
+<p>בגלל הצניחה החדה הזו, העברות תכופות על PCIe או ברשת הופכות מהר מאוד לצוואר הבקבוק של אימון או הסקה מבוזרים. לכן ספריות כמו NCCL חופפות תקשורת עם חישוב בעזרת streams (שיעור 5.3), מאחדות הודעות קטנות לגדולות, ושואפות להשאיר את הנתונים על ה-GPU בלי תנועה מיותרת אל ה-host.</p>
+<h2 id="-latency-hiding">הסתרת השהיה - latency hiding<a class="headerlink" href="#-latency-hiding" title="Permanent link">&para;</a></h2>
+<p>גם בתוך ה-GPU עצמו יש latency משמעותי: קריאת load מהזיכרון הגלובלי לוקחת מאות מחזורי שעון, וגם פעולות אריתמטיות לוקחות כמה מחזורים. אם ה-SM היה עוצר ומחכה לכל load, רוב הסיליקון היה עומד ריק. המנגנון שפותר את זה הוא <strong>הסתרת latency (latency hiding)</strong> - הפעלת הרבה עבודה בלתי תלויה במקביל כדי לכסות על זמן ההמתנה.</p>
+<p>נקודת המפתח היא ש<strong>warps - ולא threads בודדים - הם יחידת ההנפקה של פקודות</strong>. על כל SM יושב מאגר גדול של warps פעילים (resident warps). בכל מחזור שעון ה-warp scheduler בוחר warp כשיר (eligible) ומנפיק לו פקודה. כש-warp אחד נתקע (stalled) בהמתנה ל-load, המתזמן פשוט עובר להנפיק מ-warp כשיר אחר. המעבר הזה עולה בערך מחזור שעון אחד ב-H100 (שיעור 1.2) כי כל האוגרים של כל ה-warps הפעילים כבר שמורים ב-register file של ה-SM. ה-latency של ה-load הבודד לא מתקצר, אבל הוא מוסתר מאחורי עבודה של warps אחרים.</p>
+<p>בנוסף, warps שונים יכולים להעסיק במקביל <strong>pipelines שונים</strong> בתוך אותו SM. ב-H100 יש ארבעה warp schedulers לכל SM שמשרתים במקביל Tensor Cores, ליבות CUDA (FP32/INT32) ויחידות LSU (load/store). בזמן ש-warp אחד מכפיל מטריצות, warp שני מריץ חישוב על CUDA Cores ו-warp שלישי טוען מידע מהזיכרון - בדומה ל-SMT במעבדים, רק בקנה מידה של עשרות warps ל-SM.</p>
+<p>תראו מה קורה ל-warp בודד על שרשרת SASS תלויה (כל פקודה מחכה לתוצאה של קודמתה):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nf">LDG.E.SYS</span><span class="w"> </span><span class="no">R1</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="no">R0</span><span class="p">]</span><span class="w">        </span><span class="c1">// load from global memory, ~400 cycles</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nf">IMUL</span><span class="w">      </span><span class="no">R2</span><span class="p">,</span><span class="w"> </span><span class="no">R1</span><span class="p">,</span><span class="w"> </span><span class="mi">0xBEEF</span><span class="w">  </span><span class="c1">// integer multiply, ~6 cycles   (depends on R1)</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="nf">IADD</span><span class="w">      </span><span class="no">R4</span><span class="p">,</span><span class="w"> </span><span class="no">R2</span><span class="p">,</span><span class="w"> </span><span class="mi">0xAFFE</span><span class="w">  </span><span class="c1">// integer add, ~4 cycles   (depends on R2)</span>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="nf">IMUL</span><span class="w">      </span><span class="no">R6</span><span class="p">,</span><span class="w"> </span><span class="no">R4</span><span class="p">,</span><span class="w"> </span><span class="mi">0x1337</span><span class="w">  </span><span class="c1">// integer multiply, ~6 cycles   (depends on R4)</span>
 </code></pre></div>
-<p>מכיוון שכל פקודה תלויה בקודמתה, warp <strong>בודד</strong> חייב לעצור לאורך כל שרשרת ה-latency: <code>400 + 6 + 4 + 6 = 416</code> מחזורים שבהם הוא לא יכול להתקדם. אם רק ה-warp הזה רץ על ה-SM, יחידות הביצוע יושבות בטל 416 מחזורים - בזבוז מוחלט. הדרך היחידה למלא את החור היא <strong>warps רבים ובלתי-תלויים</strong>: בעוד ה-warp הראשון תקוע על ה-load, warps אחרים מנפיקים את הפקודות שלהם. כמה warps צריך בדיוק? לזה בדיוק נועד חוק Little.</p>
+<p>ה-warp הבודד נתקע לאורך <code>400 + 6 + 4 + 6 = 416</code> מחזורים. בלי warps נוספים שימלאו את החור הזה, יחידות הביצוע יושבות בטל. השאלה המתבקשת היא כמה warps צריך כדי לכסות לגמרי 416 מחזורים - ועל זה עונה חוק Little.</p>
 <h2 id="little-littles-law">חוק Little - Little's Law<a class="headerlink" href="#little-littles-law" title="Permanent link">&para;</a></h2>
-<p>חוק Little הוא, בלשון ה-glossary, "החשוב שבחוקים הבסיסיים" של ניתוח מערכות כמותי. הוא קובע את <strong>כמות המקביליות הדרושה כדי להסתיר latency במלואו באמצעות throughput.</strong> הנוסחה פשוטה להפליא:</p>
+<p>חוק Little הוא כלי כמותי בסיסי מניתוח מערכות ותורת התורים (<code>L = λW</code>) שקובע כמה מקביליות דרושה כדי להסתיר latency מסוים בקצב עבודה נתון:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>   concurrency (ops)  =  latency (s)  x  throughput (ops/s)
 </code></pre></div>
-<p>שלושת המרכיבים:</p>
+<p>שלושת המשתנים הם:</p>
 <ul>
-<li><strong>מקביליות - concurrency</strong> - מספר הפעולות שחייבות להיות "בטיסה" (in flight) בו-זמנית.</li>
-<li><strong>השהיה - latency</strong> - זמן ההשהיה של פעולה בודדת, בשניות (או במחזורים).</li>
-<li><strong>תפוקה - throughput</strong> - מספר הפעולות שמושלמות בשנייה (הקצב שאתם רוצים לקיים).</li>
+<li><strong>מקביליות (concurrency)</strong> - כמה פעולות חייבות להיות "בטיסה" (in flight) בו-זמנית.</li>
+<li><strong>השהיה (latency)</strong> - משך הזמן (בשניות או במחזורים) של פעולה בודדת.</li>
+<li><strong>תפוקה (throughput)</strong> - הקצב שאנחנו רוצים לקיים (פעולות לשנייה או למחזור).</li>
 </ul>
-<p>זו בדיוק צורת ההנדסה-מערכתית של תוצאת התורים הקלאסית <code>L = λW</code>: ה-concurrency הוא <code>L</code> (מספר הפריטים במערכת), ה-throughput הוא <code>λ</code> (קצב ההגעה), וה-latency הוא <code>W</code> (זמן השהייה). האינטואיציה: אם כל פעולה שוהה <code>W</code> שניות, ואתם רוצים להשלים <code>λ</code> פעולות בשנייה, אז בכל רגע נתון יש <code>λ·W</code> פעולות "תלויות באוויר" בו-זמנית. אם אין לכם מספיק פעולות בטיסה - הpipe מתרוקן וה-throughput צונח מתחת ל-λ.</p>
-<p>נציב את המספרים של ה-glossary. נניח שאנחנו רוצים לקיים throughput של <strong>פקודה אחת למחזור</strong>, וה-latency של גישה לזיכרון הוא <strong>400 מחזורים</strong>:</p>
+<p>האינטואיציה פשוטה: אם כל פעולה שוהה במערכת <code>W</code> שניות ואתם רוצים לסיים <code>λ</code> פעולות בשנייה, חייבות להיות <code>λ * W</code> פעולות פעילות באוויר בכל רגע. פחות מזה, וה-pipeline מתרוקן.</p>
+<p>נציב מספרים. נניח שרוצים להחזיק throughput של <strong>פקודה אחת למחזור</strong>, וה-latency של גישה לזיכרון הוא <strong>400 מחזורים</strong>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>   concurrency = latency x throughput
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>               = 400 cycles x 1 operation/cycle
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>               = 400 operations in flight
 </code></pre></div>
-<p>צריך 400 פעולות זיכרון בטיסה בו-זמנית כדי לשמור על יחידת הביצוע עסוקה כל מחזור. עכשיו נניח שהחומרה מהירה יותר ומסוגלת ל-<strong>10 פקודות למחזור</strong> (אותו latency של 400):</p>
+<p>עכשיו נניח חומרה מהירה פי 10 שמסוגלת ל-<strong>10 פקודות למחזור</strong>, עם אותו latency של 400 מחזורים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>   concurrency = 400 cycles x 10 operations/cycle
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>               = 4,000 operations in flight
 </code></pre></div>
-<p>זו התובנה החדה של חוק Little: <strong>throughput גבוה יותר דורש מקביליות גבוהה יותר, באופן פרופורציוני, כדי להישאר מוסתר-latency.</strong> ככל שהחומרה מהירה יותר, כך צריך יותר עבודה מקבילה "באוויר" רק כדי להזין אותה. זה מסביר מדוע GPUs, שהם מכונות throughput קיצוניות, זקוקים לכל-כך הרבה threads: לא כי כל thread מהיר, אלא כי צריך המון מהם בטיסה כדי להסתיר את ה-latency ולשמור על הקצב.</p>
-<h2 id="-latency-warps">מ-latency ל-מספר warps<a class="headerlink" href="#-latency-warps" title="Permanent link">&para;</a></h2>
-<p>חוק Little נותן concurrency במונחי "פעולות". אבל ראינו שיחידת ההנפקה היא ה-warp, לא ה-thread הבודד. אז נמיר: ה-warp מנפיק פקודה עבור 32 threads יחד, ולכן כדי לתרגם "פעולות בטיסה" ל"מספר warps", מחלקים ברוחב ה-warp - 32. נחזור לשרשרת ה-416 המחזורים מהסעיף הקודם. כלל-האצבע של ה-glossary:</p>
+<p>ככל שה-throughput של החומרה גבוה יותר, דרושה מקביליות גבוהה יותר באופן פרופורציוני רק כדי להסתיר את אותו latency. זו בדיוק הסיבה ש-GPUs צריכים עשרות אלפי threads במקביל - לא כי thread בודד מהיר, אלא כי בלי כמות עצומה של עבודה באוויר אי אפשר להזין מכונת תפוקה כזו.</p>
+<h2 id="-latency-warps">מ-latency למספר warps<a class="headerlink" href="#-latency-warps" title="Permanent link">&para;</a></h2>
+<p>חוק Little מחזיר "פעולות בטיסה", אבל יחידת ההנפקה ב-GPU היא warp של 32 threads. כדי לתרגם את השרשרת של 416 המחזורים למספר warps, מחלקים ברוחב ה-warp:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>   warps to hide  ≈  latency (cycles) / warp width
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>                 =  416 / 32
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>                 ≈  13 warps
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>                  =  416 / 32
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>                  ≈  13 warps
 </code></pre></div>
-<p>צריך בערך <strong>13 warps</strong> בלתי-תלויים שרצים במקביל כדי להסתיר לגמרי את שרשרת ה-416 מחזורים. הרעיון: כשה-warp הראשון תקוע על ה-load שלו, 12 ה-warps האחרים מנפיקים את הפקודות שלהם ומכסים את החור, כך שבכל מחזור לפחות warp אחד כשיר להנפיק. שימו לב שהמספר הזה עקבי עם דוגמת חוק Little: <code>400</code> פעולות-thread בטיסה חלקי <code>32</code> threads ל-warp נותן <code>~12.5 ≈ 13</code> warps. שתי הזוויות - הפעולות בטיסה ומספר ה-warps - הן אותו חשבון בדיוק, רק ביחידות שונות.</p>
-<p>והנה החיבור ל-occupancy, שנקדיש לו את פרק 8: 13 warps מתוך המקסימום של 64 warps ל-SM ב-H100 הם occupancy של בערך <code>13/64 ≈ 20%</code>. כלומר, כבר ב-occupancy צנוע של כ-20% אנחנו מסתירים במלואה שרשרת load אופיינית. זו נקודה קריטית שנחזור אליה: <strong>לא תמיד צריך occupancy גבוה</strong> - צריך רק <strong>מספיק</strong> כדי להסתיר את ה-latency שבפועל. מעבר לזה, occupancy נוסף לא קונה כלום (ולפעמים אף מזיק, כי הוא מקטין את מספר האוגרים ל-thread). את הדקות הזו נפרוט בשיעור 8.1.</p>
-<p>מלכודת נפוצה: החישוב <code>latency / 32</code> מניח ששרשרת התלות מכריחה כל warp להחזיק פקודה אחת בטיסה בכל רגע. אם הקוד שלכם דווקא <strong>חושף מקביליות ברמת הפקודה</strong> (ILP) - למשל כמה loads בלתי-תלויים ברצף באותו warp - אז warp בודד יכול להחזיק כמה פעולות בטיסה, וצריך פחות warps כדי להגיע לאותו concurrency. ILP ו-occupancy הם שני מנופים חלופיים לאותו יעד: להחזיק מספיק פעולות בטיסה.</p>
+<p>כ-13 warps בלתי תלויים מספיקים כדי להסתיר לגמרי שרשרת של 416 מחזורים: בזמן ש-warp אחד מחכה ל-load, 12 האחרים ממלאים את המחזורים. שימו לב שזה מתיישב עם הדוגמה הקודמת (<code>400 / 32 = 12.5 ≈ 13</code> warps).</p>
+<p>והנה הקשר הישיר ל-<strong>occupancy</strong> שנלמד בפרק 8: על H100 המקסימום הוא 64 warps ל-SM, כך ש-13 warps הם occupancy של בערך <code>13 / 64 ≈ 20%</code>. כלומר לא תמיד צריך occupancy של 100% - צריך רק <strong>מספיק</strong> warps כדי להסתיר את ה-latency בפועל. מעבר לסף הזה, עוד occupancy לא בהכרח משפר ביצועים, ולפעמים אפילו פוגע בהם כי הוא מקטין את תקציב האוגרים לכל thread.</p>
+<p>עוד נקודה חשובה: החישוב <code>latency / 32</code> מניח שכל warp מחזיק רק פקודה אחת בטיסה בגלל שרשרת תלות. אם הקוד שלכם חושף <strong>מקביליות ברמת הפקודה (ILP)</strong> - למשל כמה loads בלתי תלויים ברצף בתוך אותו warp - אז כל warp תורם כמה פעולות בטיסה, וצריך פחות warps להגיע לאותו concurrency. כלומר ILP ו-occupancy הם שני מנופים חלופיים לאותה מטרה.</p>
 <h2 id="volkov-">התוצאה של Volkov - זיכרון מול אריתמטיקה<a class="headerlink" href="#volkov-" title="Permanent link">&para;</a></h2>
-<p>עכשיו לתוצאה הכי לא-אינטואיטיבית, וגם היפה ביותר, בכל השיעור. ה-glossary מפנה לסעיף 4.3 בתזה של Vasily Volkov, שמדד ניסויית כמה warps צריך כדי להסתיר latency. הציפייה הטבעית: latency של זיכרון ארוך <strong>בהרבה</strong> מ-latency אריתמטי (מאות מחזורים מול יחידות בודדות), אז ודאי שצריך הרבה יותר warps כדי להסתיר זיכרון. התוצאה הפתיעה:</p>
+<p>בתזה של Vasily Volkov (סעיף 4.3) נמדד ניסויית כמה warps נדרשים להסתרת latency טהור של אריתמטיקה לעומת latency טהור של זיכרון. אינטואיטיבית, מאחר ש-latency של זיכרון ארוך פי כמה עשרות מ-latency אריתמטי, היינו מצפים שנצטרך פי כמה עשרות יותר warps. המדידה הראתה משהו מפתיע:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>   to hide pure arithmetic latency    :  ~24 warps
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>   to hide pure memory latency        :  ~30 warps
 </code></pre></div>
-<p>כמעט אותו מספר. איך ייתכן, אם ה-latency של הזיכרון גדול פי כמה? התשובה היא בדיוק חוק Little: <code>concurrency = latency x throughput</code>, ושני הגורמים מתקזזים.</p>
+<p>המספרים כמעט זהים, וחוק Little מסביר מיד למה - שני הגורמים במכפלה <code>latency x throughput</code> מתקזזים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>   arithmetic:  low latency    x  high throughput  =  moderate concurrency
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>   memory:      high latency   x  low throughput   =  moderate concurrency
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>                    │                   │
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>                    └── several times larger   └── several times smaller  -&gt;  the product is similar
 </code></pre></div>
-<p>לאריתמטיקה יש <strong>latency נמוך אבל throughput גבוה</strong> (ה-CUDA Cores/Tensor Cores מסוגלים להמון פעולות למחזור, כפי שראינו ב-arithmetic bandwidth). לזיכרון יש <strong>latency גבוה אבל throughput נמוך</strong> (רוחב-הפס של ה-HBM נמוך בהרבה מרוחב-הפס האריתמטי - זה בדיוק ה"קיר הזיכרון" מ-7.1, והיחס Tensor Core:CUDA Core של בערך 100:1). בחוק Little, ה-concurrency הוא ה<strong>מכפלה</strong> של השניים. הזיכרון מפצה את ה-latency הגדול שלו ב-throughput קטן, והאריתמטיקה מפצה את ה-throughput הגדול שלה ב-latency קטן - והמכפלות יוצאות דומות. לכן מספר ה-warps הדרוש להסתרה דומה.</p>
-<p>זו לא מקריות - זו תכונה <strong>שימושית</strong> של מכונת latency-hiding. מכיוון שאותו מספר warps מסתיר גם latency אריתמטי וגם latency של זיכרון, אותה תצורת occupancy מסתירה עומס <strong>מעורב</strong> של אריתמטיקה וזיכרון - שזה בדיוק מה שרוב ה-kernels האמיתיים עושים. ה-GPU מתוכנן כך שהמאזן הזה יעבוד עבורכם.</p>
-<h2 id="-overhead-bound-compute-bound-memory-bound">אבחון - overhead-bound מול compute-bound מול memory-bound<a class="headerlink" href="#-overhead-bound-compute-bound-memory-bound" title="Permanent link">&para;</a></h2>
-<p>לפני שנסגור, נחבר את שלוש קטגוריות הצוואר לכדי טבלת-אבחון מעשית. כשאתם ניגשים ל-kernel איטי, השאלה הראשונה היא "באיזה צוואר אני". שלושת הסימנים המבחינים:</p>
+<p>לאריתמטיקה יש latency נמוך אבל throughput אדיר (רוחב הפס האריתמטי של CUDA/Tensor Cores גבוה בהרבה מרוחב פס הזיכרון). לזיכרון יש latency גבוה אבל throughput נמוך בהרבה (בגלל קיר הזיכרון מ-7.1). כשמכפילים את השניים, המכפלות יוצאות קרובות מאוד, ולכן גם מספר ה-warps הדרוש דומה.</p>
+<p>עבורנו כמתכנתים זו תכונה נוחה מאוד: אותה תצורת occupancy של סביבות 24-30 warps מצליחה להסתיר גם עומס אריתמטי וגם עומס זיכרון - כלומר בדיוק את התערובת שיש ברוב ה-kernels האמיתיים.</p>
+<h2 id="-compute-bound-memory-bound-overhead-bound">אבחון - compute-bound מול memory-bound מול overhead-bound<a class="headerlink" href="#-compute-bound-memory-bound-overhead-bound" title="Permanent link">&para;</a></h2>
+<p>הטבלה הזו מרכזת את כל שלושת צווארי הבקבוק של פרק 7 לכדי מדריך אבחון מהיר:</p>
 <table>
 <thead>
 <tr>
@@ -3009,22 +2964,22 @@
 </thead>
 <tbody>
 <tr>
-<td>מה המשאב המגביל</td>
-<td>רוחב-פס אריתמטי</td>
-<td>רוחב-פס הזיכרון</td>
+<td>המשאב המגביל</td>
+<td>רוחב פס אריתמטי</td>
+<td>רוחב פס הזיכרון</td>
 <td>latency / המתנה</td>
 </tr>
 <tr>
 <td>מצב יחידות הביצוע</td>
-<td>רוויות, עובדות מלא</td>
+<td>רוויות, עובדות במלואן</td>
 <td>ממתינות לזיכרון</td>
-<td><strong>בטלות</strong>, אין עבודה</td>
+<td><strong>בטלות</strong>, מחכות לעבודה</td>
 </tr>
 <tr>
 <td>מופיע על ה-Roofline</td>
 <td>כן (מתחת לגג האופקי)</td>
 <td>כן (מתחת לגג המשופע)</td>
-<td><strong>לא</strong> (Roofline לא רואה latency)</td>
+<td><strong>לא</strong> (ה-Roofline לא רואה latency)</td>
 </tr>
 <tr>
 <td>מדד ncu מרכזי</td>
@@ -3033,43 +2988,27 @@
 <td><strong>שניהם נמוכים</strong></td>
 </tr>
 <tr>
-<td>מה מזיז את המחט</td>
-<td>Tensor Cores, precision נמוך</td>
-<td>coalescing, reuse, קיטול</td>
-<td>גרפים, מיזוג, קיבוץ, occupancy</td>
+<td>מה פותר את הבעיה</td>
+<td>Tensor Cores, דיוק נמוך</td>
+<td>coalescing, reuse, tiling</td>
+<td>CUDA Graphs, fusion, batching, occupancy</td>
 </tr>
 <tr>
 <td>דוגמה</td>
 <td>GEMM גדול</td>
-<td>כפל וקטור-וקטור</td>
+<td>כפל וקטור בווקטור</td>
 <td>פעולות על מערכים קטנים</td>
 </tr>
 </tbody>
 </table>
-<p>השורה שמסגירה overhead-boundedness: <strong>גם ה-Compute Throughput וגם ה-Memory Throughput נמוכים בו-זמנית.</strong> אם שני המדדים למטה, החומרה לא עובדת קשה על שום דבר - היא בטלה. זה בדיוק ההפך משני הצווארים האחרים, שבהם לפחות משאב אחד רווי. בדיוק כפי שראינו, ה-Roofline לא יעזור לכם כאן - הוא מראה רק כמה קרובים לגג, וכשאתם overhead-bound אתם רחוקים משני הגגות בגלל סיבה שהוא לא מודד.</p>
-<p>נחבר את זה למספרים הקונקרטיים של ה-H100 ולחוק Little. ל-H100 יש 132 SMs, ובכל SM ארבעה warp schedulers שכל אחד מנפיק עד פקודה אחת למחזור:</p>
+<p>הסימן הכי מובהק ל-overhead הוא כש<strong>גם Compute Throughput וגם Memory Throughput נמוכים בו-זמנית</strong> - אף משאב לא עובד קשה כי הכרטיס מבזבז זמן בהמתנה.</p>
+<p>אפשר גם לראות איך חוק Little מעצב את החומרה עצמה. ל-H100 יש 132 SMs, ובכל SM ארבעה warp schedulers שמנפיקים עד פקודה אחת למחזור:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>   maximum issue rate, H100 @ 1.98 GHz:
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>   132 SMs x 4 schedulers x 1 instruction/cycle x 1.98e9 cycles/second
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>       ≈  1.05 x 10^12 instructions/second   (roughly a trillion instructions per second)
 </code></pre></div>
-<p>זהו throughput אדיר, ולפי חוק Little הוא בדיוק מה שמכריח מקביליות עצומה: כדי להזין קצב הנפקה כזה למרות latency של מאות מחזורים, צריך עשרות אלפי threads בטיסה בו-זמנית על פני כל ה-GPU. ברמת ה-SM הבודד: 4 schedulers שמנפיקים למרות latency של ~400 מחזורים דורשים בערך <code>4 x 400 = 1600</code> פעולות-thread בטיסה, שהן <code>1600/32 = 50</code> warps - קרוב מאוד למקסימום של 64 warps ל-SM. זו הסיבה ש-H100 תוכנן עם 64 warps תושבים ל-SM מלכתחילה: המספר נגזר ישירות מחוק Little, כדי שיהיה מספיק חומר להסתיר את ה-latency ולהזין את קצב ההנפקה.</p>
-<h2 id="-occupancy">הגשר ל-occupancy<a class="headerlink" href="#-occupancy" title="Permanent link">&para;</a></h2>
-<p>נחבר את הכל לפני שנסכם. הoverhead היא הצוואר השלישי - ה-GPU בטל, ממתין לעבודה. חלק מה-latency שגורם לבטלה הזו מגיע מבחוץ (הhost, הרשת), ואת זה מתקנים עם גרפים, מיזוג וקיבוץ. אבל חלק גדול מה-latency הוא פנימי - loads מהזיכרון, שרשראות תלות - ואת זה מסתירים עם <strong>מקביליות</strong>. חוק Little הוא הכלי שמכמת בדיוק כמה מקביליות צריך: <code>concurrency = latency x throughput</code>, ובמונחי warps, <code>בערך latency/32</code>. אם יש לכם מספיק warps תושבים - ה-latency מוסתר וה-throughput נשמר. אם אין מספיק - ה-warp scheduler נשאר בלי warp כשיר להנפיק, יחידות הביצוע יושבות בטל, וה-latency הפנימי מתגלה כoverhead גלויה שמורידה אתכם מתחת ל-Roofline.</p>
-<p>וכאן בדיוק מתחיל פרק 8. השאלה "כמה warps תושבים יש לי בפועל על ה-SM" היא בדיוק ההגדרה של <strong>occupancy</strong>, וכמה משאבים (אוגרים, shared memory) כל block צורך קובע כמה warps נכנסים. חוק Little אומר <strong>כמה warps צריך</strong>; occupancy אומר <strong>כמה warps יש</strong>. בשיעור 8.1 נחשב occupancy תיאורטי מתצורת הlaunch ומגבלות ה-H100, ונראה מדוע - כפי שכבר רמזנו - יותר occupancy הוא לא תמיד טוב יותר: צריך רק <strong>מספיק</strong> כדי לספק את חוק Little, לא יותר.</p>
-<h2 id="_1">סיכום<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<ul>
-<li>תקורה (overhead) היא הזמן שבו ה-GPU יושב בטל וממתין לעבודה, בניגוד לצוואר-בקבוק (compute-bound או memory-bound) שבו המשאב המגביל עובד במלוא הכוח; זו הקטגוריה השלישית של העבודה (Compute / Memory / Overhead).</li>
-<li>הoverhead איננה מופיעה על ה-Roofline, כי ה-Roofline מצייר רק רוחבי-פס ותפוקות ולא latency של המתנה; לכן kernel overhead-bound יושב עמוק מתחת לשני הגגות.</li>
-<li>הhost overhead היא בערך 10 מיקרו-שניות לכל launch kernel (וה-framework מוסיף עוד מיקרו-שניות רבות של dispatch); היא הופכת דומיננטית כשמשגרים הרבה kernels קטנים, כמו כ-480 launches לטוקן ב-decode של LLM.</li>
-<li>מקטינים host overhead על-ידי פחות launches גדולות יותר: גרפי CUDA (שיעור 5.5), מיזוג (fusion), וקיבוץ (batching).</li>
-<li>הoverhead תקשורת (CPU-GPU על PCIe, GPU-GPU על NVLink) היא צורה של memory-boundedness על-פני מערכת מבוזרת: אותו ניתוח Roofline חל, כשרוחב-פס הרשת הוא הגג המשופע.</li>
-<li>הסתרת latency (latency hiding) שומרת על throughput גבוה למרות latency ארוך של פעולה בודדת, על-ידי שזירת warps רבים: כש-warp נתקע, ה-scheduler מנפיק מ-warp כשיר אחר, ומיתוג ה-warp עולה בערך מחזור אחד; warps, לא threads, הם יחידת ההנפקה.</li>
-<li>קבוצות warps שונות יכולות לתפוס pipes שונים בו-זמנית (Tensor Core, CUDA Core, LSU), כך שכל אחד מסתיר את ה-latency של האחרים - הקבלה ל-SMT בקנה-מידה גדול.</li>
-<li>חוק Little קובע <code>concurrency = latency x throughput</code>: latency של 400 מחזורים ב-throughput של פקודה למחזור דורש 400 פעולות בטיסה; ב-10 פקודות למחזור - 4,000. throughput גבוה יותר דורש מקביליות גבוהה יותר באופן פרופורציוני.</li>
-<li>ממירים latency למספר warps בחלוקה ברוחב ה-warp: שרשרת תלויה של 416 מחזורים דורשת בערך <code>416/32 ≈ 13</code> warps להסתרה מלאה (occupancy של כ-20% ב-H100); ILP הוא מנוף חלופי שמפחית את מספר ה-warps הדרוש.</li>
-<li>תוצאת Volkov: צריך בערך 30 warps להסתיר latency של זיכרון מול בערך 24 להסתיר latency אריתמטי - דומה, למרות ש-latency הזיכרון גדול בהרבה, כי לזיכרון latency גבוה אך throughput נמוך ולאריתמטיקה להפך, והמכפלה (concurrency) יוצאת דומה.</li>
-<li>חוק Little הוא היסוד התיאורטי ל-occupancy: הוא אומר כמה warps צריך כדי להסתיר את ה-latency; פרק 8 יראה כמה warps תושבים יש בפועל, ומדוע צריך רק מספיק ולא יותר.</li>
-</ul>
+<p>ברמת ה-SM הבודד, ארבעה schedulers מול latency של ~400 מחזורים דורשים כ-<code>4 * 400 = 1600</code> פעולות-thread בטיסה, כלומר <code>1600 / 32 = 50</code> warps - קרוב מאוד לתקרת ה-64 warps ל-SM של H100. החומרה תוכננה מראש עם תקציב של 64 warps ל-SM בדיוק כדי לעמוד בדרישת חוק Little.</p>
+<p>הגענו בדיוק לנקודת המעבר לפרק 8: חוק Little אומר לנו <strong>כמה warps צריך</strong> כדי להסתיר את ה-latency, בזמן ש-<strong>occupancy</strong> (שיעור 8.1) מודד <strong>כמה warps פעילים באמת נכנסים</strong> ל-SM בהתחשב בצריכת האוגרים וה-shared memory של כל block. אם יש מספיק warps, ה-latency מוסתר וה-throughput נשמר. אם חסרים warps, ה-latency הפנימי נחשף כ-overhead שמושכת את ה-kernel מתחת ל-Roofline.</p>
 
 
 
@@ -3090,7 +3029,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 10:54:28 UTC">2026-07-20 10:54:28</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

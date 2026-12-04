@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS)....">
+        <meta name="description" content="בתרגול הזה תבנו GEMM מלא מתבניות CUTLASS על Tensor Cores: תאמתו נכונות מול cuBLAS, תכווננו צורות tile ותמדדו את ההשפעה על ה-TFLOPS, תמזגו epilogue של...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="6.3 - CUTLASS - בניית GEMM בתבניות - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS)...." />
+<meta property="og:description" content="בתרגול הזה תבנו GEMM מלא מתבניות CUTLASS על Tensor Cores: תאמתו נכונות מול cuBLAS, תכווננו צורות tile ותמדדו את ההשפעה על ה-TFLOPS, תמזגו epilogue של..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/6%20-%20%D7%A1%D7%A4%D7%A8%D7%99%D7%95%D7%AA%20%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/6%20-%20%D7%A1%D7%A4%D7%A8%D7%99%D7%95%D7%AA%20%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="6.3 - CUTLASS - בניית GEMM בתבניות - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS)...." />
+<meta property="twitter:description" content="בתרגול הזה תבנו GEMM מלא מתבניות CUTLASS על Tensor Cores: תאמתו נכונות מול cuBLAS, תכווננו צורות tile ותמדדו את ההשפעה על ה-TFLOPS, תמזגו epilogue של..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/6%20-%20%D7%A1%D7%A4%D7%A8%D7%99%D7%95%D7%AA%20%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA/6.3%20-%20CUTLASS%20-%20%D7%91%D7%A0%D7%99%D7%99%D7%AA%20GEMM%20%D7%91%D7%AA%D7%91%D7%A0%D7%99%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2076,7 +2076,7 @@
   <a href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס - לכרטיסי Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
+        תרגיל 6 (בונוס - Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
       
     </span>
   </a>
@@ -2706,7 +2706,7 @@
   <a href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס - לכרטיסי Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
+        תרגיל 6 (בונוס - Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
       
     </span>
   </a>
@@ -2856,9 +2856,9 @@
   <h1>6.3 - CUTLASS - בניית GEMM בתבניות - תרגול</h1>
 
 <h2 id="-cutlass-gemm">תרגול - CUTLASS - בניית GEMM בתבניות<a class="headerlink" href="#-cutlass-gemm" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS). תתחילו מהורדת ה-repo ובניית דוגמה, תאמתו נכונות מול cuBLAS, תכווננו את צורת ה-tile ותמדדו את ההשפעה, תמזגו epilogue של scale ו-ReLU ותאמתו שהמיזוג נכון, ולבסוף תשוו את שלושת העולמות: CUTLASS, cuBLAS, וה-kernel ה-tiled שכתבתם בעצמכם בפרויקט 3.5. עבדו לפי הסדר - כל תרגיל בונה על קודמו. הריצו הכל על GPU אמיתי; ה-H100 הוא כרטיס הייחוס, אבל כל תרגיל כאן ירוץ על כל GPU מ-Ampere ומעלה (Turing עם התאמות קטנות) - רק המספרים המוחלטים ישתנו. אם אין לכם כרטיס, השתמשו במכונת ענן עם GPU, כפי שראינו בשיעור 0.2 (שימו לב ש-T4 החינמי של Colab הוא Turing/sm_75, ותצטרכו להתאים את הארכיטקטורה ל-<code>arch::Sm75</code>, את <code>InstructionShape</code> ל-<code>&lt;16,8,8&gt;</code>, ואת מספר ה-stages ל-2).</p>
+<p>בתרגול הזה תבנו GEMM מלא מתבניות CUTLASS על Tensor Cores: תאמתו נכונות מול cuBLAS, תכווננו צורות tile ותמדדו את ההשפעה על ה-TFLOPS, תמזגו epilogue של scale ו-ReLU, ולבסוף תשוו בין CUTLASS, cuBLAS וה-kernel ה-tiled שכתבתם בפרויקט 3.5. עבדו לפי הסדר כי כל תרגיל נשען על הקודם. אם אתם רצים על Colab T4 (<code>sm_75</code>, Turing) ולא על Ampere/Hopper, החליפו את <code>arch::Sm80</code> ל-<code>arch::Sm75</code>, את <code>InstructionShape</code> ל-<code>&lt;16,8,8&gt;</code>, ואת מספר ה-stages ל-2.</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>הורידו את CUTLASS. מכיוון ש-CUTLASS היא ספריית header-only, לתרגילים 1 עד 5 מספיק רק לבצע <code>git clone</code> (אין חובה לבנות את <code>cutlass_profiler</code> אלא אם עושים את בונוס תרגיל 3.5; בניית הפרופיילר עם <code>-j$(nproc)</code> דורשת הרבה RAM ועלולה לקרוס מחוסר זיכרון ב-Colab, ולכן אם בונים אותה הגבילו ל-<code>-j2</code>):</p>
+<p>מכיוון ש-CUTLASS היא ספריית header-only, לתרגילים 1 עד 5 מספיק לבצע <code>git clone</code> בלבד. בניית <code>cutlass_profiler</code> נדרשת רק לבונוס של תרגיל 3 ולתרגיל 6 (שימו לב: על מכונות עם מעט RAM כמו Colab, הגבילו את הבנייה ל-<code>-j2</code> במקום <code>-j$(nproc)</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/NVIDIA/cutlass<span class="w"> </span>~/cutlass
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUTLASS</span><span class="o">=</span>~/cutlass
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Optional (only needed for Exercise 3.5 bonus / Exercise 6; avoid full -j$(nproc) on low-RAM Colab):</span>
@@ -2866,12 +2866,12 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># cmake .. -DCUTLASS_NVCC_ARCHS=90a          # 90a = H100; use 80 for A100, 75 for T4</span>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># make cutlass_profiler -j2</span>
 </code></pre></div>
-<p>לאורך התרגול נקמפל קבצי <code>.cu</code> משלנו כך (CUTLASS היא header-only, אין לינקוג' אליה; רק ל-cuBLAS צריך ‎-lcublas):</p>
+<p>פקודת הקומפילציה לאורך התרגול (רק עבור cuBLAS צריך <code>-lcublas</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-O3<span class="w"> </span>-std<span class="o">=</span>c++17<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">     </span>-I<span class="nv">$CUTLASS</span>/include<span class="w"> </span>-I<span class="nv">$CUTLASS</span>/tools/util/include<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">     </span>prog.cu<span class="w"> </span>-o<span class="w"> </span>prog<span class="w"> </span>-lcublas
 </code></pre></div>
-<p>מקרו הבדיקה שנשתמש בו לאורך התרגול (זהה לזה שראינו בכל הקורס), וכן עוטף סטטוס ל-CUTLASS:</p>
+<p>מאקרו הבדיקה ל-CUDA ול-CUTLASS:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdlib&gt;</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cuda_runtime.h&gt;</span>
@@ -2898,57 +2898,48 @@
 </code></pre></div>
 <h3 id="1-gemm-device">תרגיל 1 - בניית GEMM ברמת ה-device והרצה<a class="headerlink" href="#1-gemm-device" title="Permanent link">&para;</a></h3>
 <ol>
-<li>צרו קובץ <code>cutlass_gemm.cu</code>. הגדירו טיפוס <code>Gemm</code> עם <code>cutlass::gemm::device::Gemm</code>, בטיפוסי FP16 לקלט (A שורות, B עמודות), פלט FP16 שורות, צבירת FP32, <code>OpClassTensorOp</code>, <code>arch::Sm80</code>, ThreadblockShape <code>&lt;128,128,32&gt;</code>, WarpShape <code>&lt;64,64,32&gt;</code>, InstructionShape <code>&lt;16,8,16&gt;</code>, epilogue <code>LinearCombination</code>, ו-3 stages (לכרטיס Colab T4 / Turing יש להחליף ל-<code>arch::Sm75</code>, <code>InstructionShape&lt;16,8,8&gt;</code>, ו-2 stages).</li>
-<li>בhost, הקצו <code>cutlass::HostTensor</code> ל-A, B, C, D בגודל 4096x4096. מלאו את A ו-B בערכים אקראיים קטנים (למשל בעזרת <code>cutlass::reference::host::TensorFillRandomUniform</code> או ידנית), וקראו ל-<code>sync_device()</code>.</li>
-<li>בנו <code>Gemm::Arguments</code> עם גודל הבעיה <code>{M,N,K}</code>, ה-<code>device_ref()</code> של כל טנזור, ו-<code>{alpha=1, beta=0}</code>. הריצו <code>gemm_op(args)</code> ועטפו ב-<code>CUTLASS_CHECK</code>.</li>
-<li>סנכרנו, קראו <code>D.sync_host()</code>, והדפיסו כמה יסודות מ-D כדי לוודא שהם אינם אפס או NaN.</li>
-<li>הריצו והדפיסו הודעת הצלחה.</li>
+<li>צרו קובץ <code>cutlass_gemm.cu</code> והגדירו טיפוס <code>Gemm</code> עם <code>cutlass::gemm::device::Gemm</code>: קלט FP16 (<code>A</code> ב-RowMajor, <code>B</code> ב-ColumnMajor), פלט FP16 ב-RowMajor, צבירת FP32, <code>OpClassTensorOp</code>, <code>arch::Sm80</code>, <code>ThreadblockShape&lt;128,128,32&gt;</code>, <code>WarpShape&lt;64,64,32&gt;</code>, <code>InstructionShape&lt;16,8,16&gt;</code>, epilogue של <code>LinearCombination</code>, ו-3 stages (ל-T4 התאימו ל-<code>Sm75</code>, <code>&lt;16,8,8&gt;</code> ו-2 stages).</li>
+<li>ב-host הקצו <code>cutlass::HostTensor</code> עבור <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> בגודל <code>4096x4096</code>. מלאו את <code>A</code> ו-<code>B</code> בערכים אקראיים קטנים (למשל עם <code>cutlass::reference::host::TensorFillRandomUniform</code> מ-<code>tools/util/include</code>) וקראו ל-<code>sync_device()</code>.</li>
+<li>בנו <code>Gemm::Arguments</code> עם <code>{M, N, K}</code>, ה-<code>device_ref()</code> של כל טנזור ו-<code>{alpha=1, beta=0}</code>. הריצו <code>gemm_op(args)</code> ועטפו ב-<code>CUTLASS_CHECK</code>.</li>
+<li>סנכרנו, קראו <code>D.sync_host()</code>, והדפיסו כמה איברים מ-<code>D</code> כדי לוודא שהם לא אפס או <code>NaN</code>.</li>
 </ol>
-<p>רמז: אל תשכחו את <code>-I$CUTLASS/tools/util/include</code> - שם יושבים ה-<code>host_tensor.h</code> וכלי המילוי. אם ה-<code>cutlass::Status</code> חוזר <code>kErrorNotSupported</code>, כנראה שצירוף הצורות/הארכיטקטורה לא נתמך; ודאו ש-InstructionShape תואם לטיפוס (‎16x8x16 ל-FP16 על Ampere). ה-<code>beta=0</code> אומר ש-C לא נקרא, אז אין צורך לאתחל אותו לערך משמעותי.</p>
 <h3 id="2-cublas">תרגיל 2 - אימות נכונות מול cuBLAS<a class="headerlink" href="#2-cublas" title="Permanent link">&para;</a></h3>
 <ol>
-<li>הוסיפו לתוכנית קריאה ל-cuBLAS שמחשבת את אותו GEMM. זכרו מ-6.1: cuBLAS היא column-major. כדי לחשב <code>D = A*B</code> כש-A,B,D שמורים row-major, השתמשו בזהות <code>D^T = B^T * A^T</code> והזינו את המטריצות בסדר מוחלף (B ואז A) עם <code>CUBLAS_OP_N</code>, כך שהתוצאה ב-column-major זהה ל-D ה-row-major שלכם.</li>
-<li>הריצו את cuBLAS ל-buffer נפרד <code>D_ref</code>. השתמשו ב-<code>cublasGemmEx</code> עם <code>CUDA_R_16F</code> לקלט ו-<code>CUDA_R_32F</code> ל-compute type (צבירה ב-FP32, בדיוק כמו CUTLASS).</li>
-<li>השוו יסוד-יסוד את D של CUTLASS מול D_ref של cuBLAS. כי מדובר ב-FP16, אל תדרשו שוויון מדויק - חשבו את השגיאה היחסית המקסימלית ודרשו שהיא קטנה מסף (למשל 1e-2).</li>
-<li>הדפיסו את השגיאה המקסימלית ואת המסקנה (עבר / נכשל).</li>
+<li>הוסיפו קריאת <code>cublasGemmEx</code> שמחשבת את אותו GEMM ל-buffer נפרד <code>D_ref</code>, עם <code>CUDA_R_16F</code> לקלט/פלט ו-<code>CUBLAS_COMPUTE_32F</code> לצבירה. זכרו להשתמש בתעלול <code>D^T = B^T * A^T</code> משיעור 6.1 (סדר ממדים <code>N, M, K</code>, העברת <code>B</code> לפני <code>A</code>, ו-<code>CUBLAS_OP_N</code>) ולקשר עם <code>-lcublas</code>.</li>
+<li>השוו איבר-איבר בין <code>D</code> של CUTLASS ל-<code>D_ref</code> של cuBLAS. בגלל שמדובר ב-FP16, חשבו את השגיאה היחסית המקסימלית ובדקו שהיא קטנה מ-<code>1e-2</code>.</li>
+<li>הדפיסו את השגיאה המקסימלית והאם הבדיקה עברה או נכשלה.</li>
 </ol>
-<p>רמז: הזהות <code>C^T = B^T A^T</code> עובדת כי buffer שמור row-major זהה ביט-אחר-ביט ל-transpose שלו הנקרא column-major (בדיוק התעלול מ-6.1). בפועל: <code>cublasGemmEx(handle, CUBLAS_OP_N, CUBLAS_OP_N, N, M, K, &amp;alpha, B, CUDA_R_16F, N, A, CUDA_R_16F, K, &amp;beta, Dref, CUDA_R_16F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT)</code>. שימו לב לסדר: N ואז M, ו-B לפני A. אל תשכחו <code>-lcublas</code>.</p>
 <h3 id="3-tile">תרגיל 3 - כיוונון צורת ה-tile ומדידת ההשפעה<a class="headerlink" href="#3-tile" title="Permanent link">&para;</a></h3>
 <ol>
-<li>הפכו את הצורות לפרמטר: הגדירו כמה טיפוסי <code>Gemm</code> שנבדלים רק ב-ThreadblockShape וב-WarpShape. נסו לפחות שלושה צירופים: <code>&lt;64,64,32&gt;/&lt;32,32,32&gt;</code>, <code>&lt;128,128,32&gt;/&lt;64,64,32&gt;</code>, ו-<code>&lt;256,128,32&gt;/&lt;64,64,32&gt;</code>.</li>
-<li>עטפו כל הרצה במדידת <code>cudaEvent</code> (זמן GPU, אחרי חימום, מינימום על 20 חזרות), כפי שעשינו ב-5.5.</li>
-<li>חשבו לכל וריאנט את ה-TFLOPS: <code>2*M*N*K / (זמן_בשניות) / 1e12</code>. דווחו טבלה: צורה, זמן (ms), TFLOPS, אחוז מהשיא (שיא FP16 של H100 ≈ 990 TFLOPS).</li>
-<li>חשבו ידנית לכל וריאנט את מספר ה-warps ל-block ואת ה-shared memory ל-block (3 stages), והסבירו את הקשר בין הצורה לביצועים שמדדתם.</li>
-<li>בונוס: הריצו <code>cutlass_profiler --operation=Gemm --m=4096 --n=4096 --k=4096 --A=f16:row --B=f16:col --C=f16 --accum=f32</code> והשוו את הווריאנט המנצח שלו לצורות שבחרתם ידנית.</li>
+<li>הפכו את צורות ה-tile לפרמטר ובנו לפחות שלושה טיפוסי <code>Gemm</code> שונים: <code>&lt;64,64,32&gt;/&lt;32,32,32&gt;</code>, <code>&lt;128,128,32&gt;/&lt;64,64,32&gt;</code>, ו-<code>&lt;256,128,32&gt;/&lt;64,64,32&gt;</code>. אם וריאנט מחזיר <code>kErrorNotSupported</code> ב-<code>can_implement</code>, דלגו עליו.</li>
+<li>מדדו כל וריאנט עם <code>cudaEvent</code> (אחרי warmup, מינימום על 20 חזרות).</li>
+<li>חשבו TFLOPS לפי <code>2*M*N*K / time_sec / 1e12</code> ובנו טבלה: צורה, זמן ב-ms, TFLOPS ואחוז מהתקרה (על H100 שיא FP16 הוא ~990 TFLOPS).</li>
+<li>חשבו ביד לכל וריאנט את מספר ה-warps ב-block ואת ה-shared memory ב-block (3 stages), והסבירו את הקשר בין הצורה לביצועים שמדדתם.</li>
+<li>בונוס: הריצו <code>cutlass_profiler --operation=Gemm --m=4096 --n=4096 --k=4096 --A=f16:row --B=f16:col --C=f16 --accum=f32</code> והשוו את המנצח שלו לוריאנטים שבדקתם.</li>
 </ol>
-<p>רמז: מספר ה-warps ל-block = <code>(TB_M/Warp_M) * (TB_N/Warp_N)</code>. shared memory ל-stage ב-FP16 = <code>(TB_M*TB_K + TB_K*TB_N) * 2</code> בתים. tile גדול יותר נותן reuse טוב יותר אבל פחות blocks ל-SM (occupancy יורדת); לצורה ריבועית גדולה כמו 4096^3 ה-reuse בדרך כלל שולט, אז tile גדול ינצח. אם וריאנט מחזיר <code>kErrorNotSupported</code>, דלגו עליו - לא כל צירוף חוקי.</p>
 <h3 id="4-epilogue-scale-relu">תרגיל 4 - מיזוג epilogue: scale ו-ReLU<a class="headerlink" href="#4-epilogue-scale-relu" title="Permanent link">&para;</a></h3>
 <ol>
-<li>שנו את ה-<code>Gemm</code> המנצח מתרגיל 3 כך שה-epilogue יהיה <code>cutlass::epilogue::thread::LinearCombinationRelu</code> במקום <code>LinearCombination</code> (הכניסו <code>#include &lt;cutlass/epilogue/thread/linear_combination_relu.h&gt;</code>).</li>
-<li>הריצו עם <code>alpha=0.5</code>, <code>beta=0</code> על אותם A,B. עכשיו התוצאה הצפויה היא <code>D = ReLU(0.5 * A*B)</code>.</li>
-<li>אמתו את המיזוג: חשבו רפרנס בשני שלבים נפרדים - GEMM רגיל (CUTLASS או cuBLAS) ל-<code>D_tmp</code>, ואז kernel נפרד או קוד host שמחשב <code>ReLU(0.5*D_tmp)</code>. השוו יסוד-יסוד ל-D הממוזג.</li>
-<li>מדדו את הזמן של הגרסה הממוזגת מול הזמן של שני השלבים הנפרדים (GEMM + kernel ReLU נפרד). דווחו את החיסכון.</li>
-<li>חשבו כמה תעבורת global memory נחסכה בזכות המיזוג (רמז: מטריצה שלמה שלא נכתבה ולא נקראה שוב).</li>
+<li>החליפו ב-<code>Gemm</code> המנצח מתרגיל 3 את ה-epilogue ל-<code>cutlass::epilogue::thread::LinearCombinationRelu</code> (כללו <code>#include &lt;cutlass/epilogue/thread/linear_combination_relu.h&gt;</code>).</li>
+<li>הריצו עם <code>alpha = 0.5</code>, <code>beta = 0</code> על אותם <code>A, B</code> כך שהתוצאה היא <code>D = ReLU(0.5 * A * B)</code>.</li>
+<li>אמתו נכונות מול גרסה דו-שלבית: GEMM רגיל ל-<code>D_tmp</code> ואחריו חישוב <code>ReLU(0.5 * D_tmp)</code> בקרנל נפרד או על ה-host.</li>
+<li>מדדו את זמן הגרסה הממוזגת מול זמן שני ה-kernels הנפרדים (GEMM + ReLU) ודווחו כמה זמן נחסך.</li>
+<li>חשבו כמה תעבורת global memory (ב-MiB) נעלמה בזכות המיזוג.</li>
 </ol>
-<p>רמז: <code>LinearCombinationRelu</code> מקבל את אותם <code>{alpha, beta}</code> ומחיל ReLU עם <code>threshold=0</code> כברירת מחדל אחרי <code>alpha*acc + beta*C</code>. החיסכון בזיכרון: מטריצת 4096x4096 ב-FP16 = 32 MiB; המיזוג חוסך כתיבה של D_tmp וקריאה שלו = כ-64 MiB פחות תעבורת HBM. שימו לב שהחיסכון בזמן יהיה קטן יחסית לחלק ה-GEMM (שהוא compute-bound), אבל ה-ReLU הנפרד היה memory-bound לחלוטין - וכולו נעלם.</p>
 <h3 id="5-gemm-cutlass-cublas-tiled">תרגיל 5 - שלוש דרכים לאותו GEMM: CUTLASS מול cuBLAS מול tiled שלכם<a class="headerlink" href="#5-gemm-cutlass-cublas-tiled" title="Permanent link">&para;</a></h3>
 <ol>
-<li>קחו את ה-kernel ה-tiled עם shared memory שכתבתם בפרויקט 3.5 (הגרסה ב-FP32, על CUDA Cores). הריצו אותו על אותה בעיה (התאימו את הגודל אם צריך, למשל 2048^3 כדי שירוץ בזמן סביר).</li>
-<li>הריצו על אותה בעיה בדיוק את שלושת המימושים: (א) ה-kernel ה-tiled שלכם, (ב) cuBLAS (<code>cublasSgemm</code> ל-FP32), (ג) CUTLASS (FP32 על CUDA Cores עם <code>OpClassSimt</code>, או FP16 על Tensor Cores - ציינו מה מדדתם).</li>
-<li>מדדו את שלושתם עם <code>cudaEvent</code>, חשבו TFLOPS ואחוז מהשיא לכל אחד, ודווחו טבלה.</li>
-<li>נתחו: מדוע ה-kernel שלכם רחוק מ-cuBLAS/CUTLASS? מה חסר בו (double buffering, pipeline רב-שלבי, Tensor Cores)? מדוע CUTLASS ב-FP16/Tensor Core מנצח את שניהם ב-FP32?</li>
-<li>כתבו פסקה: באיזה מצב הייתם בוחרים בכל אחד מהשלושה בעבודה אמיתית?</li>
+<li>הביאו את ה-kernel ה-tiled מ-shared memory שכתבתם בפרויקט 3.5 (FP32 על CUDA Cores). בחרו גודל נוח למדידה, למשל <code>2048^3</code>.</li>
+<li>מדדו על אותה בעיה עם <code>cudaEvent</code> את שלושת המימושים: (א) ה-kernel ה-tiled שלכם, (ב) <code>cublasSgemm</code> ב-FP32, (ג) CUTLASS ב-FP32 (<code>OpClassSimt</code>) ובנפרד CUTLASS ב-FP16 על Tensor Cores (<code>OpClassTensorOp</code>).</li>
+<li>סכמו בטבלה: זמן, TFLOPS ואחוז מהתקרה של כל דיוק (על H100: ~67 TFLOPS ב-FP32, ~990 TFLOPS ב-FP16-TC).</li>
+<li>נתחו בפסקה קצרה: למה ה-kernel שלנו מפגר אחרי cuBLAS/CUTLASS באותו FP32, למה ה-Tensor Cores פותחים פער של סדר גודל, ומתי הייתם בוחרים בכל אחת מהאפשרויות בפרויקט אמיתי.</li>
 </ol>
-<p>רמז: השוואה הוגנת דורשת אותו טיפוס נתונים ואותה צורה. ה-kernel שלכם מ-3.5 הוא ב-FP32 על CUDA Cores, ולכן השוו אותו ל-cuBLAS/CUTLASS ב-FP32 (שיא FP32 של H100 ≈ 67 TFLOPS, ראו 1.5), ובנפרד הראו כמה Tensor Cores ב-FP16 קופצים (שיא ≈ 990 TFLOPS, פי ~15). הפער בין ה-kernel שלכם ל-cuBLAS ב-FP32 מגלה כמה שווה הpipeline הרב-שלבי וה-double buffering שאין לכם.</p>
-<h3 id="6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder">תרגיל 6 (בונוס - לכרטיסי Hopper H100 / <code>sm_90a</code> בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder<a class="headerlink" href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" title="Permanent link">&para;</a></h3>
+<h3 id="6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder">תרגיל 6 (בונוס - Hopper H100 / <code>sm_90a</code> בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder<a class="headerlink" href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" title="Permanent link">&para;</a></h3>
 <ol>
-<li>פתחו את הדוגמה <code>examples/48_hopper_warp_specialized_gemm</code> (או דומה) ב-repo של CUTLASS, וקמפלו אותה מתוך תיקיית ה-build (<code>make 48_hopper_warp_specialized_gemm</code>).</li>
-<li>אתרו בקוד את שלושת המרכיבים מההרצאה: את ה-<code>TileShape</code> וה-<code>ClusterShape</code> (מטיפוסי CuTe <code>Shape&lt;_128,_256,_64&gt;</code>), את ה-<code>CollectiveBuilder</code> שבונה את ה-mainloop, ואת בחירת ה-<code>KernelScheduleAuto</code>.</li>
-<li>הריצו את הדוגמה על ה-H100 שלכם ורשמו את ה-TFLOPS שהיא מדווחת. השוו לתרגיל 3 (ה-API הקלאסי 2.x): כמה יותר קרוב לשיא מגיע נתיב ה-WGMMA/TMA של Hopper?</li>
-<li>הסבירו במילים: מהו warp specialization, ומדוע הוא מסתיר latency טוב יותר על Hopper מאשר הpipeline של Ampere שראינו ב-2.x?</li>
-<li>קשרו להרצאה: מדוע NVIDIA ממליצה דווקא על CUTLASS (ולא cuDNN) ל-Transformers על Hopper/Blackwell?</li>
+<li>מתוך תיקיית ה-build של CUTLASS, קמפלו את הדוגמה <code>examples/48_hopper_warp_specialized_gemm</code> (<code>make 48_hopper_warp_specialized_gemm</code>).</li>
+<li>אתרו בקוד המקור את <code>TileShape</code>, את <code>ClusterShape</code>, את <code>CollectiveBuilder</code> שבונה את ה-mainloop, ואת <code>KernelScheduleAuto</code>.</li>
+<li>הריצו את הדוגמה על <code>4096^3</code> והשוו את ה-TFLOPS לתוצאה של API 2.x מתרגיל 3.</li>
+<li>הסבירו במילים מה עושה warp specialization ולמה הוא מסתיר latency טוב יותר על Hopper מה-pipeline של Ampere ב-2.x.</li>
 </ol>
-<p>רמז: אם הדוגמה לא מתקמפלת, ודאו ש-<code>-DCUTLASS_NVCC_ARCHS=90a</code> (עם ה-<code>a</code>) הועבר ל-cmake - נתיב ה-WGMMA/TMA דורש את הפיצ'רים של sm_90a ולא יתקמפל ל-sm_90 רגיל. warp specialization מחלק את ה-warps ב-block ל-producer (טעינה עם TMA) ו-consumer (חישוב עם WGMMA), כך שהטעינה והחישוב חופפים בpipeline עמוק. את הפירוט המלא של CuTe ו-layouts נלמד בשיעור 6.4.</p>
+<p>רמז: כדי שדוגמת Hopper תתקמפל, חובה להעביר <code>-DCUTLASS_NVCC_ARCHS=90a</code> (עם הסיומת <code>a</code>) ל-cmake - הוראות WGMMA ו-TMA דורשות <code>sm_90a</code> ולא מתקמפלות ל-<code>sm_90</code> רגיל.</p>
 
 
 
@@ -2969,7 +2960,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:16:23 UTC">2026-12-04 16:16:23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

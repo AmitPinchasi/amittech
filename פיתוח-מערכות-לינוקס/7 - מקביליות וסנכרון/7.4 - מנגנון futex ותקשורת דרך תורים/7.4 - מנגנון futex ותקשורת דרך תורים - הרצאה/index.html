@@ -3637,7 +3637,7 @@
 <h1 id="_1">מנגנון פיוטקס ותקשורת דרך תורים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>נניח שנעילה אינה בתחרות רוב הזמן. אין סיבה שכל כניסה למקטע קצר תדרוש בהכרח מעבר לקרנל. מנגנונים נפוצים מנסים תחילה לשנות מצב בזיכרון המשתמש, ורק כאשר אי אפשר להתקדם הם מבקשים מהקרנל להרדים את הממתין. הממשק futex נועד לחבר בין מילת מצב במרחב משתמש לבין המתנה ויקיצה בקרנל.</p>
 <p>הפעולה הבסיסית של המתנה בודקת שהמילה עדיין מכילה ערך צפוי, ורק אז מכניסה את הקורא להמתנה בהתאם לחוזה האטומי של הממשק. אם הערך כבר השתנה, היא יכולה לחזור בלי להירדם. כך אפשר לסגור חלון שבו המשתמש בדק מצב ישן רגע לפני שהמפיק שינה אותו.</p>
-<p>הפעולה wake אינה מעבירה בעלות על הנעילה. היא רק מאפשרת לממתין לחזור ולנסות שוב. המצב המשותף הוא שמגדיר מי רשאי להתקדם, ולכן גם מעל futex נדרשת לולאה. מספר הממתינים שהתעוררו אינו מספר הפעולות שהושלמו, ויקיצה אינה תחליף ל־memory ordering של פרסום הנתונים.</p>
+<p>הפעולה wake לא מעבירה בעלות על הנעילה. היא רק מאפשרת לממתין לחזור ולנסות שוב. המצב המשותף הוא שמגדיר מי רשאי להתקדם, ולכן גם מעל futex נדרשת לולאה. מספר הממתינים שהתעוררו הוא לא מספר הפעולות שהושלמו, ויקיצה היא לא תחליף ל-memory ordering של פרסום הנתונים.</p>
 <p>לא נבנה עדיין Mutex ידני לפני שנלמד את מודל הזיכרון בהמשך הפרק. במקום זאת נחקור מנגנון ספרייה באמצעות <code>strace</code> ונשתמש בתור חסום כדי לראות מתי נדרשת המתנה. המימוש הפנימי של הספרייה יכול להשתנות, ולכן התצפית תתאר את גרסת הכלים והיעד שבדקנו ולא הבטחה שכל Mutex תמיד משתמש באותה קריאה.</p>
 <p>הקוד הבא יוצר ערוץ בעל קיבולת אחת. המפיק יכול להעביר הודעה אחת, והעברת הודעה נוספת יכולה להמתין עד שהצרכן מפנה מקום.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::{</span><span class="n">sync</span><span class="p">::</span><span class="n">mpsc</span><span class="p">::</span><span class="n">sync_channel</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">::</span><span class="n">Duration</span><span class="p">};</span>
@@ -3656,9 +3656,9 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="fm">assert!</span><span class="p">(</span><span class="n">receiver</span><span class="p">.</span><span class="n">recv</span><span class="p">().</span><span class="n">is_err</span><span class="p">());</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">}</span>
 </code></pre></div>
-<p>ההשהיה נועדה רק ליצור תנאי ניסוי שבו המפיק צפוי להיתקל בתור מלא, ואינה פרוטוקול תקינות. התור עצמו שומר על סדר ועל בעלות גם אם התזמון שונה. הריצו את הבינארי שנבנה דרך <code>strace -f -e trace=futex</code> ונסו לקשר בין חסימה לבין המעבר למסלול הקרנל.</p>
-<p>הקיבולת היא חלק ממדיניות המשאבים. ערוץ בלתי מוגבל יכול להיראות מהיר תחת עומס קצר משום שהמפיק אינו מחכה, אבל הוא מעביר את המחיר לצריכת זיכרון ולזמן המתנה של הודעות. ערוץ חסום מחזיר לחץ למפיק, ולכן צריך להחליט אם המפיק רשאי לחכות, לדחות עבודה או לבחור יעד אחר.</p>
-<p>כאשר משתמשים ב־<code>try_send</code>, כשל בגלל תור מלא מחזיר גם את הערך שלא הועבר. זאת תכונה חשובה של בעלות: המערכת לא איבדה את ההודעה רק משום שלא היה מקום. הקוד הבא הוא תוכנית עצמאית שמדגימה את שני מצבי הכשל.</p>
+<p>ההשהיה נועדה רק ליצור תנאי ניסוי שבו המפיק צפוי להיתקל בתור מלא, והיא לא פרוטוקול תקינות. התור עצמו שומר על סדר ועל בעלות גם אם התזמון שונה. הריצו את הבינארי שנבנה דרך <code>strace -f -e trace=futex</code> ונסו לקשר בין חסימה לבין המעבר למסלול הקרנל.</p>
+<p>הקיבולת היא חלק ממדיניות המשאבים. ערוץ בלתי מוגבל יכול להיראות מהיר תחת עומס קצר כי המפיק לא מחכה, אבל הוא מעביר את המחיר לצריכת זיכרון ולזמן המתנה של הודעות. ערוץ חסום מחזיר לחץ למפיק, ולכן צריך להחליט אם המפיק רשאי לחכות, לדחות עבודה או לבחור יעד אחר.</p>
+<p>כאשר משתמשים ב-<code>try_send</code>, כשל בגלל תור מלא מחזיר גם את הערך שלא הועבר. זאת תכונה חשובה של בעלות: המערכת לא איבדה את ההודעה רק בגלל שלא היה מקום. הקוד הבא הוא תוכנית עצמאית שמדגימה את שני מצבי הכשל.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">sync</span><span class="p">::</span><span class="n">mpsc</span><span class="p">::{</span><span class="n">sync_channel</span><span class="p">,</span><span class="w"> </span><span class="n">TrySendError</span><span class="p">};</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">fn</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">sender</span><span class="p">,</span><span class="w"> </span><span class="n">receiver</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sync_channel</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
@@ -3675,7 +3675,7 @@
 <a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="p">}</span>
 </code></pre></div>
 <p>סגירה היא שינוי מצב בפרוטוקול. כאשר כל השולחים נעלמים, המקבל יכול לסיים אחרי שהודעות קיימות נצרכו לפי חוזה הערוץ. כאשר המקבל נעלם, השולח מקבל שגיאה. אם רכיב שומר clone מיותר של שולח, המקבל עלול להמתין לסגירה שלעולם לא תגיע. זאת דליפת חיים לוגית גם אם אין דליפת זיכרון מסורתית.</p>
-<p>ביטול של שליחה חסומה דורש מנגנון שמסוגל להעיר אותה ולשמור מי הבעלים של ההודעה. אי אפשר להוסיף רק דגל cancellation שהעובד בודק לפני <code>send</code>, משום שהוא יכול להיחסם אחרי הבדיקה. בפרויקט נבנה תור עם תנאי סגירה משותף ויקיצה של מפיקים וצרכנים כאחד.</p>
+<p>ביטול של שליחה חסומה דורש מנגנון שמסוגל להעיר אותה ולשמור מי הבעלים של ההודעה. אי אפשר להוסיף רק דגל cancellation שהעובד בודק לפני <code>send</code>, כי הוא יכול להיחסם אחרי הבדיקה. בפרויקט נבנה תור עם תנאי סגירה משותף ויקיצה של מפיקים וצרכנים כאחד.</p>
 <p>החוזה הנמוך מתועד ב<a href="https://man7.org/linux/man-pages/man2/futex.2.html">עמוד futex</a>, והערוץ ב<a href="https://doc.rust-lang.org/std/sync/mpsc/fn.sync_channel.html">תיעוד sync_channel</a>. נחבר תמיד בין מצב בזיכרון, פעולה שמעדכנת אותו ומנגנון שמבטיח שהממתין יוכל לבדוק אותו שוב.</p>
 
 
@@ -3697,7 +3697,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

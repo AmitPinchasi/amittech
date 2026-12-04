@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשיעור על ret2libc קלאסי (4.2) קראנו ל-system("/bin/sh") בתוך libc, אבל רימינו: הנחנו שאנחנו יודעים מראש את הכתובת של system. זה נכון רק כש-ASLR כבוי....">
+        <meta name="description" content="ב-4.2 קראנו ל-system("/bin/sh") מתוך libc רק כי כיבינו את ASLR וידענו את הכתובות מראש. כש-ASLR פעיל, בסיס libc זז בכל הרצה ואי אפשר לקודד כתובות קבועות....">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="4.4 - דליפת libc ועקיפת ASLR - הרצאה - עמית טק" />
-<meta property="og:description" content="בשיעור על ret2libc קלאסי (4.2) קראנו ל-system("/bin/sh") בתוך libc, אבל רימינו: הנחנו שאנחנו יודעים מראש את הכתובת של system. זה נכון רק כש-ASLR כבוי...." />
+<meta property="og:description" content="ב-4.2 קראנו ל-system("/bin/sh") מתוך libc רק כי כיבינו את ASLR וידענו את הכתובות מראש. כש-ASLR פעיל, בסיס libc זז בכל הרצה ואי אפשר לקודד כתובות קבועות...." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="4.4 - דליפת libc ועקיפת ASLR - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשיעור על ret2libc קלאסי (4.2) קראנו ל-system("/bin/sh") בתוך libc, אבל רימינו: הנחנו שאנחנו יודעים מראש את הכתובת של system. זה נכון רק כש-ASLR כבוי...." />
+<meta property="twitter:description" content="ב-4.2 קראנו ל-system("/bin/sh") מתוך libc רק כי כיבינו את ASLR וידענו את הכתובות מראש. כש-ASLR פעיל, בסיס libc זז בכל הרצה ואי אפשר לקודד כתובות קבועות...." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR/4.4%20-%20%D7%93%D7%9C%D7%99%D7%A4%D7%AA%20libc%20%D7%95%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20ASLR%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -1820,10 +1820,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-leak" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הרעיון הגדול - leak בשני שלבים
+        דליפה בשני שלבים
       
     </span>
   </a>
@@ -1834,7 +1834,7 @@
   <a href="#-got-plt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מאיפה מדליפים - GOT וPLT
+        מאיפה מדליפים - GOT ו-PLT
       
     </span>
   </a>
@@ -1842,22 +1842,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-leak-chain" class="md-nav__link">
+  <a href="#1-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 1 - בניית הleak chain
+        שלב 1 - בניית שרשרת הדליפה
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="שלב 1 - בניית הleak chain">
+    <nav class="md-nav" aria-label="שלב 1 - בניית שרשרת הדליפה">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#leak" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        קריאת הleak ופענוחה
+        קריאת הדליפה ופענוחה
       
     </span>
   </a>
@@ -1906,7 +1906,7 @@
   <a href="#-exploit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        התוקפה המלאה - exploit מלא ומוער
+        התקיפה המלאה - exploit מוער
       
     </span>
   </a>
@@ -1914,21 +1914,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         מלכודות נפוצות וטיפים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -1958,7 +1947,7 @@
   <span class="md-ellipsis">
     
   
-    תרגול - איתור כתובת libc והתמודדות עם ASLR
+    תרגול - מיפוי ספריית libc והבנת מנגנון ASLR
   
 
     
@@ -2843,10 +2832,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-leak" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הרעיון הגדול - leak בשני שלבים
+        דליפה בשני שלבים
       
     </span>
   </a>
@@ -2857,7 +2846,7 @@
   <a href="#-got-plt" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מאיפה מדליפים - GOT וPLT
+        מאיפה מדליפים - GOT ו-PLT
       
     </span>
   </a>
@@ -2865,22 +2854,22 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#1-leak-chain" class="md-nav__link">
+  <a href="#1-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 1 - בניית הleak chain
+        שלב 1 - בניית שרשרת הדליפה
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="שלב 1 - בניית הleak chain">
+    <nav class="md-nav" aria-label="שלב 1 - בניית שרשרת הדליפה">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#leak" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        קריאת הleak ופענוחה
+        קריאת הדליפה ופענוחה
       
     </span>
   </a>
@@ -2929,7 +2918,7 @@
   <a href="#-exploit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        התוקפה המלאה - exploit מלא ומוער
+        התקיפה המלאה - exploit מוער
       
     </span>
   </a>
@@ -2937,21 +2926,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         מלכודות נפוצות וטיפים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -3095,7 +3073,7 @@
 
   <h1>4.4 - דליפת libc ועקיפת ASLR - הרצאה</h1>
 
-<p>בשיעור על ret2libc קלאסי (4.2) קראנו ל-<code>system("/bin/sh")</code> בתוך libc, אבל רימינו: הנחנו שאנחנו יודעים מראש את הכתובת של <code>system</code>. זה נכון רק כש-ASLR כבוי. בעולם האמיתי ASLR דולק, וכתובת הבסיס של libc משתנה בכל הרצה. בשיעור הזה נלמד את הטכניקה שפותרת בדיוק את זה, וזו סוסת העבודה של כל pwn מודרני: מדליפים בזמן ריצה כתובת אמיתית של פונקציית libc, מחשבים ממנה את בסיס libc, ואז שולחים chain שנייה שקוראת ל-<code>system</code> בכתובות שכבר גילינו. התוצאה היא עקיפה מלאה של ASLR על בינארי 64 ביט עם NX. זה השיעור שבו הכל מתחבר: GOT ו-PLT מ-4.1, ret2libc מ-4.2, והגאדג'טים מ-4.3.</p>
+<p>ב-4.2 קראנו ל-<code>system("/bin/sh")</code> מתוך libc רק כי כיבינו את ASLR וידענו את הכתובות מראש. כש-ASLR פעיל, בסיס libc זז בכל הרצה ואי אפשר לקודד כתובות קבועות. הפתרון הוא תקיפה בשני שלבים באותה ריצה: קודם מדליפים כתובת אמיתית של פונקציית libc מתוך ה-GOT ומחשבים ממנה את כתובת הבסיס, ואז חוזרים ל-<code>main</code> ושולחים שרשרת שנייה שקוראת ל-<code>system</code> בכתובת שחושבה. כאן מתחברים יחד GOT ו-PLT מ-4.1, ret2libc מ-4.2 וגאדג'טים מ-4.3.</p>
 <h2 id="-aslr-libc">הבעיה - ASLR מזיז את libc בכל הרצה<a class="headerlink" href="#-aslr-libc" title="Permanent link">&para;</a></h2>
 <p>נתחיל מלראות את הבעיה בעיניים. הריצו בינארי דינמי כלשהו ותסתכלו איפה libc ממופה בזיכרון, פעמיים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$<span class="w"> </span>ldd<span class="w"> </span>./leak<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>libc
@@ -3103,7 +3081,7 @@
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>$<span class="w"> </span>ldd<span class="w"> </span>./leak<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>libc
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">        </span>libc.so.6<span class="w"> </span><span class="o">=</span>&gt;<span class="w"> </span>/lib/x86_64-linux-gnu/libc.so.6<span class="w"> </span><span class="o">(</span>0x00007f8e9d200000<span class="o">)</span>
 </code></pre></div>
-<p>בסיס אחר בכל הרצה. אותו דבר נראה חי ב-<code>/proc/&lt;pid&gt;/maps</code> בזמן שהתהליך רץ. מנגנון ה-ASLR מערבב את הבסיס של libc, של המחסנית ושל ה-heap. אם ננסה לכתוב כתובת קבועה של <code>system</code> בROP chain, בהרצה הבאה הכתובת הזו כבר לא שם, והתוקפה תקרוס.</p>
+<p>בסיס אחר בכל הרצה. אותו דבר נראה חי ב-<code>/proc/&lt;pid&gt;/maps</code> בזמן שהתהליך רץ. מנגנון ה-ASLR מערבב את הבסיס של libc, של המחסנית ושל ה-heap. אם ננסה לכתוב כתובת קבועה של <code>system</code> בשרשרת ה-ROP, בהרצה הבאה הכתובת הזו כבר לא שם, והתקיפה תקרוס.</p>
 <p>עכשיו הנה התובנה ששוברת את ההגנה: <strong>ASLR מזיז את הבסיס, אבל לא את המבנה הפנימי של libc</strong>. libc.so.6 היא קובץ אחד; כל הפונקציות בתוכו יושבות ב-offset קבוע מתחילת הקובץ. <code>system</code> תמיד נמצאת ב-offset קבוע מהבסיס, <code>puts</code> ב-offset קבוע אחר, המחרוזת <code>/bin/sh</code> ב-offset קבוע משלה. מה שמשתנה בין הרצה להרצה זה רק לאן הקובץ כולו נטען.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>run A:                                run B:
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>libc base = 0x7f3a1c400000           libc base = 0x7f8e9d200000
@@ -3117,8 +3095,8 @@
 </code></pre></div>
 <p>המסקנה המעשית: אם נצליח לגלות בזמן ריצה ולו כתובת אמיתית <strong>אחת</strong> של פונקציית libc, נחסר ממנה את ה-offset הידוע שלה ונקבל את בסיס libc של ההרצה הנוכחית. משם נחשב את הכתובת של כל דבר אחר ב-libc. כל מה שצריך זה leak אחת.</p>
 <p><img alt="איור שממחיש ש-ASLR מזיז בכל הרצה רק את כתובת הבסיס שבה libc נטענת, אבל ההיסטים של הפונקציות בתוך הקובץ נשארים קבועים תמיד, ולכן דליפת כתובת אחת מספיקה כדי לחשב את שאר הכתובות" src="../../../../images/illustrations/vuln-4-4-aslr-offsets.svg" /></p>
-<h2 id="-leak">הרעיון הגדול - leak בשני שלבים<a class="headerlink" href="#-leak" title="Permanent link">&para;</a></h2>
-<p>הבעיה הלוגית: אנחנו צריכים כתובת שנודעת לנו רק בזמן ריצה, אבל את הpayload אנחנו שולחים לפני שהיא ידועה. הפתרון הוא לפצל את התקיפה לשני שלבים בתוך אותה הרצה:</p>
+<h2 id="_1">דליפה בשני שלבים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>הבעיה הלוגית: אנחנו צריכים כתובת שנודעת לנו רק בזמן ריצה, אבל את ה-payload אנחנו שולחים לפני שהיא ידועה. הפתרון הוא לפצל את התקיפה לשני שלבים בתוך אותה הרצה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>stage 1 - leak:
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  a ROP chain that calls puts(GOT address) -&gt; prints a real libc address
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  we read the address, compute the libc base
@@ -3129,16 +3107,16 @@
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  that calls system("/bin/sh") at the addresses we computed
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  -&gt; shell
 </code></pre></div>
-<p>התנאי ההכרחי לשיטה הזו: החולשה צריכה להיות <strong>ניתנת להגעה פעמיים</strong>. לרוב זה מושג בכך שאחרי שלב הleak מחזירים את הזרימה ל-<code>main</code> (או ישירות לפונקציה הvulnerable), כך שהיא רצה שוב ומאפשרת לנו לשלוח את הpayload השני. אם התוכנית מריצה לולאה שקוראת קלט שוב ושוב, עוד יותר קל.</p>
+<p>התנאי ההכרחי לשיטה הזו: החולשה צריכה להיות <strong>ניתנת להגעה פעמיים</strong>. לרוב זה מושג בכך שאחרי שלב הדליפה מחזירים את הזרימה ל-<code>main</code> (או ישירות לפונקציה הפגיע), כך שהיא רצה שוב ומאפשרת לנו לשלוח את ה-payload השני. אם התוכנית מריצה לולאה שקוראת קלט שוב ושוב, עוד יותר קל.</p>
 <p>לפני שנצלול, נצהיר במפורש על הנחות ההגנה של השיעור, כי הטכניקה תלויה בהן:</p>
 <ul>
 <li>הגנת NX פעילה - לכן ROP, לא shellcode.</li>
-<li>אין canary - הoverflow לא נתפסת בדרך להreturn address.</li>
-<li>הבינארי אינו PIE - כתובות ה-PLT, ה-GOT ו-<code>main</code> קבועות. זה קריטי לשלב 1, כי אנחנו משתמשים בהן בלי לדלוף אותן.</li>
+<li>אין canary - הגלישה לא נתפסת בדרך לכתובת החזרה.</li>
+<li>הבינארי לא PIE - כתובות ה-PLT, ה-GOT ו-<code>main</code> קבועות. זה קריטי לשלב 1, כי אנחנו משתמשים בהן בלי לדלוף אותן.</li>
 <li>הגנת ASLR פעילה - רק libc מעורבבת. זה בדיוק התרחיש שהשיעור פותר.</li>
 </ul>
 <p>מה קורה כשגם PIE דלוק ואז גם כתובות הבינארי אקראיות? אז צריך קודם leak נוספת של בסיס הבינארי עצמו. זה תרחיש מתקדם יותר שנגיע אליו בפרויקט הסיכום של הפרק (4.6). כאן נתמקד בבינארי לא PIE, שהוא המקרה הנפוץ ללימוד הטכניקה.</p>
-<h2 id="-got-plt">מאיפה מדליפים - GOT וPLT<a class="headerlink" href="#-got-plt" title="Permanent link">&para;</a></h2>
+<h2 id="-got-plt">מאיפה מדליפים - GOT ו-PLT<a class="headerlink" href="#-got-plt" title="Permanent link">&para;</a></h2>
 <p>נזכיר בקצרה את מה שראינו ב-4.1. בבינארי דינמי, קריאה לפונקציית libc עוברת דרך שני מבנים:</p>
 <ul>
 <li>טבלת ה-PLT היא קטע קוד קטן וקבוע בבינארי (<code>puts@plt</code>) שמנתב את הקריאה.</li>
@@ -3152,9 +3130,9 @@
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>                -&gt; we read 6 bytes = 0x7f1234567890 = puts at runtime
 </code></pre></div>
 <p>הערה חשובה לגבי בחירת הכניסה שנדליף: היא חייבת להיות <strong>כבר פתורה</strong>. בקישור עצל (lazy binding, ברירת המחדל) הכניסה ב-GOT מכילה את הכתובת האמיתית רק אחרי הקריאה הראשונה לפונקציה; לפני כן היא מצביעה בחזרה ל-PLT resolver. לכן נדליף פונקציה שבטוח כבר נקראה - <code>puts</code> עצמה מצוינת, כי <code>main</code> השתמשה בה כדי להדפיס הנחיה. גם <code>printf</code>, <code>read</code> או <code>__libc_start_main</code> הן מטרות טובות.</p>
-<p>ולגבי RELRO: אנחנו רק <strong>קוראים</strong> מה-GOT, לא כותבים אליו. לכן הleak עובדת בכל מצב RELRO, כולל Full RELRO. הגנת RELRO מונעת כתיבה ל-GOT, לא קריאה ממנו.</p>
-<h2 id="1-leak-chain">שלב 1 - בניית הleak chain<a class="headerlink" href="#1-leak-chain" title="Permanent link">&para;</a></h2>
-<p>הchain פשוטה ומורכבת משלושה חלקים: טוענים ל-<code>rdi</code> את הכתובת <code>puts@got</code>, קופצים ל-<code>puts@plt</code>, ואז מחזירים את הזרימה ל-<code>main</code>.</p>
+<p>ולגבי RELRO: אנחנו רק <strong>קוראים</strong> מה-GOT, לא כותבים אליו. לכן הדליפה עובדת בכל מצב RELRO, כולל Full RELRO. הגנת RELRO מונעת כתיבה ל-GOT, לא קריאה ממנו.</p>
+<h2 id="1-">שלב 1 - בניית שרשרת הדליפה<a class="headerlink" href="#1-" title="Permanent link">&para;</a></h2>
+<p>השרשרת פשוטה ומורכבת משלושה חלקים: טוענים ל-<code>rdi</code> את הכתובת <code>puts@got</code>, קופצים ל-<code>puts@plt</code>, ואז מחזירים את הזרימה ל-<code>main</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>low addresses (top of stack)
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>+----------------------------+
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>| padding - 72 bytes         |  &lt;-- fills buf and saved rbp
@@ -3193,8 +3171,8 @@
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="n">rop</span><span class="o">.</span><span class="n">dump</span><span class="p">())</span>
 <a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">payload</span> <span class="o">=</span> <span class="n">flat</span><span class="p">({</span><span class="n">offset</span><span class="p">:</span> <span class="n">rop</span><span class="o">.</span><span class="n">chain</span><span class="p">()})</span>
 </code></pre></div>
-<h3 id="leak">קריאת הleak ופענוחה<a class="headerlink" href="#leak" title="Permanent link">&para;</a></h3>
-<p>אחרי ששולחים את הpayload, <code>puts</code> מדפיסה את הבתים של הכתובת ואז מוסיפה תו שורה חדשה. את זה קוראים עם <code>recvline</code>. שימו לב לשני עקרונות:</p>
+<h3 id="_2">קריאת הדליפה ופענוחה<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
+<p>אחרי ששולחים את ה-payload, <code>puts</code> מדפיסה את הבתים של הכתובת ואז מוסיפה תו שורה חדשה. את זה קוראים עם <code>recvline</code>. שימו לב לשני עקרונות:</p>
 <ul>
 <li>כתובת libc ב-64 ביט היא בפועל 6 בתים משמעותיים; שני הבתים העליונים הם <code>0x0000</code>. <code>puts</code> עוצרת בבית ה-null הראשון, אז נקבל בדיוק 6 בתים - מושלם.</li>
 <li>צריך לרפד את 6 הבתים ל-8 לפני <code>u64</code>. עושים זאת עם <code>ljust(8, b'\x00')</code>.</li>
@@ -3218,7 +3196,7 @@
 <p>בדיקת שפיות מהירה: בסיס libc תמיד aligned לעמוד זיכרון, כלומר שלוש הספרות ההקסדצימליות התחתונות שלו הן <code>000</code>. אם חישבתם בסיס שנגמר במשהו אחר - טעיתם ב-offset של הפונקציה או ב-libc הלא נכון.</p>
 <h2 id="-libc-libc-database">מזהים את גרסת ה-libc - libc database<a class="headerlink" href="#-libc-libc-database" title="Permanent link">&para;</a></h2>
 <p>יש כאן מוקש ענק שמפיל תלמידים: החישוב <code>libc.address = leaked - libc.symbols['puts']</code> נכון רק אם <code>libc.so.6</code> שאתם משתמשים בו הוא <strong>בדיוק</strong> אותה גרסה כמו זו שרצה על שרת המטרה. ל-offset של <code>puts</code> יש ערך אחר בין glibc 2.27 ל-2.31 ל-2.35. אם ה-offset של <code>system</code> שלכם לא תואם לזה של המטרה, הבסיס אולי נכון אבל הכתובת של <code>system</code> תהיה מוטעית ותקרסו.</p>
-<p>כשעובדים מקומית זה לא בעיה - יש לכם את ה-libc. אבל מול שרת מרוחק, לרוב אין לכם את ה-libc שלו, רק את הleak. איך מזהים גרסה מדליפה?</p>
+<p>כשעובדים מקומית זה לא בעיה - יש לכם את ה-libc. אבל מול שרת מרוחק, לרוב אין לכם את ה-libc שלו, רק את הדליפה. איך מזהים גרסה מדליפה?</p>
 <p>הנה הטריק היפה: ASLR מערבב ברמת עמוד זיכרון (גודל עמוד 0x1000), כלומר הבסיס תמיד aligned ל-<code>0x1000</code>. מכאן ש-<strong>שלוש הספרות ההקסדצימליות התחתונות</strong> של כל סמל ב-libc קבועות לחלוטין, ללא תלות ב-ASLR. אם <code>puts</code> דלפה בכתובת <code>0x...890</code>, אז ה-offset של <code>puts</code> בתוך libc נגמר ב-<code>890</code> בכל גרסה שבה זה כך. שלוש הספרות התחתונות האלה הן טביעת אצבע לזיהוי הגרסה.</p>
 <p>יש שני כלים לזה:</p>
 <ul>
@@ -3255,8 +3233,8 @@
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="n">payload2</span> <span class="o">=</span> <span class="n">flat</span><span class="p">({</span><span class="n">offset</span><span class="p">:</span> <span class="n">rop2</span><span class="o">.</span><span class="n">chain</span><span class="p">()})</span>
 </code></pre></div>
 <p>מכיוון שבסיס libc כבר ידוע, אפשר גם למשוך את הגאדג'טים (<code>pop rdi ; ret</code>) מתוך libc עצמה, שיש בה שפע כזה. חלופה מקוצרת ל-<code>system</code> היא one_gadget - כתובת אחת בתוך libc שמריצה <code>execve("/bin/sh", 0, 0)</code> בקפיצה בודדת, בלי לבנות ארגומנטים. את זה נלמד לעומק ב-4.5.</p>
-<h2 id="-exploit">התוקפה המלאה - exploit מלא ומוער<a class="headerlink" href="#-exploit" title="Permanent link">&para;</a></h2>
-<p>נחבר הכל. הנה הבינארי הvulnerable לדוגמה שנעבוד איתו. שימו לב ש-<code>main</code> קוראת ל-<code>vuln</code>, וכש-<code>vuln</code> חוזרת ל-<code>main</code> (וזו חוזרת) אנחנו מקבלים הזדמנות שנייה לגלוש - וזה בדיוק מה שמאפשר את שני השלבים:</p>
+<h2 id="-exploit">התקיפה המלאה - exploit מוער<a class="headerlink" href="#-exploit" title="Permanent link">&para;</a></h2>
+<p>נחבר הכל. הנה הבינארי הפגיע לדוגמה שנעבוד איתו. שימו לב ש-<code>main</code> קוראת ל-<code>vuln</code>, וכש-<code>vuln</code> חוזרת ל-<code>main</code> (וזו חוזרת) אנחנו מקבלים הזדמנות שנייה לגלוש - וזה בדיוק מה שמאפשר את שני השלבים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// leak.c</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;unistd.h&gt;</span>
@@ -3330,27 +3308,17 @@
 <a id="__codelineno-17-44" name="__codelineno-17-44" href="#__codelineno-17-44"></a>
 <a id="__codelineno-17-45" name="__codelineno-17-45" href="#__codelineno-17-45"></a><span class="n">p</span><span class="o">.</span><span class="n">interactive</span><span class="p">()</span>
 </code></pre></div>
-<p>מריצים מקומית (<code>python3 exploit.py</code>) ומקבלים shell, למרות ש-ASLR דלוק. מול שרת מוסיפים <code>REMOTE</code>. שווה לעצור ולהעריך את זה: בנינו תוקפה שעובדת על בינארי עם NX ו-ASLR פעילים, בלי לדעת מראש אף כתובת של libc. זה בדיוק דפוס העבודה של רוב אתגרי ה-pwn ה"אמצעיים".</p>
-<h2 id="_1">מלכודות נפוצות וטיפים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>מריצים מקומית (<code>python3 exploit.py</code>) ומקבלים shell למרות ש-ASLR פעיל; מול שרת מוסיפים <code>REMOTE</code>. התקיפה הזו עובדת על בינארי עם NX ו-ASLR פעילים בלי לדעת מראש אף כתובת של libc, וזה בדיוק דפוס העבודה של רוב אתגרי ה-pwn ברמת ביניים.</p>
+<h2 id="_3">מלכודות נפוצות וטיפים<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>הכניסה שמדליפים חייבת להיות כבר פתורה. אם תדליפו כניסת GOT של פונקציה שעדיין לא נקראה (בקישור עצל), תקבלו כתובת שמצביעה בחזרה ל-PLT resolver ולא לתוך libc, והבסיס יצא שגוי. הדליפו <code>puts</code>/<code>printf</code>/<code>read</code> שכבר רצו.</li>
-<li>ה-libc חייב להיות מדויק. אם הבסיס יוצא aligned לעמוד (נגמר ב-<code>000</code>) אבל ה-shell לא נפתח, סביר שה-libc אינו הגרסה של המטרה. זהו אותו עם libc.rip או libc-database לפי שלוש הספרות התחתונות של הleak.</li>
-<li>הגנת Full RELRO לא מפריעה לleak. אנחנו קוראים מה-GOT, לא כותבים. RELRO חוסמת כתיבה בלבד.</li>
+<li>ה-libc חייב להיות מדויק. אם הבסיס יוצא aligned לעמוד (נגמר ב-<code>000</code>) אבל ה-shell לא נפתח, סביר שה-libc לא תואם לגרסה של המטרה. זהו אותו עם libc.rip או libc-database לפי שלוש הספרות התחתונות של הדליפה.</li>
+<li>הגנת Full RELRO לא מפריעה לדליפה. אנחנו קוראים מה-GOT, לא כותבים. RELRO חוסמת כתיבה בלבד.</li>
 <li>הגנת PIE משנה את התמונה. אם הבינארי PIE, גם <code>puts@plt</code>, <code>puts@got</code> ו-<code>main</code> אקראיים, וצריך קודם לדלוף את בסיס הבינארי (למשל דרך stack leak או כתובת קוד). התרחיש שלנו הוא לא PIE.</li>
-<li>מלכודת ה-<code>movaps</code>: אם שלב 2 קורס בתוך libc על הוראת <code>movaps</code>, חסר alignment. הוסיפו גאדג'ט <code>ret</code> בודד לפני <code>system</code>. אם עדיין קורס, נסו להסיר אותו - לפעמים הalignment הפוך.</li>
-<li>חזרה ל-<code>main</code> מול חזרה ל-<code>vuln</code>. שנינו עובדים. אם חזרה ל-<code>main</code> מתנהגת מוזר (alignment), אפשר לחזור ישירות ל-<code>vuln</code> או להוסיף גאדג'ט <code>ret</code> לפני הreturn address.</li>
-<li>פענוח הleak: תמיד <code>strip()</code> על תו השורה ו-<code>ljust(8, b'\x00')</code> לפני <code>u64</code>. אם במקרה נדיר יש בית <code>0x00</code> באמצע הכתובת, <code>puts</code> תיקטע מוקדם - אז הדליפו סמל אחר או השתמשו ב-<code>write</code> במקום <code>puts</code>.</li>
+<li>מלכודת ה-<code>movaps</code>: אם שלב 2 קורס בתוך libc על הוראת <code>movaps</code>, חסר alignment. הוסיפו גאדג'ט <code>ret</code> בודד לפני <code>system</code>. אם עדיין קורס, נסו להסיר אותו - לפעמים היישור הפוך.</li>
+<li>חזרה ל-<code>main</code> מול חזרה ל-<code>vuln</code>. שתי האפשרויות עובדות. אם חזרה ל-<code>main</code> מתנהגת מוזר (alignment), אפשר לחזור ישירות ל-<code>vuln</code> או להוסיף גאדג'ט <code>ret</code> לפני כתובת החזרה.</li>
+<li>פענוח הדליפה: תמיד <code>strip()</code> על תו השורה ו-<code>ljust(8, b'\x00')</code> לפני <code>u64</code>. אם במקרה נדיר יש בית <code>0x00</code> באמצע הכתובת, <code>puts</code> תיקטע מוקדם - אז הדליפו סמל אחר או השתמשו ב-<code>write</code> במקום <code>puts</code>.</li>
 <li>שיטת הקלט קובעת. <code>read</code> קורא בתים גולמיים כולל <code>0x00</code>, אז כתובות עם בתים אפסיים בסדר. עם <code>gets</code>/<code>scanf("%s")</code> הקלט נקטע ב-null וברווח, וזה מסבך.</li>
-</ul>
-<h2 id="_2">סיכום<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<ul>
-<li>הגנת ASLR מזיזה רק את בסיס libc; ה-offsets בתוך libc קבועים. לכן leak אחת של כתובת libc אמיתית מספיקה כדי לחשב את הבסיס ואת כל שאר הכתובות.</li>
-<li>הטכניקה עובדת בשני שלבים באותה הרצה: שלב leak (מחשב בסיס וחוזר ל-main) ושלב תקיפה (קורא ל-system בכתובות הידועות). לכן צריך שהחולשה תהיה ניתנת להגעה פעמיים.</li>
-<li>מדליפים דרך ה-GOT: <code>puts(&amp;puts@got)</code> מדפיסה את הכתובת האמיתית של <code>puts</code> בזמן ריצה. הכניסה חייבת להיות כבר פתורה, והleak עובדת גם ב-Full RELRO.</li>
-<li>מחשבים <code>libc_base = leaked - libc.symbols['puts']</code>, ואז ב-pwntools מציבים <code>libc.address</code> וכל הסמלים מתקננים לבד.</li>
-<li>מזהים את גרסת ה-libc המדויקת מהleak לפי שלוש הספרות התחתונות (קבועות תחת ASLR) עם libc.rip או libc-database - קריטי מול שרת מרוחק.</li>
-<li>שלב 2 הוא ret2libc רגיל בכתובות מחושבות, עם גאדג'ט <code>ret</code> לalignment מפני <code>movaps</code>. חלופה קצרה יותר היא one_gadget (4.5).</li>
-<li>ההנחות: NX פעיל, בלי canary, בלי PIE, ASLR פעיל. עם PIE צריך leak נוספת של בסיס הבינארי (4.6).</li>
 </ul>
 
 
@@ -3372,7 +3340,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 09:14:39 UTC">2026-07-20 09:14:39</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

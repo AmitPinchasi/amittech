@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="הערה: כל המספרים בפלטים למטה הם דוגמאות ממכונת H100 SXM עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו אצלכם לפי הכרטיס, גרסת הדרייבר ומצב המערכת. מה שלא...">
+        <meta name="description" content="המספרים למטה מגיעים מ-H100 SXM (132 SMs) עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו בהתאם לכרטיס שלכם (על T4 החליפו -arch=sm90a ב-sm75 ו-132 SMs ב-40)....">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="8.2 - ניצולת - SM, pipe ו-issue efficiency - פתרון - עמית טק" />
-<meta property="og:description" content="הערה: כל המספרים בפלטים למטה הם דוגמאות ממכונת H100 SXM עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו אצלכם לפי הכרטיס, גרסת הדרייבר ומצב המערכת. מה שלא..." />
+<meta property="og:description" content="המספרים למטה מגיעים מ-H100 SXM (132 SMs) עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו בהתאם לכרטיס שלכם (על T4 החליפו -arch=sm90a ב-sm75 ו-132 SMs ב-40)...." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="8.2 - ניצולת - SM, pipe ו-issue efficiency - פתרון - עמית טק" />
-<meta property="twitter:description" content="הערה: כל המספרים בפלטים למטה הם דוגמאות ממכונת H100 SXM עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו אצלכם לפי הכרטיס, גרסת הדרייבר ומצב המערכת. מה שלא..." />
+<meta property="twitter:description" content="המספרים למטה מגיעים מ-H100 SXM (132 SMs) עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו בהתאם לכרטיס שלכם (על T4 החליפו -arch=sm90a ב-sm75 ו-132 SMs ב-40)...." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency/8.2%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%D7%AA%20-%20SM%2C%20pipe%20%D7%95-issue%20efficiency%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F.png" />
 </head>
   
@@ -2880,29 +2880,27 @@
   <h1>8.2 - ניצולת - SM, pipe ו-issue efficiency - פתרון</h1>
 
 <h2 id="-sm-pipe-issue-efficiency">פתרון - ניצולת - SM, pipe ו-issue efficiency<a class="headerlink" href="#-sm-pipe-issue-efficiency" title="Permanent link">&para;</a></h2>
-<p>הערה: כל המספרים בפלטים למטה הם דוגמאות ממכונת H100 SXM עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו אצלכם לפי הכרטיס, גרסת הדרייבר ומצב המערכת. מה שלא ישתנה הוא המבנה, סדרי הגודל והמגמות. חישובי-העיפרון (הצפי של 1/132, חוק Little) מדויקים ואינם תלויים בחומרה. כל הפקודות מניחות ש-<code>profile.cu</code> קומפל עם <code>nvcc -O2 -arch=sm_90a -o profile profile.cu</code> כפי שב-<code>הכנה</code> (החליפו ל-<code>sm_75</code> על T4, ואז 132 ה-SM הופכים ל-40).</p>
+<p>המספרים למטה מגיעים מ-H100 SXM (132 SMs) עם CUDA 12 ו-Nsight Compute 2024.x, וישתנו בהתאם לכרטיס שלכם (על T4 החליפו <code>-arch=sm_90a</code> ב-<code>sm_75</code> ו-132 SMs ב-40). המגמות וחישובי היד נשארים זהים. כל הפקודות מניחות ש-<code>profile.cu</code> קומפל לבינארי <code>profile</code> כמו בסעיף ההכנה.</p>
 <h3 id="1-gpu-sm">פתרון תרגיל 1 - ניצולת GPU מול ניצולת SM<a class="headerlink" href="#1-gpu-sm" title="Permanent link">&para;</a></h3>
-<p>בזמן שהריצה <code>./profile compute 1 256 40000</code> פעילה, <code>nvidia-smi dmon -s u</code> מראה:</p>
+<p>בזמן ש-<code>./profile compute 1 256 40000</code> רץ, <code>nvidia-smi dmon -s u</code> מדווח כמעט 100%:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># gpu    sm   mem   enc   dec
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a># Idx     %     %     %     %
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    0    99     0     0     0
 </code></pre></div>
-<p>ואילו <code>ncu</code> על אותה הlaunch בדיוק נותן את האמת:</p>
+<p>במדידת <code>ncu</code> על אותו launch בדיוק מקבלים את הנתון האמיתי:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>  sm__cycles_active.avg.pct_of_peak_sustained_elapsed    0.76  %
 </code></pre></div>
-<p>הצפי בעיפרון: block יחיד רץ על SM אחד מתוך 132, ולכן ניצולת ה-SM = 1/132 = 0.0076 = <strong>0.76%</strong> - בדיוק המספר שהתקבל. הפער מ-<code>nvidia-smi</code> הוא פי ~130.</p>
-<p>התיקון - הצפת כל ה-SM עם grid גדול:</p>
+<p>החישוב ביד תואם בדיוק: block יחיד רץ על SM אחד מתוך 132, כלומר <code>1 / 132 = 0.0076 = 0.76%</code> - פער של פי ~130 מול <code>nvidia-smi</code>. הסיומת <code>elapsed</code> היא מה שחושף את הבטלה, כי היא כוללת במכנה גם את המחזורים של 131 ה-SMs שעמדו ריקים. אילו היינו מסתכלים על <code>nvidia-smi</code> לבדו, הקוד היה נראה תקין לגמרי למרות ש-99% מהכרטיס לא עשה כלום.</p>
+<p>אחרי שמגדילים את ה-grid ל-1,056 blocks (<code>132 x 8</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncu<span class="w"> </span>-s<span class="w"> </span><span class="m">1</span><span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>--metrics<span class="w"> </span>sm__cycles_active.avg.pct_of_peak_sustained_elapsed<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>./profile<span class="w"> </span>compute<span class="w"> </span><span class="m">1056</span><span class="w"> </span><span class="m">256</span><span class="w"> </span><span class="m">40000</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>  sm__cycles_active.avg.pct_of_peak_sustained_elapsed    99.30  %
 </code></pre></div>
-<p>מ-0.76% ל-99.3% - קפיצה של פי 130 בעבודה השימושית, בלי לגעת בשורת חישוב אחת, רק בתצורת הlaunch.</p>
-<p>למה זה עבד: <code>nvidia-smi</code> מודד ניצולת GPU/kernel - מדד גס שאומר רק "רץ kernel". block יחיד מספיק כדי לפנן אותו ל-100%. ניצולת ה-SM האמיתית מודדת ממוצע על כל 132 ה-SM, ולכן היא רואה ש-131 מהם בטלים. הסיומת <code>elapsed</code> היא הקריטית כאן: היא כוללת את המחזורים הבטלים במכנה, ולכן חושפת את הבטלה - לו השתמשנו ב-<code>active</code> היינו מחריגים בדיוק את מה שרצינו למדוד.</p>
-<p>איך להכליל: כל kernel עם grid קטן מדי מ-<code>nvidia-smi</code> נראה בריא ובעצם משאיר את רוב המכונה בטלה. הכלל: ודאו שיש לפחות <code>2 x מספר_ה-SM</code> blocks (רצוי הרבה יותר) כדי לתת לכל SM עבודה ולתזמן ממה לבחור. <code>nvidia-smi</code> הוא בדיקת החיים הראשונה, אף פעם לא האבחנה הסופית.</p>
+<p>בלי לגעת בשורת חישוב אחת, ניצולת ה-SM קפצה מ-0.76% ל-99.3%. ככלל אצבע, כדאי לדאוג שיהיו ב-grid לפחות פי 2 ממספר ה-SMs של הכרטיס (ורצוי הרבה יותר), כדי שכל SM יקבל עבודה ברציפות.</p>
 <h3 id="2-pipe">פתרון תרגיל 2 - איזה pipe שולט<a class="headerlink" href="#2-pipe" title="Permanent link">&para;</a></h3>
-<p>המדידות על שני ה-kernels מסתדרות כך:</p>
+<p>התוצאות עבור שני ה-kernels:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>  ./profile compute 1056 256 4096
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    sm__inst_executed_pipe_fma...active      82.40  %
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    sm__inst_executed_pipe_tensor...active    0.00  %
@@ -2913,7 +2911,6 @@
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    sm__inst_executed_pipe_tensor...active    0.00  %
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    sm__inst_executed_pipe_lsu...active      88.70  %
 </code></pre></div>
-<p>בטבלה:</p>
 <table>
 <thead>
 <tr>
@@ -2921,31 +2918,30 @@
 <th>fma</th>
 <th>tensor</th>
 <th>lsu</th>
-<th>הpipe השולט</th>
+<th>ה-pipe השולט</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>compute</td>
+<td><code>compute</code></td>
 <td>82.4%</td>
 <td>0%</td>
 <td>1.1%</td>
-<td>fma (CUDA Cores)</td>
+<td><code>fma</code> (CUDA Cores)</td>
 </tr>
 <tr>
-<td>mem</td>
+<td><code>mem</code></td>
 <td>4.3%</td>
 <td>0%</td>
 <td>88.7%</td>
-<td>lsu (Load/Store)</td>
+<td><code>lsu</code> (Load/Store)</td>
 </tr>
 </tbody>
 </table>
-<p>הpipe ה-<code>tensor</code> הוא 0% בשניהם כי אף אחד מה-kernels לא מנפיק הוראת <code>HMMA</code>/<code>WMMA</code>. שרשרת ה-<code>x = x*a + b</code> מתקמפלת ל-<code>FFMA</code> על ה-CUDA Cores, לא על ה-Tensor Cores; אלה מונעים רק מ-API של <code>wmma</code>/<code>mma</code> או מספריות כמו cuBLAS/cuDNN (פרק 6). Tensor Cores בשקט אינם אשמה - הם פשוט לא רלוונטיים לעומס הזה.</p>
-<p>למה זה עבד: לכל kernel יש "טביעת אצבע" של pipes. <code>compute_fma</code> הוא לולאת חשבון טהורה, ולכן pipe ה-fma עולה גבוה וה-lsu כמעט אפס (רק load אחד בכניסה ו-store אחד ביציאה, מבוזרים על אלפי איטרציות). <code>mem_stream</code> הוא ההפך - load ו-store לכל thread כמעט בלי חשבון, ולכן ה-lsu רווי. הpipe הדומיננטי הוא הרמז הראשון לסיווג Roofline: fma דומיננטי מרמז על compute-bound, lsu דומיננטי על memory-bound (שיעור 7.2).</p>
-<p>איך להכליל: הריצו את שלושת מדדי ה-pipe על כל kernel חדש כדי לזהות מיד היכן העבודה מתרכזת. אבל תמיד יחד עם ניצולת ה-SM (תרגיל 1): ניצולת pipe ממוצעת רק על מחזורים פעילים, אז 82% fma על kernel שרוב הזמן רץ על SM יחיד היא מספר חסר-משמעות עד שמוודאים שה-SM עצמם רוויים.</p>
+<p>לכל kernel יש חתימת pipes ברורה: ב-<code>compute_fma</code> הלולאה מריצה אלפי פקודות <code>FFMA</code> מול load אחד בהתחלה ו-store אחד בסוף, כך ש-<code>fma</code> שולט (82.4%) ו-<code>lsu</code> זניח. ב-<code>mem_stream</code> יש load ו-store לכל thread וכמעט בלי חישוב, ולכן <code>lsu</code> מגיע ל-88.7%. זה גם הרמז המהיר ביותר לסיווג Roofline: <code>fma</code> דומיננטי מצביע על compute-bound, ו-<code>lsu</code> דומיננטי על memory-bound.</p>
+<p>למה <code>pipe_tensor</code> הוא 0% בשניהם? כי אף אחד מהקרנלים לא מנפיק פקודות מטריצה (<code>HMMA</code> / <code>WMMA</code>). הפקודה <code>x = x * a + b</code> מתקמפלת ל-<code>FFMA</code> סקלרי על ה-CUDA Cores, בעוד ה-Tensor Cores נכנסים לפעולה רק דרך API של <code>wmma</code>/<code>mma</code> או דרך ספריות כמו cuBLAS ו-cuDNN (פרק 6). וכמובן - המספרים האלה אמינים כאן רק כי כבר וידאנו בתרגיל 1 שניצולת ה-SM היא מעל 99%.</p>
 <h3 id="3-occupancy">פתרון תרגיל 3 - יעילות הנפקה ו-occupancy<a class="headerlink" href="#3-occupancy" title="Permanent link">&para;</a></h3>
-<p>מדידת שלושת הצעדים (מ-warp יחיד לכל SM עד occupancy גבוה):</p>
+<p>שלוש המדידות מ-warp יחיד לכל SM ועד occupancy של ~49%:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>  ./profile compute 132 32 20000    (1 warp / block, ~1 block / SM)
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    smsp__issue_active...active         26.10  %   &lt;- issue efficiency
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    sm__warps_active...active            1.55  %   &lt;- achieved occupancy
@@ -2958,7 +2954,6 @@
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>    smsp__issue_active...active         97.30  %
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>    sm__warps_active...active          49.10  %
 </code></pre></div>
-<p>בטבלה:</p>
 <table>
 <thead>
 <tr>
@@ -2969,34 +2964,33 @@
 </thead>
 <tbody>
 <tr>
-<td>132 x 32</td>
+<td><code>132 x 32</code></td>
 <td>1.55%</td>
 <td>26.1%</td>
 </tr>
 <tr>
-<td>132 x 128</td>
+<td><code>132 x 128</code></td>
 <td>6.2%</td>
 <td>74.8%</td>
 </tr>
 <tr>
-<td>528 x 256</td>
+<td><code>528 x 256</code></td>
 <td>49.1%</td>
 <td>97.3%</td>
 </tr>
 </tbody>
 </table>
-<p>הקשר ברור ומונוטוני: ככל שה-occupancy עולה, יעילות ההנפקה עולה איתה - עד שהיא נרוויה קרוב ל-100%. חוק Little בעיפרון: latency של FFMA ~4 מחזורים, throughput רצוי = הנפקה למחזור לכל scheduler, ולכן צריך בערך <code>4 x 1 = 4</code> warps כשירים לכל scheduler. ל-H100 יש 4 schedulers ל-SM, כלומר בערך <code>4 x 4 = 16</code> warps תושבים ל-SM כדי להסתיר את השרשרת - וזה בדיוק סדר-הגודל שבו יעילות ההנפקה מזנקת בטבלה (בין הצעד השני לשלישי).</p>
-<p>למה זה עבד: השרשרת <code>x = x*a + b</code> תלויה - כל FFMA ממתין לתוצאת קודמו. עם warp יחיד לכל scheduler, אחרי כל הנפקה ה-warp נתקע ~4 מחזורים ואין ממי אחר להנפיק, אז המתזמן יושב בטל ויעילות ההנפקה צונחת ל-26%. הוספת warps ממלאת את החורים: בכל מחזור warp אחר כשיר, המתזמן מנפיק ברציפות, והיעילות עולה. זה חוק Little משיעור 7.4 בפעולה - occupancy היא הסיבה, issue efficiency הוא הסימפטום.</p>
-<p>איך להכליל: כשאתם רואים issue efficiency נמוך (<code>smsp__issue_active</code> נמוך), החשוד המיידי הוא לא מספיק warps כשירים - כלומר occupancy נמוכה מדי או שרשראות תלויות ארוכות. העלו TLP (יותר warps) או שברו את התלות (יותר ILP, משתני-צבירה מרובים). זהירות מהכיוון ההפוך: מרגע שיש מספיק warps להסתרה, occupancy נוסף לא מוסיף (שיעור 8.1) - היעד הוא יעילות הנפקה גבוהה, לא occupancy מקסימלי.</p>
+<p>המגמה ברורה: כשמעלים occupancy, יעילות ההנפקה עולה עד שהיא מגיעה לרוויה קרוב ל-100%.</p>
+<p>למה זה קורה? בלולאה <code>x = x * a + b</code>, כל <code>FFMA</code> מחכה לתוצאה של קודמו (latency של כ-4 מחזורים). עם warp אחד לכל SM, אחרי כל הנפקה ה-warp תקוע 4 מחזורים ואין ל-scheduler אף מועמד אחר, ולכן יעילות ההנפקה צונחת ל-26.1% (בערך <code>1 / 4</code>). לפי חוק Little, כדי להסתיר latency של 4 מחזורים בקצב הנפקה של פקודה למחזור צריך ~4 warps כשירים לכל scheduler. מכיוון שב-H100 יש 4 schedulers בכל SM, נדרשים סביב <code>4 x 4 = 16</code> warps על ה-SM - ובדיוק בין הצעד השני לשלישי בטבלה החורים מתמלאים ויעילות ההנפקה מזנקת ל-97.3%. אם בעבודה אמיתית תראו <code>smsp__issue_active</code> נמוך, הכיוון הוא או להגדיל TLP (עוד warps) או לשבור את התלות בתוך ה-thread (למשל כמה accumulators בלתי תלויים - ILP).</p>
 <h3 id="4-">פתרון תרגיל 4 - מסלול הדיבוג המלא<a class="headerlink" href="#4-" title="Permanent link">&para;</a></h3>
-<p>המדידה על ה-kernel החולה:</p>
+<p>המדידה על ה-launch החולה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>  ./profile compute 1 256 40000
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>    sm__cycles_active...elapsed              0.76  %   &lt;- layer 2: SM utilization
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    sm__inst_executed_pipe_fma...active     79.90  %   &lt;- layer 3: pipe (misleading!)
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>    smsp__issue_active...active             71.40  %   &lt;- layer 4: issue
 </code></pre></div>
-<p>פסקת האבחנה: <code>nvidia-smi</code> הראה 100% ניצולת GPU (שכבה 1 עברה), אז ירדנו לשכבה 2 - וניצולת ה-SM היא 0.76% בלבד. <strong>כאן עוצרים בעץ ההחלטה.</strong> הצוואר הוא שה-grid מריץ block יחיד, כך ש-131 מתוך 132 ה-SM בטלים. אסור להיתפות ל-<code>fma</code> של 79.9%: הוא ממוצע רק על ה-SM היחיד שעובד ומחריג את 131 הבטלים (מלכודת "המחזורים הפעילים"), ולכן הוא נראה בריא בזמן שהמכונה כמעט כולה מובטלת. השורה הבאה שנשנה היא תצורת הlaunch - להגדיל את ה-grid.</p>
-<p>התיקון והמדידה החוזרת:</p>
+<p><strong>אבחנה:</strong> בשכבה 1 (<code>nvidia-smi</code>) קיבלנו 100%, אז ירדנו לשכבה 2 ומצאנו ניצולת SM של 0.76% בלבד. <strong>כאן עוצרים בעץ ההחלטה.</strong> הצוואר הוא ה-grid של block יחיד שמשאיר 131 מתוך 132 SMs מובטלים. אסור להתפתות למספר ה-<code>fma</code> של 79.9% - הוא ממוצע רק על מחזורים פעילים של ה-SM היחיד שכן עבד ומחריג את כל השאר, כך שאין לו משמעות עד שמרווים את הכרטיס. השינוי הראשון הוא להגדיל את גודל ה-grid מ-1 ל-1,056 blocks.</p>
+<p>המדידה החוזרת אחרי התיקון:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ncu<span class="w"> </span>-s<span class="w"> </span><span class="m">1</span><span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span>--metrics<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>sm__cycles_active.avg.pct_of_peak_sustained_elapsed,<span class="se">\</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>sm__inst_executed_pipe_fma.avg.pct_of_peak_sustained_active,<span class="se">\</span>
@@ -3007,20 +3001,17 @@
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    sm__inst_executed_pipe_fma...active     83.10  %
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    smsp__issue_active...active             95.80  %
 </code></pre></div>
-<p>השכבה שהשתפרה היא שכבה 2 - ניצולת ה-SM זינקה מ-0.76% ל-99.3%. עכשיו, כשכל ה-SM עובדים, מספר ה-fma סוף-סוף אמין (83%), ואפשר לרדת הלאה ולשאול אם 83% זה הגבול (שיעור 7.1, roofline).</p>
-<p>למה זה עבד: העץ אילץ אותנו לתקן את השכבה הגסה קודם. לו קפצנו ישר לשכבה 3 היינו "מתקנים" kernel שכבר הראה fma של 80% - ומבזבזים זמן על 1/132 מהמכונה. רק אחרי שהרווינו את ה-SM המספרים העמוקים יותר נהיו בעלי משמעות.</p>
-<p>איך להכליל: זה התהליך לכל kernel, תמיד באותו סדר - GPU util (nvidia-smi) -&gt; SM util -&gt; pipe util -&gt; issue efficiency. אל תרדו שכבה עד שהשכבה שמעליה גבוהה כמה שהיא יכולה. מדד עדין תמיד ממוצע רק על מה שהשכבה הגסה השאירה פעיל, ולכן קריאתו לפני שהשכבה הגסה תוקנה מטעה בהכרח.</p>
+<p>שכבה 2 קפצה מ-0.76% ל-99.3%, ורק עכשיו ה-83.1% של ה-<code>fma</code> וה-95.8% של יעילות ההנפקה הם מספרים אמינים שמשקפים את כל הכרטיס. אם היינו מדלגים ישר לשכבה 3 בהתחלה, היינו עובדים על אופטימיזציה של 1/132 מהחומרה.</p>
 <h3 id="5-nvidia-smi-ncu">פתרון תרגיל 5 (בונוס) - למה nvidia-smi ו-ncu לא מסכימים<a class="headerlink" href="#5-nvidia-smi-ncu" title="Permanent link">&para;</a></h3>
-<p>בזמן ש-<code>./profile compute 1 256 2000000 &amp;</code> רץ ברקע, <code>nvidia-smi --query-gpu=utilization.gpu --format=csv -l 1</code> מדווח:</p>
+<p>בזמן ש-<code>./profile compute 1 256 2000000 &amp;</code> רץ ברקע, <code>nvidia-smi --query-gpu=utilization.gpu --format=csv -l 1</code> מציג:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>utilization.gpu [%]
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>99 %
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>100 %
 <a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>99 %
 </code></pre></div>
-<p>ואילו <code>ncu</code> על אותו kernel נותן <code>sm__cycles_active...elapsed</code> = <strong>0.76%</strong>.</p>
-<p>ההסבר: השניים מודדים דברים שונים לחלוטין. <code>nvidia-smi</code> מדווח ניצולת GPU/kernel - מדד גס, כמעט בינארי, שדוגם "האם רץ kernel כלשהו בחלון הדגימה". block יחיד מספיק כדי שהתשובה תהיה "כן" בכל דגימה, ולכן הוא מראה ~100%. הוא <strong>לא</strong> מבחין בין SM אחד עובד ל-132 עובדים - זה מחוץ לרזולוציה שלו. <code>ncu</code> לעומתו סופר מחזורי-שעון ברמת כל SM וממצע על כל 132 ה-SM, ולכן הוא רואה ש-131 מהם בטלים ומדווח 0.76%. לכן <code>nvidia-smi</code> הוא כלי ניטור מערכת (שיעור 5.4) מצוין לבדיקת החיים "האם ה-GPU עובד או בטל" - הצעד הראשון בדיבוג - אבל הוא עיוור לניצול הפנימי, ולכן לעולם לא הצעד האחרון. את זה עושה profiler.</p>
-<p>למה זה עבד: הפער הוא ההדגמה החיה של שתי הקומות העליונות בהיררכיה - הקומה הגסה (<code>nvidia-smi</code>) משקרת ב-100%, והקומה השנייה (<code>ncu</code>) חושפת את האמת ב-0.76%. אותו kernel, שני מספרים שרחוקים פי 130, ושניהם "נכונים" - כי הם מודדים שאלות שונות.</p>
-<p>איך להכליל: אל תסמכו על <code>nvidia-smi</code> כדי לקבוע אם kernel יעיל. השתמשו בו כדי לענות "האם ה-GPU בטל?" (אם כן - הבעיה בhost/תזמון, שיעור 7.4), ורק אם הוא מראה עומס, רדו ל-<code>ncu</code> כדי למדוד את הניצולת האמיתית שכבה-שכבה.</p>
+<p>לעומת <code>sm__cycles_active...elapsed = 0.76%</code> ב-<code>ncu</code> על אותו kernel בדיוק.</p>
+<p>שני הכלים פשוט עונים על שאלות שונות. הכלי <code>nvidia-smi</code> דוגם ניצולת GPU ברמת המערכת - כמעט שאלה בינארית של "האם רץ kernel כלשהו על הכרטיס במהלך חלון הדגימה?". מספיק ש-block אחד רץ על SM אחד כדי שהתשובה תהיה "כן" בכל דגימה, ולכן הוא מדווח ~100%. לעומתו, <code>ncu</code> סופר מחזורי שעון ברמת החומרה וממצע על כל 132 ה-SMs, ולכן הוא חושף מיד ש-131 מהם ריקים.</p>
+<p>מכאן חלוקת העבודה המעשית: תתחילו ב-<code>nvidia-smi</code> רק כדי לבדוק אם ה-GPU בכלל עובד (אם הוא על 0%, הבעיה בצד ה-host או בתזמון, כמו בשיעור 7.4). ברגע שהוא מראה עומס, עברו ל-<code>ncu</code> כדי למדוד מה באמת קורה בתוך הכרטיס שכבה אחר שכבה.</p>
 
 
 
@@ -3041,7 +3032,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

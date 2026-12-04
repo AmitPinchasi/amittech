@@ -3636,9 +3636,9 @@
 
 <h1 id="_1">קריאות מערכת ושגיאות בגבול המשתמש<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>נניח שהתוכנית ביקשה לכתוב אלף בייטים וקיבלה תוצאה של מאתיים. לא בהכרח התרחשה שגיאה, והבייטים הראשונים כבר עשויים להגיע ליעד. אם ננסה שוב את כל הבאפר, נשכפל את ההתחלה. אם נפרש כל תוצאה שאינה אלף ככישלון מלא, נאבד מידע על עבודה שכבר נעשתה. לכן לולאת קלט ופלט צריכה לנהל התקדמות, ולא רק לנסות שוב.</p>
-<p>לפני שנבנה אותה, נפריד בין שכבות. המתודה <code>Write::write</code> היא חוזה של ספריית ראסט, ומימוש מסוים שלה עשוי לעבוד רק בזיכרון. כתיבה לקובץ עוברת דרך עטיפות מערכת, שלעיתים משתמשות ב־libc. קריאת syscall גולמית משתמשת ב־ABI של הקרנל. חלק מהפעולות, כגון קריאת שעון בתנאים מסוימים, יכולות להשתמש ב־vDSO בלי מעבר syscall רגיל.</p>
-<p>המעבר ממצב משתמש למצב קרנל אינו בהכרח context switch בין משימות. אותה משימה יכולה להיכנס לקרנל, לבצע עבודה ולחזור בלי שה־scheduler יריץ משימה אחרת. לעומת זאת, פעולה חסומה יכולה להוביל גם להחלפת משימה. מדידה שמכנה כל syscall בשם context switch מערבבת שתי עלויות שונות ומקשה להבין את התוצאה.</p>
-<p>הפונקציה הבאה היא כלי עזר מלא לניהול כתיבה. היא מחזירה גם כמה בייטים הושלמו כאשר השגיאה אינה ניתנת לטיפול מקומי.</p>
+<p>לפני שנבנה אותה, נפריד בין שכבות. המתודה <code>Write::write</code> היא חוזה של ספריית ראסט, ומימוש מסוים שלה עשוי לעבוד רק בזיכרון. כתיבה לקובץ עוברת דרך עטיפות מערכת, שלעיתים משתמשות ב-libc. קריאת syscall גולמית משתמשת ב-ABI של הקרנל. חלק מהפעולות, כגון קריאת שעון בתנאים מסוימים, יכולות להשתמש ב-vDSO בלי מעבר syscall רגיל.</p>
+<p>המעבר ממצב משתמש למצב קרנל הוא לא בהכרח context switch בין משימות. אותה משימה יכולה להיכנס לקרנל, לבצע עבודה ולחזור בלי שה-scheduler יריץ משימה אחרת. לעומת זאת, פעולה חסומה יכולה להוביל גם להחלפת משימה. מדידה שמכנה כל syscall בשם context switch מערבבת שתי עלויות שונות ומקשה להבין את התוצאה.</p>
+<p>הפונקציה הבאה היא כלי עזר מלא לניהול כתיבה. היא מחזירה גם כמה בייטים הושלמו כאשר השגיאה לא ניתנת לטיפול מקומי.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">use</span><span class="w"> </span><span class="n">std</span><span class="p">::</span><span class="n">io</span><span class="p">::{</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="n">Write</span><span class="p">};</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="k">fn</span><span class="w"> </span><span class="nf">write_progress</span><span class="o">&lt;</span><span class="n">W</span><span class="p">:</span><span class="w"> </span><span class="nc">Write</span><span class="o">&gt;</span><span class="p">(</span><span class="n">writer</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="nc">mut</span><span class="w"> </span><span class="n">W</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">:</span><span class="w"> </span><span class="kp">&amp;</span><span class="p">[</span><span class="kt">u8</span><span class="p">])</span>
@@ -3655,7 +3655,7 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nb">Ok</span><span class="p">(</span><span class="n">done</span><span class="p">)</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="p">}</span>
 </code></pre></div>
-<p>החוזה של <code>Write</code> מבטיח שתוצאה מוצלחת אינה גדולה מאורך הפרוסה שנמסרה. המימוש שלנו מסתמך על החוזה הזה. הוא מנסה שוב אחרי <code>Interrupted</code>, אבל מחזיר <code>WouldBlock</code> למשתמש כדי שיוכל להמתין למוכנות במקום להסתובב בלולאה שצורכת מעבד. בפרק האסינכרוני נחבר את נקודת העצירה הזאת למנגנון אירועים.</p>
+<p>החוזה של <code>Write</code> מבטיח שתוצאה מוצלחת לא גדולה מאורך הפרוסה שנמסרה. המימוש שלנו מסתמך על החוזה הזה. הוא מנסה שוב אחרי <code>Interrupted</code>, אבל מחזיר <code>WouldBlock</code> למשתמש כדי שיוכל להמתין למוכנות במקום להסתובב בלולאה שצורכת מעבד. בפרק האסינכרוני נחבר את נקודת העצירה הזאת למנגנון אירועים.</p>
 <p>נבדוק את הלוגיקה בלי להסתמך על תזמון של הקרנל. הוסיפו את הקוד הבא לאותו קובץ והריצו אותו כתוכנית רגילה.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">struct</span><span class="w"> </span><span class="nc">Scripted</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">calls</span><span class="p">:</span><span class="w"> </span><span class="kt">usize</span><span class="p">,</span><span class="w"> </span><span class="n">output</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="kt">u8</span><span class="o">&gt;</span><span class="w"> </span><span class="p">}</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">impl</span><span class="w"> </span><span class="n">Write</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">Scripted</span><span class="w"> </span><span class="p">{</span>
@@ -3683,10 +3683,10 @@
 <a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a><span class="p">}</span>
 </code></pre></div>
 <p>הבדיקה מפרידה בין שגיאה שקדמה לכל התקדמות לבין עצירה אחרי כתיבה חלקית. השוו לגרסה שמנסה שוב את כל <code>input</code> אחרי <code>WouldBlock</code>, וראו שהיעד יקבל קידומת כפולה. זאת דוגמה למצב שבו retry נכון ברמת פונקציה אחת שגוי ברמת הפרוטוקול שמעליה.</p>
-<p>כאשר משתמשים ישירות ב־libc, צריך לקרוא את <code>errno</code> רק אחרי תוצאה שמוגדרת ככשל, ולשמור אותו לפני קריאה נוספת שעלולה לשנותו. הערך אינו מתאפס אוטומטית בכל הצלחה. בראסט הפונקציה <code>io::Error::last_os_error</code> לוכדת את השגיאה הנוכחית, אבל אינה יודעת אם הקריאה הקודמת באמת נכשלה.</p>
-<p>גם לכלל הניסיון החוזר יש גבולות. בלינוקס אין לחזור באופן עיוור על <code>close</code> לאחר שגיאה, משום שהמספר עשוי כבר להשתחרר ולהיות בשימוש חוזר. ניסיון נוסף עלול לסגור משאב אחר. לפני שמוסיפים לולאת <code>EINTR</code> לכל עטיפה, קוראים את החוזה של הפעולה המסוימת ובודקים מה נשאר תקף אחרי הכשל.</p>
-<p>כתיבה מלאה גם אינה אומרת שהנתון עמיד אחרי הפסקת חשמל, ואינה אומרת שהיישום בצד השני כבר עיבד אותו. התוצאה אומרת שהשכבה המסוימת קיבלה את מספר הבייטים שהחזירה. את גבולות העמידות נלמד בפרק האחסון, ואת אישורי הפרוטוקול בפרק הרשתות.</p>
-<p>החוזים המדויקים של כתיבה וסגירה מופיעים ב<a href="https://man7.org/linux/man-pages/man2/write.2.html">עמוד write</a> וב<a href="https://man7.org/linux/man-pages/man2/close.2.html">עמוד close</a>. קראו במיוחד מה קורה אחרי התקדמות חלקית, משום שזה המקום שבו קוד שנראה מסודר משכפל או מאבד עבודה.</p>
+<p>כאשר משתמשים ישירות ב-libc, צריך לקרוא את <code>errno</code> רק אחרי תוצאה שמוגדרת ככשל, ולשמור אותו לפני קריאה נוספת שעלולה לשנותו. הערך אינו מתאפס אוטומטית בכל הצלחה. בראסט הפונקציה <code>io::Error::last_os_error</code> לוכדת את השגיאה הנוכחית, אבל לא יודעת אם הקריאה הקודמת באמת נכשלה.</p>
+<p>גם לכלל הניסיון החוזר יש גבולות. בלינוקס אין לחזור באופן עיוור על <code>close</code> לאחר שגיאה, כי המספר עשוי כבר להשתחרר ולהיות בשימוש חוזר. ניסיון נוסף עלול לסגור משאב אחר. לפני שמוסיפים לולאת <code>EINTR</code> לכל עטיפה, קוראים את החוזה של הפעולה המסוימת ובודקים מה נשאר תקף אחרי הכשל.</p>
+<p>כתיבה מלאה גם לא אומרת שהנתון עמיד אחרי הפסקת חשמל, ולא אומרת שהיישום בצד השני כבר עיבד אותו. התוצאה אומרת שהשכבה המסוימת קיבלה את מספר הבייטים שהחזירה. את גבולות העמידות נלמד בפרק האחסון, ואת אישורי הפרוטוקול בפרק הרשתות.</p>
+<p>החוזים המדויקים של כתיבה וסגירה מופיעים ב<a href="https://man7.org/linux/man-pages/man2/write.2.html">עמוד write</a> וב<a href="https://man7.org/linux/man-pages/man2/close.2.html">עמוד close</a>. קראו במיוחד מה קורה אחרי התקדמות חלקית, כי זה המקום שבו קוד שנראה מסודר משכפל או מאבד עבודה.</p>
 
 
 
@@ -3707,7 +3707,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

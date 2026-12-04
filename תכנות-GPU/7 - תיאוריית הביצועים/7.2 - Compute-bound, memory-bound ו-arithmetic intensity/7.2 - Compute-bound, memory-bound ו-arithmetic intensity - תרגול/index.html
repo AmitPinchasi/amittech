@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תהפכו את מודל ה-Roofline לכלי עבודה מספרי. תתחילו בחישוב ידני של arithmetic intensity לשלושה גרעינים ותסווגו כל אחד מול ה-ridge point של H100;...">
+        <meta name="description" content="בתרגול הזה נחשב arithmetic intensity ידנית, ננתח את דוגמת ה-LLM של 1 TB על H100, נבדוק איך דיוקי FP8 ו-FP4 מזיזים את נקודת הרכס, ונוודא את הסיווג אמפירית...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="7.2 - Compute-bound, memory-bound ו-arithmetic intensity - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תהפכו את מודל ה-Roofline לכלי עבודה מספרי. תתחילו בחישוב ידני של arithmetic intensity לשלושה גרעינים ותסווגו כל אחד מול ה-ridge point של H100;..." />
+<meta property="og:description" content="בתרגול הזה נחשב arithmetic intensity ידנית, ננתח את דוגמת ה-LLM של 1 TB על H100, נבדוק איך דיוקי FP8 ו-FP4 מזיזים את נקודת הרכס, ונוודא את הסיווג אמפירית..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="7.2 - Compute-bound, memory-bound ו-arithmetic intensity - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תהפכו את מודל ה-Roofline לכלי עבודה מספרי. תתחילו בחישוב ידני של arithmetic intensity לשלושה גרעינים ותסווגו כל אחד מול ה-ridge point של H100;..." />
+<meta property="twitter:description" content="בתרגול הזה נחשב arithmetic intensity ידנית, ננתח את דוגמת ה-LLM של 1 TB על H100, נבדוק איך דיוקי FP8 ו-FP4 מזיזים את נקודת הרכס, ונוודא את הסיווג אמפירית..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/7%20-%20%D7%AA%D7%99%D7%90%D7%95%D7%A8%D7%99%D7%99%D7%AA%20%D7%94%D7%91%D7%99%D7%A6%D7%95%D7%A2%D7%99%D7%9D/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity/7.2%20-%20Compute-bound%2C%20memory-bound%20%D7%95-arithmetic%20intensity%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2052,10 +2052,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-fp8fp4-compute-bound" class="md-nav__link">
+  <a href="#3-fp8-fp4-compute-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 3 - מדוע FP8/FP4 מקשים להישאר compute-bound
+        תרגיל 3 - למה FP8 ו-FP4 מקשים להישאר compute-bound
       
     </span>
   </a>
@@ -2063,10 +2063,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-arithmetic-intensity-memory-bound" class="md-nav__link">
+  <a href="#4-arithmetic-intensity-kernel-memory-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - להעלות arithmetic intensity לגרעין memory-bound
+        תרגיל 4 - העלאת arithmetic intensity ל-kernel שהוא memory-bound
       
     </span>
   </a>
@@ -2088,7 +2088,7 @@
   <a href="#6-arithmetic-intensity-ncu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס) - למדוד arithmetic intensity ישירות ב-ncu
+        תרגיל 6 (בונוס) - מדידת arithmetic intensity ישירות ב-ncu
       
     </span>
   </a>
@@ -2678,10 +2678,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-fp8fp4-compute-bound" class="md-nav__link">
+  <a href="#3-fp8-fp4-compute-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 3 - מדוע FP8/FP4 מקשים להישאר compute-bound
+        תרגיל 3 - למה FP8 ו-FP4 מקשים להישאר compute-bound
       
     </span>
   </a>
@@ -2689,10 +2689,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-arithmetic-intensity-memory-bound" class="md-nav__link">
+  <a href="#4-arithmetic-intensity-kernel-memory-bound" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - להעלות arithmetic intensity לגרעין memory-bound
+        תרגיל 4 - העלאת arithmetic intensity ל-kernel שהוא memory-bound
       
     </span>
   </a>
@@ -2714,7 +2714,7 @@
   <a href="#6-arithmetic-intensity-ncu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס) - למדוד arithmetic intensity ישירות ב-ncu
+        תרגיל 6 (בונוס) - מדידת arithmetic intensity ישירות ב-ncu
       
     </span>
   </a>
@@ -2864,69 +2864,63 @@
   <h1>7.2 - Compute-bound, memory-bound ו-arithmetic intensity - תרגול</h1>
 
 <h2 id="-compute-bound-memory-bound-arithmetic-intensity">תרגול - Compute-bound, memory-bound ו-arithmetic intensity<a class="headerlink" href="#-compute-bound-memory-bound-arithmetic-intensity" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תהפכו את מודל ה-Roofline לכלי עבודה מספרי. תתחילו בחישוב ידני של arithmetic intensity לשלושה גרעינים ותסווגו כל אחד מול ה-ridge point של H100; אחר כך תנתחו את דוגמת ה-LLM של 1 TB - תחשבו intertoken latency ותמצאו את גודל ה-batch הדרוש כדי להתקרב ל-compute-bound; לאחר מכן תסבירו בעזרת טבלת ה-ridge point למה FP8/FP4 מקשים להישאר compute-bound; ולבסוף תציעו טרנספורמציה שמעלה arithmetic intensity לגרעין memory-bound, ותאמתו הכל אמפירית עם <code>ncu</code>. חלק מהתרגילים הם עיפרון-ונייר, וחלק דורשים GPU (H100 הוא כרטיס הייחוס, אך כל כרטיס NVIDIA יעבוד, כולל T4 חינמי ב-Google Colab). עבדו לפי הסדר - כל תרגיל נשען על הקודם.</p>
+<p>בתרגול הזה נחשב arithmetic intensity ידנית, ננתח את דוגמת ה-LLM של 1 TB על H100, נבדוק איך דיוקי FP8 ו-FP4 מזיזים את נקודת הרכס, ונוודא את הסיווג אמפירית ב-Nsight Compute. התרגילים הראשונים הם חישוביים (דף ומחשבון), והאחרונים דורשים GPU עם CUDA Toolkit (H100 הוא כרטיס הייחוס, אבל כל כרטיס NVIDIA יעבוד, כולל T4 ב-Google Colab).</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>לצד המחשבון, כדאי שיהיה מותקן CUDA Toolkit לתרגילים האמפיריים. בררו את הכרטיס ואת רוחב הפס התיאורטי שלו:</p>
+<p>לתרגילים האמפיריים בדקו את דגם הכרטיס ואת נתוני הזיכרון שלו:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>name,memory.total<span class="w"> </span>--format<span class="o">=</span>csv
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>nvidia-smi<span class="w"> </span>-q<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A2<span class="w"> </span>-i<span class="w"> </span><span class="s2">"Max.*Clocks\|Memory"</span>
 </code></pre></div>
-<p>מספרי הייחוס שנשתמש בהם לאורך התרגול (H100 SXM, מתוך ההרצאה): arithmetic bandwidth של כ-989 TFLOP/s ב-BF16 ו-1979 TFLOP/s ב-FP8; memory bandwidth של 3.35 TB/s; ומכאן ridge point של 295 (BF16) ו-592 (FP8) FLOPs לכל בית. שמרו את הטבלה מההרצאה בהישג יד.</p>
+<p>מספרי הייחוס ל-H100 SXM מתוך ההרצאה: arithmetic bandwidth של 989 TFLOP/s ב-BF16 ו-1979 TFLOP/s ב-FP8, רוחב פס זיכרון של 3.35 TB/s, ונקודת רכס של 295 (BF16) וכ-591 (FP8) FLOPs לבית.</p>
 <h3 id="1-arithmetic-intensity">תרגיל 1 - חישוב וסיווג של arithmetic intensity<a class="headerlink" href="#1-arithmetic-intensity" title="Permanent link">&para;</a></h3>
-<p>כאן אין קוד - רק עיפרון, נייר ומחשבון. עבדו על שלושה גרעינים והשוו כל אחד ל-ridge point של H100 ב-BF16 (295 FLOPs/byte).</p>
+<p>חשבו את ה-arithmetic intensity עבור שלושת ה-kernels הבאים והשוו כל אחד לנקודת הרכס של H100 ב-BF16 (295 FLOPs/byte):</p>
 <ol>
-<li><strong>SAXPY</strong> (<code>y = a*x + y</code>, וקטורים באורך <code>N</code>, דיוק float של 4 בתים): כתבו את מספר ה-FLOPs, את מספר הבתים שזזים (זכרו: קריאת <code>x</code>, קריאת <code>y</code>, כתיבת <code>y</code>), חשבו את ה-arithmetic intensity, וסווגו - compute-bound או memory-bound?</li>
-<li><strong>פעולה איבר-איבר</strong> מהצורה <code>z = x + y</code> (חיבור וקטורים, שני קלטים ופלט אחד, float): חזרו על אותו תהליך. שימו לב במה המכנה שונה מ-SAXPY.</li>
-<li><strong>SGEMM</strong> (<code>C = A@B + C</code>, מטריצות מרובעות <code>N x N</code>, float): כתבו את ה-FLOPs (<code>2N^3</code>), את הבתים (<code>16N^2</code>, ארבע מטריצות), חשבו את הarithmetic intensity כפונקציה של <code>N</code>, ומצאו את ה-<code>N</code> המינימלי שבו הגרעין נעשה compute-bound על H100.</li>
+<li><strong>ה-kernel של SAXPY</strong> (<code>y = a*x + y</code>, וקטורים באורך <code>N</code>, דיוק <code>float</code> של 4 בתים): מצאו את מספר ה-FLOPs, את מספר הבתים שזזים (קריאת <code>x</code>, קריאת <code>y</code> וכתיבת <code>y</code>), את ה-arithmetic intensity, וסווגו ל-compute-bound או memory-bound.</li>
+<li><strong>חיבור וקטורים</strong> (<code>z = x + y</code>, שני קלטים ופלט אחד ב-<code>float</code>): חזרו על החישוב ובדקו איך היחס משתנה לעומת SAXPY.</li>
+<li><strong>ה-kernel של SGEMM</strong> (<code>C = A@B + C</code>, מטריצות מרובעות <code>N x N</code>, דיוק <code>float</code>): כתבו את מספר ה-FLOPs (<code>2N^3</code>), את מספר הבתים (<code>16N^2</code>), בטאו את ה-arithmetic intensity כפונקציה של <code>N</code>, ומצאו את ה-<code>N</code> המינימלי שממנו ה-kernel הופך ל-compute-bound על H100.</li>
 </ol>
-<p>רמז: לכל גרעין, ה-arithmetic intensity הוא <code>FLOPs / bytes</code>. ב-SAXPY וב-חיבור הווקטורים ה-<code>N</code> יתבטל ותקבלו מספר קבוע - השוו אותו ל-295. ב-SGEMM ה-<code>N</code> לא יתבטל; קבלתם <code>N/8</code>, ואז פתרו את אי-השוויון <code>N/8 &gt;= 295</code>. שימו לב שחיבור הווקטורים (<code>z = x + y</code>) מזיז 12 בתים לכל איבר אבל מבצע רק FLOP אחד - arithmetic intensity נמוכה אף מ-SAXPY.</p>
 <h3 id="2-intertoken-latency-batch-llm">תרגיל 2 - intertoken latency ו-batch לדוגמת ה-LLM<a class="headerlink" href="#2-intertoken-latency-batch-llm" title="Permanent link">&para;</a></h3>
-<p>עיפרון ונייר. עבדו על מודל LLM של <strong>500 מיליארד פרמטרים בדיוק 16 ביט</strong> (2 בתים לפרמטר), בדיוק כמו בהרצאה. הפעם, במקום ה-GPU ההיפותטי, השתמשו בכרטיס H100 אמיתי: memory bandwidth של <strong>3.35 TB/s</strong> ו-arithmetic bandwidth של <strong>989 TFLOP/s</strong> ב-BF16.</p>
+<p>עבדו על מודל LLM בן <strong>500 מיליארד פרמטרים בדיוק 16 ביט</strong> (2 בתים לפרמטר), הפעם על H100 אמיתי: memory bandwidth של <strong>3.35 TB/s</strong> ו-arithmetic bandwidth של <strong>989 TFLOP/s</strong> ב-BF16.</p>
 <ol>
-<li>חשבו את הגודל הכולל של המודל בבתים.</li>
-<li>חשבו את ה-intertoken latency המינימלי ל-decode של batch יחיד: כמה זמן לוקח לטעון את כל המשקלים פעם אחת ב-3.35 TB/s? זה הזמן לכל token.</li>
-<li>חשבו את ה-arithmetic intensity של decode ל-batch יחיד (רמז: כ-2 FLOPs לפרמטר במונה, כל המשקלים במכנה), וסווגו אותו מול ה-ridge point של H100 (295).</li>
-<li>מצאו את גודל ה-batch שבו הגרעין מתקרב ל-compute-bound: מכיוון שהarithmetic intensity גדלה לינארית ב-batch, איזה <code>B</code> מביא את הarithmetic intensity ל-ridge point?</li>
-<li>הסבירו בשורה: מה קורה ל-throughput כשעולים מ-batch 1 ל-batch שמצאתם, וכמה latency נוסף זה עולה?</li>
+<li>חשבו את הגודל הכולל של משקלי המודל בבתים.</li>
+<li>חשבו את ה-intertoken latency המינימלי ל-decode של batch יחיד (זמן טעינת כל המשקלים ב-3.35 TB/s).</li>
+<li>חשבו את ה-arithmetic intensity של decode ב-batch יחיד (כ-2 FLOPs לפרמטר במונה, כל המשקלים במכנה), וסווגו אותה מול נקודת הרכס 295.</li>
+<li>מאחר שה-arithmetic intensity גדלה לינארית בגודל ה-batch, מהו ה-<code>B</code> שדרוש כדי להגיע לנקודת הרכס של H100?</li>
+<li>מה קורה ל-throughput כשעולים מ-batch 1 ל-batch שמצאתם, וכמה latency נוסף זה עולה לכל forward pass?</li>
 </ol>
-<p>רמז: גודל = <code>500·10^9 × 2</code> בתים. זמן טעינה = גודל חלקי רוחב הפס. הarithmetic intensity ל-batch יחיד = <code>(2 × 500·10^9) FLOP / (10^12 בתים)</code>. מכיוון שהarithmetic intensity ל-batch של <code>B</code> היא <code>B</code> פעמים זו של batch יחיד, השוו <code>B × (arithmetic intensity יחיד) = 295</code>. ה-throughput גדל פי <code>B</code> בזמן שה-latency לכל forward pass נשאר זהה - זהו ה"batching בחינם".</p>
-<h3 id="3-fp8fp4-compute-bound">תרגיל 3 - מדוע FP8/FP4 מקשים להישאר compute-bound<a class="headerlink" href="#3-fp8fp4-compute-bound" title="Permanent link">&para;</a></h3>
-<p>עיפרון ונייר, בעזרת טבלת ה-ridge point מההרצאה.</p>
+<h3 id="3-fp8-fp4-compute-bound">תרגיל 3 - למה FP8 ו-FP4 מקשים להישאר compute-bound<a class="headerlink" href="#3-fp8-fp4-compute-bound" title="Permanent link">&para;</a></h3>
+<p>היעזרו בטבלת ה-ridge point מההרצאה:</p>
 <ol>
-<li>חשבו מחדש את שלושת ערכי ה-ridge point של B200 מהטבלה מתוך רוחבי הפס: BF16 (2250 TFLOP/s), FP8 (4500 TFLOP/s), FP4 (9000 TFLOP/s), כולם מול memory bandwidth של 8 TB/s. ודאו שקיבלתם 281, 562, 1125.</li>
-<li>הסבירו במילים: כשיורדים מ-BF16 ל-FP8 ל-FP4, מה קורה ל-arithmetic bandwidth ומה קורה ל-memory bandwidth? למה היחס (ה-ridge point) קופץ?</li>
-<li>קחו גרעין SGEMM עם arithmetic intensity של <code>N/8</code>. מצאו את ה-<code>N</code> המינימלי להיות compute-bound על B200 בכל אחד משלושת הדיוקים. מה זה אומר על גודל המטריצה שצריך כדי למצות את החומרה ב-FP4 לעומת BF16?</li>
-<li>נסחו את הפרדוקס בשורה אחת: דיוק נמוך נותן יותר כוח חישוב, אבל דורש <em>יותר</em> arithmetic intensity כדי לנצל אותו. למה זו לא סתירה?</li>
+<li>חשבו את שלוש נקודות הרכס של B200 מתוך רוחבי הפס: BF16 (2250 TFLOP/s), FP8 (4500 TFLOP/s) ו-FP4 (9000 TFLOP/s), כולן מול 8 TB/s של HBM3e. ודאו שקיבלתם 281, 562 ו-1125.</li>
+<li>הסבירו מה קורה ל-arithmetic bandwidth ול-memory bandwidth כשמורידים דיוק מ-BF16 ל-FP8 ול-FP4, ולמה היחס ביניהם קופץ.</li>
+<li>עבור SGEMM עם arithmetic intensity של <code>N/8</code>, מצאו את ה-<code>N</code> המינימלי להיות compute-bound על B200 בכל אחד משלושת הדיוקים. מה זה אומר על גודל המטריצה הנדרש ב-FP4 לעומת BF16?</li>
+<li>הסבירו במשפט אחד למה העובדה שדיוק נמוך נותן יותר כוח חישוב אבל דורש יותר arithmetic intensity היא לא סתירה.</li>
 </ol>
-<p>רמז: ridge point = <code>arithmetic BW / memory BW</code>. ב-FP8 ה-arithmetic BW מוכפל מול BF16 בעוד ה-memory BW זהה (אותו HBM3e של 8 TB/s), ולכן הרכס מוכפל. עבור SGEMM פתרו <code>N/8 &gt;= ridge</code>, כלומר <code>N &gt;= 8 × ridge</code>: ל-BF16 תקבלו <code>N &gt;= 2248</code>, ל-FP4 <code>N &gt;= 9000</code>. המטריצה שצריך ב-FP4 גדולה בהרבה - הדיוק הנמוך "רעב" יותר לarithmetic intensity.</p>
-<h3 id="4-arithmetic-intensity-memory-bound">תרגיל 4 - להעלות arithmetic intensity לגרעין memory-bound<a class="headerlink" href="#4-arithmetic-intensity-memory-bound" title="Permanent link">&para;</a></h3>
-<p>בחרו גרעין memory-bound והציעו טרנספורמציה קונקרטית שמעלה את ה-arithmetic intensity שלו ומזיזה אותו ימינה על ה-Roofline.</p>
+<h3 id="4-arithmetic-intensity-kernel-memory-bound">תרגיל 4 - העלאת arithmetic intensity ל-kernel שהוא memory-bound<a class="headerlink" href="#4-arithmetic-intensity-kernel-memory-bound" title="Permanent link">&para;</a></h3>
 <ol>
-<li>קחו כ"קורבן" שרשרת של פעולות איבר-איבר, למשל <code>d = relu(a*x + b)</code> המחושבת כשלושה גרעינים נפרדים: <code>t1 = a*x</code>, <code>t2 = t1 + b</code>, <code>d = relu(t2)</code>. חשבו את ה-arithmetic intensity של המימוש הזה: כמה בתים נעים אם כל גרעין קורא את הקלט שלו וכותב פלט ל-global memory, וכמה FLOPs?</li>
-<li>הציעו את הטרנספורמציה: <strong>kernel fusion</strong> - איחוד שלושת הגרעינים לאחד שקורא <code>x</code> פעם אחת, מבצע את שלושת השלבים באוגרים, וכותב <code>d</code> פעם אחת. חשבו מחדש את הבתים ואת הarithmetic intensity.</li>
-<li>תַארו טרנספורמציה שנייה מההרצאה - דחיסה (compression) או gradient checkpointing - והסבירו איזו עבודת זיכרון היא חוסכת ובאיזו עבודת חישוב היא משלמת.</li>
-<li>הסבירו למה ההעלאה הזו "כמעט חינם" כשהגרעין המקורי היה memory-bound, ומתי היא מפסיקה להשתלם.</li>
+<li>קחו את שרשרת הפעולות <code>d = relu(a*x + b)</code> כשלושה kernels נפרדים: <code>t1 = a*x</code>, <code>t2 = t1 + b</code>, <code>d = relu(t2)</code> (על <code>float</code>, כש-<code>a</code> ו-<code>b</code> סקלרים). חשבו כמה בתים זזים ב-global memory וכמה FLOPs מתבצעים, ומצאו את ה-arithmetic intensity.</li>
+<li>בצעו <strong>kernel fusion</strong> ל-kernel אחד שקורא <code>x</code> פעם אחת, מחשב את הכל באוגרים וכותב <code>d</code> פעם אחת. חשבו מחדש את הבתים ואת ה-arithmetic intensity.</li>
+<li>בחרו שיטה נוספת מההרצאה - דחיסה (compression) או gradient checkpointing - והסבירו איזו עבודת זיכרון היא חוסכת ובמה היא משלמת בחישוב.</li>
+<li>למה הוספת FLOPs כזו כמעט לא עולה זמן כל עוד ה-kernel memory-bound, ומתי היא מפסיקה להשתלם?</li>
 </ol>
-<p>רמז: המימוש הלא-מאוחד מזיז את הביניים <code>t1</code> ו-<code>t2</code> הלוך ושוב ל-global memory - הרבה בתים על מעט FLOPs. ה-fusion שומר את הביניים באוגרים ומעלה את היחס FLOPs/byte. ההעלאה משתלמת כל עוד אתם משמאל ל-ridge point (החישוב היה בטל בין כה); היא מפסיקה להשתלם כשהגעתם לרכס והחישוב עצמו נעשה צוואר הבקבוק.</p>
 <h3 id="5-ncu">תרגיל 5 - אימות אמפירי עם ncu<a class="headerlink" href="#5-ncu" title="Permanent link">&para;</a></h3>
-<p>הפכו את הניתוח התיאורטי לתצפית. כתבו שני גרעינים - אחד memory-bound בעליל ואחד compute-bound - ותנו ל-Nsight Compute לאשר את הסיווג.</p>
+<p>כתבו תוכנית שמשווה בין kernel שהוא memory-bound מובהק לבין kernel שהוא compute-bound, ואמתו את הסיווג בפרופיילר:</p>
 <ol>
-<li>צרו <code>intensity.cu</code> עם שני גרעינים: <code>saxpy</code> (<code>y[i] = a*x[i] + y[i]</code>, arithmetic intensity 1/6) ו-GEMM דרך cuBLAS (arithmetic intensity גבוהה על מטריצות גדולות). קמפלו:</li>
+<li>צרו קובץ <code>intensity.cu</code> שמריץ <code>saxpy</code> (<code>y[i] = a*x[i] + y[i]</code>, עצימות 1/6) ו-GEMM גדול דרך cuBLAS (<code>N = 4096</code>). קמפלו (התאימו ארכיטקטורה אם אתם לא על H100):</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-o<span class="w"> </span>intensity<span class="w"> </span>intensity.cu<span class="w"> </span>-lcublas
 </code></pre></div>
 <ol>
-<li>הריצו כל אחד תחת ניתוח ה-Roofline האוטומטי של <code>ncu</code>, או לפחות בקשו את מטריקות רוחב הפס וניצול הpipelines:</li>
+<li>הריצו תחת <code>ncu</code>:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncu<span class="w"> </span>--set<span class="w"> </span>full<span class="w"> </span>./intensity
 </code></pre></div>
 <ol>
-<li>אתרו בפלט של SAXPY את אחוז ניצול הזיכרון (<code>dram__throughput</code>) ואת אחוז ניצול pipeline החישוב, ואשרו שהזיכרון קרוב לרוויה בעוד החישוב נמוך - זהו memory-bound. עשו את ההפך ל-GEMM.</li>
+<li>בדקו בפלט של כל אחד מה-kernels את אחוז ניצול הזיכרון (<code>Memory Throughput</code> / <code>dram__throughput</code>) מול אחוז ניצול החישוב (<code>Compute (SM) Throughput</code>), וודאו שב-SAXPY הזיכרון רווי וב-GEMM החישוב רווי.</li>
 </ol>
-<p>רמז: המטריקות המפתח הן <code>dram__throughput.avg.pct_of_peak_sustained_elapsed</code> (אחוז מרוחב הפס לזיכרון) מול <code>sm__pipe_tensor_cycles_active.avg.pct_of_peak_sustained_active</code> או <code>sm__throughput...</code> (ניצול pipelines החישוב). ב-SAXPY הראשון גבוה והשני נמוך; ב-GEMM ההפך. <code>ncu --set full</code> מפיק גם דיאגרמת Roofline מלאה עם הנקודה שלכם מסומנת - בדיוק הגרף מ-7.1.</p>
-<h3 id="6-arithmetic-intensity-ncu">תרגיל 6 (בונוס) - למדוד arithmetic intensity ישירות ב-ncu<a class="headerlink" href="#6-arithmetic-intensity-ncu" title="Permanent link">&para;</a></h3>
-<p>אל תסתפקו בחישוב ידני - תנו לפרופיילר לחשב את ה-arithmetic intensity שלכם ולמקם אתכם על ה-Roofline.</p>
+<h3 id="6-arithmetic-intensity-ncu">תרגיל 6 (בונוס) - מדידת arithmetic intensity ישירות ב-ncu<a class="headerlink" href="#6-arithmetic-intensity-ncu" title="Permanent link">&para;</a></h3>
+<p>במקום לספור FLOPs ובתים ביד, נמדוד את המונים החומרתיים של SAXPY ישירות:</p>
 <ol>
-<li>הריצו את גרעין ה-SAXPY שלכם ובקשו את שתי המטריקות שמרכיבות את הarithmetic intensity: סך פעולות הנקודה-צפה שבוצעו, וסך הבתים שזזו מ-DRAM ואליו.</li>
+<li>הריצו את <code>intensity</code> עם ארבעת המונים הבאים:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>smsp__sass_thread_inst_executed_op_fadd_pred_on.sum,<span class="se">\</span>
@@ -2935,10 +2929,10 @@
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>dram__bytes.sum<span class="w"> </span>./intensity
 </code></pre></div>
 <ol>
-<li>חשבו FLOPs מהמונים (זכרו: <code>ffma</code> נספרת כ-2 FLOP - כפל וחיבור), חלקו בסך הבתים מ-<code>dram__bytes.sum</code>, וקבלו את ה-arithmetic intensity הנמדד.</li>
-<li>השוו לערך התיאורטי 1/6 שחישבתם בתרגיל 1. הסבירו כל פער (למשל השפעת caches, יישור, גודל הבעיה).</li>
+<li>חשבו את סך ה-FLOPs מהמונים (<code>ffma</code> נספרת כ-2 FLOPs), חלקו ב-<code>dram__bytes.sum</code>, והשוו ל-<code>1/6</code> מתרגיל 1.</li>
+<li>הסבירו מה יכול לגרום לסטייה בין המדידה לערך התיאורטי.</li>
 </ol>
-<p>רמז: <code>FLOPs = fadd + fmul + 2*ffma</code> (כי כל <code>ffma</code> היא MAC = כפל + חיבור). חלקו ב-<code>dram__bytes.sum</code>. אם הווקטור קטן וחלקים ממנו נשארים בcache L2, ה-<code>dram__bytes.sum</code> יהיה נמוך מהצפוי וה-arithmetic intensity הנמדדת תעלה מעל 1/6 - הגדילו את הווקטור עד שהוא חורג בבירור מ-L2 כדי להתקרב לתיאוריה.</p>
+<p>רמז: הנוסחה מהמונים היא <code>FLOPs = fadd + fmul + 2*ffma</code>. אם הווקטור קטן מדי וחלק ממנו נשאר ב-L2 cache, הערך של <code>dram__bytes.sum</code> יהיה קטן מהתיאוריה וה-arithmetic intensity הנמדדת תקפוץ מעל <code>1/6</code> - ודאו שהווקטורים חורגים בבירור מגודל ה-L2 (50 MiB ב-H100).</p>
 
 
 
@@ -2959,7 +2953,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

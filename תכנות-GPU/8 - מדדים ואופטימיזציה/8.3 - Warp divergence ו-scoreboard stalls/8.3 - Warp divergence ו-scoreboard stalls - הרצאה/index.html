@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשיעור 2.1 הכרנו את מודל ה-SIMT (Single Instruction, Multiple Threads) - 32 threads שמאוגדים ל-warp ומריצים פקודה אחת יחד בכל מחזור. בפרק 4 למדנו לקרוא...">
+        <meta name="description" content="גם כשיש מספיק warps פעילים על ה-SM, כל warp בודד עדיין יכול להאט את הביצועים או לאבד כשירות (eligibility) בגלל מה שקורה בתוך זרם הפקודות שלו. שתי המכשלות...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="8.3 - Warp divergence ו-scoreboard stalls - הרצאה - עמית טק" />
-<meta property="og:description" content="בשיעור 2.1 הכרנו את מודל ה-SIMT (Single Instruction, Multiple Threads) - 32 threads שמאוגדים ל-warp ומריצים פקודה אחת יחד בכל מחזור. בפרק 4 למדנו לקרוא..." />
+<meta property="og:description" content="גם כשיש מספיק warps פעילים על ה-SM, כל warp בודד עדיין יכול להאט את הביצועים או לאבד כשירות (eligibility) בגלל מה שקורה בתוך זרם הפקודות שלו. שתי המכשלות..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="8.3 - Warp divergence ו-scoreboard stalls - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשיעור 2.1 הכרנו את מודל ה-SIMT (Single Instruction, Multiple Threads) - 32 threads שמאוגדים ל-warp ומריצים פקודה אחת יחד בכל מחזור. בפרק 4 למדנו לקרוא..." />
+<meta property="twitter:description" content="גם כשיש מספיק warps פעילים על ה-SM, כל warp בודד עדיין יכול להאט את הביצועים או לאבד כשירות (eligibility) בגלל מה שקורה בתוך זרם הפקודות שלו. שתי המכשלות..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls/8.3%20-%20Warp%20divergence%20%D7%95-scoreboard%20stalls%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -238,7 +238,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#-simt-warp-divergence" class="md-skip">
+        <a href="#-simt-warp-warp-divergence" class="md-skip">
           לדלג לתוכן
         </a>
       
@@ -2109,10 +2109,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-simt-warp-divergence" class="md-nav__link">
+  <a href="#-simt-warp-warp-divergence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מודל ה-SIMT וההתפצלות - warp divergence
+        מודל ה-SIMT והתפצלות ה-warp - Warp Divergence
       
     </span>
   </a>
@@ -2131,10 +2131,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compiler-predicates-active-mask" class="md-nav__link">
+  <a href="#-predicates-active-mask" class="md-nav__link">
     <span class="md-ellipsis">
       
-        איך הcompiler מטפל בהתפצלות - predicates ו-active mask
+        איך הקומפיילר מטפל בהתפצלות - Predicates ו-Active Mask
       
     </span>
   </a>
@@ -2145,7 +2145,7 @@
   <a href="#-branch-efficiency" class="md-nav__link">
     <span class="md-ellipsis">
       
-        יעילות ההסתעפות - branch efficiency
+        יעילות ההסתעפות - Branch Efficiency
       
     </span>
   </a>
@@ -2156,7 +2156,7 @@
   <a href="#-scoreboard-stalls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        עצירות לוח-התוצאות - scoreboard stalls
+        עצירות לוח התוצאות - Scoreboard Stalls
       
     </span>
   </a>
@@ -2164,10 +2164,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-scoreboard-sass-" class="md-nav__link">
+  <a href="#-scoreboard-sass" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סימון ה-scoreboard ב-SASS - קריאת המחסום
+        קריאת סימון ה-scoreboard ב-SASS
       
     </span>
   </a>
@@ -2178,18 +2178,7 @@
   <a href="#-nsight-compute" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מלכודות ואבחון ב-Nsight Compute
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        מדידה ומלכודות ב-Nsight Compute
       
     </span>
   </a>
@@ -2687,10 +2676,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-simt-warp-divergence" class="md-nav__link">
+  <a href="#-simt-warp-warp-divergence" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מודל ה-SIMT וההתפצלות - warp divergence
+        מודל ה-SIMT והתפצלות ה-warp - Warp Divergence
       
     </span>
   </a>
@@ -2709,10 +2698,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#compiler-predicates-active-mask" class="md-nav__link">
+  <a href="#-predicates-active-mask" class="md-nav__link">
     <span class="md-ellipsis">
       
-        איך הcompiler מטפל בהתפצלות - predicates ו-active mask
+        איך הקומפיילר מטפל בהתפצלות - Predicates ו-Active Mask
       
     </span>
   </a>
@@ -2723,7 +2712,7 @@
   <a href="#-branch-efficiency" class="md-nav__link">
     <span class="md-ellipsis">
       
-        יעילות ההסתעפות - branch efficiency
+        יעילות ההסתעפות - Branch Efficiency
       
     </span>
   </a>
@@ -2734,7 +2723,7 @@
   <a href="#-scoreboard-stalls" class="md-nav__link">
     <span class="md-ellipsis">
       
-        עצירות לוח-התוצאות - scoreboard stalls
+        עצירות לוח התוצאות - Scoreboard Stalls
       
     </span>
   </a>
@@ -2742,10 +2731,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-scoreboard-sass-" class="md-nav__link">
+  <a href="#-scoreboard-sass" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סימון ה-scoreboard ב-SASS - קריאת המחסום
+        קריאת סימון ה-scoreboard ב-SASS
       
     </span>
   </a>
@@ -2756,18 +2745,7 @@
   <a href="#-nsight-compute" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מלכודות ואבחון ב-Nsight Compute
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        מדידה ומלכודות ב-Nsight Compute
       
     </span>
   </a>
@@ -2911,11 +2889,11 @@
 
   <h1>8.3 - Warp divergence ו-scoreboard stalls - הרצאה</h1>
 
-<p>בשיעור 2.1 הכרנו את מודל ה-SIMT (Single Instruction, Multiple Threads) - 32 threads שמאוגדים ל-warp ומריצים פקודה אחת יחד בכל מחזור. בפרק 4 למדנו לקרוא SASS, האסמבלי האמיתי של החומרה, ובשיעורים 8.1 ו-8.2 ראינו כיצד occupancy (תפוסה) ו-warp state (מצב ה-warp) קובעים כמה עבודה מקבילה עומדת לרשות מתזמן ה-warps כדי להסתיר latency. עכשיו נרד רזולוציה אחת עמוק יותר ונשאל: גם כשיש לנו מספיק warps תושבים, מה גורם ל-warp בודד להפוך ללא-כשיר (not eligible) ולעכב את ההנפקה. בשיעור הזה נתמקד בשתי מכשלות שקוראים אותן ישירות ב-SASS - שתיהן חיות בדיוק בצומת שבין בקרת-הזרימה לבין תזמון ההנפקה. הראשונה היא warp divergence (התפצלות ה-warp) - מה קורה כש-32 ה-threads בתוך warp רוצים ללכת בכיוונים שונים של תנאי; המדד המכמת אותה הוא branch efficiency (יעילות ההסתעפות). השנייה היא scoreboard stall (עצירת לוח-התוצאות) - מה קורה כש-warp חייב להמתין לתוצאה של פקודה קודמת שעוד "בטיסה". נראה את שתיהן על SASS קונקרטי של H100, נבין את האסטרטגיה הלא-אינטואיטיבית של הcompiler בטיפול בהתפצלות, ונלמד לפענח את סימון ה-scoreboard בשורת פקודה - כלי אבחון שמלווה אתכם בכל פרופיל של ncu.</p>
-<h2 id="-simt-warp-divergence">מודל ה-SIMT וההתפצלות - warp divergence<a class="headerlink" href="#-simt-warp-divergence" title="Permanent link">&para;</a></h2>
-<p>נזכיר את הליבה של מודל ה-SIMT מ-2.1: ה-warp הוא יחידת ההנפקה. מתזמן ה-warp בוחר warp כשיר, שולף עבורו <strong>פקודה אחת</strong>, וכל 32 ה-threads מריצים אותה על הנתונים הפרטיים שלהם באותו מחזור-שעון. כל עוד כל 32 ה-threads מסכימים על מסלול ריצה יחיד - זהו המצב האידיאלי, וה-SIMT מנצל את החומרה במלואה: פענוח אחד, הנפקה אחת, 32 תוצאות.</p>
-<p>הבעיה מתחילה כשמופיע תנאי שתלוי בנתונים הפרטיים של כל thread. ה-glossary מגדיר זאת בחדות: <strong>warp divergence מתרחשת כאשר threads בתוך warp פוסעים במסלולי ריצה שונים בעקבות פקודת בקרת-זרימה.</strong> שימו לב לניסוח - זו איננה תופעה שאפשר "לתקן" בקוד. אם ההחלטה בענף תלויה בערך נתון פר-thread, אז לפי הגדרה אין שום דרך - לא למתכנת ולא לcompiler - למנוע את הפיצול. זו התפצלות <strong>תלוית-נתונים ובלתי-נמנעת</strong> מעצם בנייתה.</p>
-<p>בואו נראה את הדוגמה הקנונית. ה-kernel הבא מפצל את ה-threads לפי הערך שהם קראו מהזיכרון:</p>
+<p>גם כשיש מספיק warps פעילים על ה-SM, כל warp בודד עדיין יכול להאט את הביצועים או לאבד כשירות (eligibility) בגלל מה שקורה בתוך זרם הפקודות שלו. שתי המכשלות המרכזיות שחיות בצומת שבין בקרת הזרימה לתזמון ההנפקה הן <strong>warp divergence (התפצלות ה-warp)</strong> - שמודדים דרך <strong>branch efficiency</strong> - ו-<strong>scoreboard stalls (עצירות scoreboard)</strong>, שבהן ה-warp ממתין לתוצאה של פקודה קודמת שעדיין בדרך. נסתכל על שתיהן ישירות ב-SASS של H100, נבין למה הקומפיילר לפעמים מריץ פקודות "מבוזבזות" בכוונה, ונלמד לפענח את סימון המחסום של ה-scoreboard שמלווה כל אבחון ב-<code>ncu</code>.</p>
+<h2 id="-simt-warp-warp-divergence">מודל ה-SIMT והתפצלות ה-warp - Warp Divergence<a class="headerlink" href="#-simt-warp-warp-divergence" title="Permanent link">&para;</a></h2>
+<p>במודל ה-SIMT שראינו בשיעור 2.1, ה-warp הוא יחידת ההנפקה. המתזמן בוחר warp כשיר, שולף עבורו פקודה אחת, וכל 32 ה-threads מריצים אותה באותו מחזור על הנתונים שלהם. כל עוד כל 32 ה-threads הולכים באותו מסלול, החומרה עובדת ביעילות מלאה: פענוח אחד, הנפקה אחת, 32 תוצאות.</p>
+<p><strong>התפצלות warp (warp divergence)</strong> קורית ברגע ש-threads באותו warp לוקחים מסלולי ריצה שונים בעקבות תנאי. אם התנאי תלוי בערך שונה שכל thread קרא מהזיכרון, אין לקומפיילר או למתכנת דרך להעלים את הפיצול בלי לשנות את האלגוריתם או את סידור הנתונים - זו התפצלות תלוית-נתונים מעצם טבעה.</p>
+<p>הנה הדוגמה הקלאסית:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">divergent_kernel</span><span class="p">(</span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">idx</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -2928,11 +2906,11 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="p">}</span>
 </code></pre></div>
-<p>אם ה-<code>data</code> הוא רעש אקראי אחיד ב-[0,1), אז בתוך כל warp בערך חצי מה-threads יראו ערך גדול מ-0.5 (מסלול A) והחצי השני ערך קטן ממנו (מסלול B). ה-warp <strong>מתפצל</strong>: אין פקודה יחידה שמתאימה לכל 32 ה-threads בו-זמנית. איך החומרה מתמודדת עם זה? כאן נכנס מנגנון ה-predicate registers (אוגרי חיווי) וה-active mask (מסכת פעילות), ולזה נקדיש את הסעיף אחרי הבא. קודם - למה בכלל זה כואב.</p>
+<p>כאשר <code>data</code> מכיל מספרים אקראיים אחידים ב-<code>[0, 1)</code>, בערך חצי מה-threads בכל warp יפלו על מסלול A (<code>* 4.0f</code>) והחצי השני על מסלול B (<code>+ 2.0f</code>). באותו רגע אי אפשר להריץ פקודה אחת לכולם. לפני שנראה איך הקומפיילר וה-SASS מטפלים בזה, כדאי לדייק מה באמת המחיר בחומרה מודרנית.</p>
 <h2 id="volta-">לפני Volta ואחריה - סריאליזציה מול תזמון עצמאי<a class="headerlink" href="#volta-" title="Permanent link">&para;</a></h2>
-<p>עלות ההתפצלות השתנתה מהותית עם דור Volta (2017), וזו נקודה שחשוב לדייק בה כי סביבה נוצרו הרבה אמונות מיושנות.</p>
-<p><strong>לפני Volta.</strong> ב-GPUs מדור Pascal ומטה, warp שהתפצל היה <strong>תמיד מסוריאל במלואו</strong> (always fully serialized). המשמעות: החומרה הריצה קודם את כל ה-threads של מסלול A כשמסכת ה-threads של מסלול B כבויה, ואז את כל ה-threads של מסלול B כשמסכת A כבויה. שני המסלולים רצו בטור, אחד אחרי השני, ולכן הזמן היה סכום שני המסלולים במקום המקסימום שלהם. מכאן נולד כלל-האצבע המפחיד "התפצלות = פי 2 האטה" (ובמקרה הגרוע, <code>if/else if</code> עמוק, פי 32).</p>
-<p><strong>Volta ואילך.</strong> מ-Volta והלאה (וכך גם ב-Turing, Ampere, Ada, Hopper וה-H100 שלנו, וכן ב-Blackwell) החומרה תומכת ב-<strong>independent thread scheduling</strong> (תזמון threads עצמאי): לכל thread יש מונה-תוכנית (program counter) ומחסנית-קריאה משלו, ולא רק מונה-תוכנית אחד לכל ה-warp. המשמעות המעשית, בלשון ה-glossary: התפצלות <strong>אינה גוררת בהכרח</strong> את קנס הסריאליזציה המלא. החומרה יכולה לשזור התקדמות של המסלולים ולהתכנס (reconverge) בצורה גמישה יותר, ובפרט warps שהתפצלו יכולים לחפוף זה את ה-latency של זה.</p>
+<p>המחיר של warp divergence השתנה משמעותית בדור Volta (2017), אבל הרבה כללי אצבע מיושנים נשארו באוויר מאז.</p>
+<p>בדורות Pascal ומטה, warp שהתפצל עבר תמיד <strong>סריאליזציה מלאה</strong>: החומרה הריצה את כל ה-threads של מסלול A כשהמסכה של B כבויה, ואז את כל ה-threads של מסלול B כשהמסכה של A כבויה. הזמן היה סכום שני המסלולים (<code>A + B</code>), ומכאן נולד הפחד המוכר של "התפצלות = האטה פי 2, ובמקרה של <code>if / else if</code> עמוק האטה פי 32".</p>
+<p>מ-Volta ואילך (Turing, Ampere, Ada, Hopper כולל H100, וגם Blackwell) החומרה תומכת ב-<strong>independent thread scheduling</strong> - לכל thread יש program counter ומחסנית קריאה משלו, ולא מונה תוכנית משותף אחד ל-warp. כתוצאה מכך, התפצלות כבר לא מחייבת קנס סריאליזציה מלא. החומרה יכולה לשזור את התקדמות המסלולים, להתכנס מחדש (reconverge) בגמישות, ולחפוף latency בין warps אחרים.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>   divergence into if/else, one warp:
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>   Pre-Volta (full serialization):
@@ -2944,9 +2922,9 @@
 <a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>      |==== path B ====|   (can interleave; reconvergence is flexible)
 <a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>      \___ time ~ max(A,B), and latency is interleaved with other warps ___/
 </code></pre></div>
-<p>המסקנה החשובה: <strong>"התפצלות = האטה אוטומטית פי 32" היא תפיסה מוטעית מעידן ה-pre-Volta.</strong> על H100 התפצלות עדיין עולה - היא מבזבזת מחזורי הנפקה ומקטינה את מספר ה-threads הפעילים לפקודה - אבל היא איננה גזירת-דין של סריאליזציה מלאה. עדיין, פחות התפצלות זה תמיד טוב יותר, ולכן נרצה למדוד אותה.</p>
-<h2 id="compiler-predicates-active-mask">איך הcompiler מטפל בהתפצלות - predicates ו-active mask<a class="headerlink" href="#compiler-predicates-active-mask" title="Permanent link">&para;</a></h2>
-<p>עכשיו נפתח את הקופסה השחורה ונראה מה ptxas באמת פולט. נהדר את ה-kernel מהסעיף הראשון ל-SASS של H100 ונביט בגוף התנאי הפנימי (הפלט מנוקה מעט לצורך קריאוּת; אפשר לשחזר ב-Godbolt, למשל https://godbolt.org/z/EGWKb5oWr):</p>
+<p>התפצלות עדיין עולה בביצועים גם על H100 - היא מבזבזת מחזורי הנפקה ומורידה את מספר ה-threads הפעילים לפקודה - אבל המיתוס של "כל <code>if</code> שווה האטה פי 32" שייך להיסטוריה.</p>
+<h2 id="-predicates-active-mask">איך הקומפיילר מטפל בהתפצלות - Predicates ו-Active Mask<a class="headerlink" href="#-predicates-active-mask" title="Permanent link">&para;</a></h2>
+<p>בואו נסתכל מה <code>ptxas</code> באמת מייצר מ-<code>divergent_kernel</code> ב-SASS של H100 (גרסה מנוקה לקריאות, שאפשר לשחזר ב-Godbolt בקישור https://godbolt.org/z/EGWKb5oWr):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nl">L1:</span><span class="w"> </span><span class="nf">LDG.E.SYS</span><span class="w"> </span><span class="nb">R4</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nb">R2</span><span class="p">]</span><span class="w">                       </span><span class="o">//</span><span class="w"> </span><span class="nv">load</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">data</span><span class="p">[</span><span class="nv">idx</span><span class="p">]</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="nl">L2:</span><span class="w"> </span><span class="nf">FSETP.GT.AND</span><span class="w"> </span><span class="nv">P0</span><span class="p">,</span><span class="w"> </span><span class="nv">PT</span><span class="p">,</span><span class="w"> </span><span class="nb">R4</span><span class="nv">.reuse</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">,</span><span class="w"> </span><span class="nv">PT</span><span class="w">   </span><span class="o">//</span><span class="w"> </span><span class="nv">P0</span><span class="w"> </span><span class="err">=</span><span class="w"> </span><span class="p">(</span><span class="nv">data</span><span class="p">[</span><span class="nv">idx</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="nl">L3:</span><span class="w"> </span><span class="nf">FADD</span><span class="w"> </span><span class="nb">R0</span><span class="p">,</span><span class="w"> </span><span class="nb">R4</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="w">                           </span><span class="o">//</span><span class="w"> </span><span class="nv">Block</span><span class="w"> </span><span class="nv">B</span><span class="p">:</span><span class="w"> </span><span class="nv">executed</span><span class="w"> </span><span class="nv">for</span><span class="w"> </span><span class="nv">every</span><span class="w"> </span><span class="nv">thread</span>
@@ -2954,8 +2932,8 @@
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="nl">L5:</span><span class="w"> </span><span class="nf">FMUL</span><span class="w"> </span><span class="nb">R5</span><span class="p">,</span><span class="w"> </span><span class="nb">R0</span><span class="p">,</span><span class="w"> </span><span class="nb">R0</span><span class="w">                          </span><span class="o">//</span><span class="w"> </span><span class="nv">convergence</span><span class="w"> </span><span class="nv">point</span><span class="p">:</span><span class="w"> </span><span class="nv">data</span><span class="p">[</span><span class="nv">idx</span><span class="p">]</span><span class="o">*</span><span class="nv">data</span><span class="p">[</span><span class="nv">idx</span><span class="p">]</span>
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="nl">L6:</span><span class="w"> </span><span class="nf">STG.E.SYS</span><span class="w"> </span><span class="p">[</span><span class="nb">R2</span><span class="p">],</span><span class="w"> </span><span class="nb">R5</span><span class="w">                       </span><span class="o">//</span><span class="w"> </span><span class="nv">store</span><span class="w"> </span><span class="nv">of</span><span class="w"> </span><span class="nv">the</span><span class="w"> </span><span class="nv">result</span>
 </code></pre></div>
-<p>בואו נקרא שורה-שורה. ב-L1 נטען הערך ל-R4. ב-L2 הפקודה <code>FSETP.GT.AND</code> (Floating-point SET Predicate, Greater-Than) קובעת את אוגר החיווי <code>P0</code>: לכל thread ב-warp, <code>P0</code> נדלק אם ורק אם <code>data[idx] &gt; 0.5</code>. כעת <code>P0</code> הוא בעצם ה-<strong>active mask</strong> של מסלול A - וקטור של 32 ביטים, ביט לכל lane, שאומר מי הולך לאן.</p>
-<p>ועכשיו מגיע הפרט המפתיע ביותר בכל השיעור. הדבר הטבעי שהיינו מצפים לו הוא predication <strong>סימטרי</strong>: שורה <code>@P0 FMUL</code> למסלול A, ושורה <code>@!P0 FADD</code> למסלול B - כל אחת עם המסכה שלה. אבל לא זה מה שהcompiler עשה. הביטו ב-L3: פקודת ה-<code>FADD</code> (מסלול B, ה-else) רצה <strong>בלי predicate כלל - עבור כל 32 ה-threads</strong>, גם אלה שערכם גדול מ-0.5. רק אחריה, ב-L4, פקודת ה-<code>FMUL</code> (מסלול A, ה-if) רצה <strong>מותנית</strong> ב-<code>@P0</code> ודורסת את התוצאה של L3 עבור ה-threads שהחיווי שלהם דלוק.</p>
+<p>בשורה L1 נטען <code>data[idx]</code> אל <code>R4</code>. בשורה L2 הפקודה <code>FSETP.GT.AND</code> מדליקה את אוגר החיווי (predicate register) <code>P0</code> לכל thread שבו <code>data[idx] &gt; 0.5</code>. בפועל <code>P0</code> הוא ה-<strong>active mask</strong> של מסלול A - 32 ביטים, ביט לכל lane ב-warp.</p>
+<p>הפרט המפתיע מופיע ב-L3 ו-L4. אפשר היה לצפות ל-predication סימטרי: <code>@P0 FMUL</code> למסלול A ו-<code>@!P0 FADD</code> למסלול B. בפועל הקומפיילר מריץ את <code>FADD R0, R4, 2</code> (מסלול B) <strong>ללא שום predicate עבור כל 32 ה-threads</strong>, כולל אלה שהולכים למסלול A. מיד אחר כך, ב-L4, הפקודה <code>@P0 FMUL R0, R4, 4</code> רצה רק עבור ה-lanes שבהם <code>P0</code> דלוק ודורסת להם את <code>R0</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>   lanes:        0    1    2    3   ...  31
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>   data&gt;0.5?     T    F    T    F        T      -&gt;  P0 = 1 0 1 0 ... 1
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
@@ -2963,30 +2941,30 @@
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>   L4 @P0 FMUL:    only lanes with P0=1 overwrite R0 = data*4
 <a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>   L5 FMUL (all):  every lane runs R5 = R0*R0       -&gt;  the warp converged
 </code></pre></div>
-<p>מה המשמעות? הcompiler <strong>מבזבז ביודעין</strong> פעולת FADD מיותרת עבור כל thread שבסופו של דבר לוקח את מסלול A - ה-threads האלה חישבו <code>data+2</code>, מיד דרסו אותה ב-<code>data*4</code>, וזרקו את התוצאה. למה לעשות דבר כזה? הפילוסופיה, בניסוח ה-glossary: <strong>עדיף לבזבז חישוב מאשר להוסיף מורכבות, אפילו אם זו רק predication נוספת.</strong> פעולת FADD על CUDA Core היא זולה עד כדי גיחוך - מחזור בודד, ויש 128 יחידות FP32 בכל SM של H100 שממילא לרוב אינן רוויות. לעומת זאת, כל predicate נוסף וכל החלטת בקרת-זרימה נוספת מסבכים את מנגנון ההנפקה. הcompiler בוחר במטבע הזול: הוא מריץ צד אחד ללא תנאי לכולם, ומכתים רק את הצד השני. ראיית פקודות "מבוזבזות" ב-SASS היא אפוא <strong>התנהגות צפויה, לא באג.</strong></p>
-<p><strong>נקודת ההתכנסות.</strong> ב-L4 ה-warp נמצא במצב מתפצל: רק חלק מה-lanes מריצים בפועל את ה-FMUL. ב-L5, כשמתזמן ה-warp מנפיק שוב את אותה פקודה (<code>FMUL R5, R0, R0</code>) עבור <strong>כל</strong> ה-threads על אותו מחזור-שעון, ה-warp <strong>התכנס</strong> מחדש (converged). מרגע זה כל 32 ה-lanes שוב פוסעים יחד, וניצול ה-SIMT חוזר למלואו.</p>
-<h2 id="-branch-efficiency">יעילות ההסתעפות - branch efficiency<a class="headerlink" href="#-branch-efficiency" title="Permanent link">&para;</a></h2>
-<p>התפצלות היא תופעה איכותית; כדי לנהל אותה צריך מדד. המדד הוא <strong>branch efficiency</strong>, וה-glossary מגדיר אותו כך: <strong>המידה שבה כל ה-threads בתוך warp לוקחים את אותו מסלול ריצה כשהם נתקלים בפקודה מותנית.</strong> החישוב הוא היחס:</p>
+<p>הקומפיילר מבזבז כאן <code>FADD</code> במכוון עבור חצי מה-threads וזורק את התוצאה. למה? כי עדיף לבזבז פעולת חישוב זולה מאשר להוסיף מורכבות של predication ובקרת זרימה. פקודת <code>FADD</code> על CUDA Core לוקחת מחזור אחד ויש 128 יחידות FP32 בכל SM של H100 שלרוב בכלל לא רוויות. לכן אם אתם קוראים SASS ורואים פקודה שרצה לכולם ומיד נדרסת בחלק מה-lanes, זו אופטימיזציה רגילה של <code>ptxas</code>, לא באג.</p>
+<p>בשורה L5 כל 32 ה-lanes מריצים שוב יחד <code>FMUL R5, R0, R0</code>. זו <strong>נקודת ההתכנסות (reconvergence point)</strong>, וממנה ה-warp חוזר לניצול SIMT מלא.</p>
+<h2 id="-branch-efficiency">יעילות ההסתעפות - Branch Efficiency<a class="headerlink" href="#-branch-efficiency" title="Permanent link">&para;</a></h2>
+<p>כדי למדוד התפצלות במספרים משתמשים ב-<strong>branch efficiency</strong> - המידה שבה כל 32 ה-threads ב-warp לוקחים את אותו מסלול כשמגיעים לענף מותנה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>   branch efficiency  =  uniform branch decisions  /  total branch instructions executed
 </code></pre></div>
-<p>"החלטת-ענף אחידה" היא פקודת ענף שבה כל 32 ה-threads של ה-warp הסכימו על אותה תוצאה. branch efficiency גבוהה מעידה אפוא על <strong>היעדר warp divergence</strong> - היא בדיוק ההופכי הנמדד של ההתפצלות.</p>
-<p>הנה נקודת המפתח המושגית של השיעור, וכדאי לעצור עליה. ה-GPU מודד אחידות <strong>במרחב</strong> (in space) - האם 32 ה-threads שרצים <strong>בו-זמנית</strong> בתוך warp מסכימים על הענף. זה שונה בתכלית מ-branch prediction (חיזוי הסתעפות) של CPU, שהוא אחידות <strong>בזמן</strong> (in time) - חיזוי התוצאה של ענף יחיד לאורך זרם פקודות אחד, על סמך העבר. ה-CPU שואל "לאן הענף הזה הלך בפעמים הקודמות". ה-GPU שואל "האם 32 השכנים המרחביים שלי מסכימים עכשיו". זו הבחנה מרחב-מול-זמן שחייבים להפנים: branch efficiency היא מושג SIMT מרחבי, לא מושג חיזוי זמני.</p>
-<p>מסקנה מעשית חשובה שנובעת מכך: <strong>לא כל תנאי פוגע ביעילות.</strong> קחו את בדיקת-הגבולות הסטנדרטית שמופיעה כמעט בכל kernel:</p>
+<p>החלטת ענף אחידה (uniform) היא ענף שבו כל 32 ה-threads מסכימים על אותה תשובה (כולם נכנסים או כולם מדלגים). ככל ש-branch efficiency גבוהה יותר, כך יש פחות warp divergence.</p>
+<p>שימו לב להבדל חשוב מול CPU: ב-CPU יש <strong>branch prediction</strong>, שחוזה התנהגות של ענף <strong>בזמן</strong> (על סמך ההיסטוריה של אותו thread). ב-GPU, מדד ה-branch efficiency בודק אחידות <strong>במרחב</strong> - האם 32 ה-threads שרצים <strong>כרגע במקביל</strong> באותו warp מסכימים על התנאי.</p>
+<p>מכאן נובעת מסקנה שימושית מאוד: <strong>לא כל <code>if</code> בקוד פוגע בביצועים.</strong> קחו את בדיקת הגבולות שנמצאת כמעט בכל kernel:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kt">int</span><span class="w"> </span><span class="n">idx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">idx</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>מכיוון ש-<code>idx</code> עולה ברציפות עם מספר ה-thread, כמעט בכל warp כל 32 ה-threads חולקים את אותה תוצאה של <code>idx &lt; n</code>: או שכולם בפנים (warp מלא לפני הגבול), או שכולם בחוץ (warp מלא אחרי הגבול). רק <strong>warp בודד</strong> - זה שה-threads שלו רוכבים בדיוק על הגבול ב-<code>n</code> - מתפצל. בואו נעשה חשבון קונקרטי. נניח <code>n = 1,000,003</code>, <code>blockDim.x = 256</code>, ולכן <code>gridDim.x = ceil(1000003/256) = 3907</code> בלוקים, כלומר <code>3907 x 256 = 1,000,192</code> threads בסך הכל, שהם <code>1,000,192 / 32 = 31,256</code> warps:</p>
+<p>בגלל ש-<code>idx</code> עולה ברציפות בין threads שכנים, כמעט בכל warp או שכולם קטנים מ-<code>n</code> או שכולם גדולים מ-<code>n</code>. רק ה-warp הבודד שיושב בדיוק על הגבול מתפצל. במספרים, עבור <code>n = 1,000,003</code> ו-<code>blockDim.x = 256</code> נקבל <code>gridDim.x = ceil(1000003 / 256) = 3,907</code> blocks, שהם <code>1,000,192</code> threads או <code>31,256</code> warps:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>   total warps executing the check branch  :  31,256
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>   uniform warps (all in or all out)       :  31,255
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>   divergent warps (riding the boundary n) :       1
 <a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>   branch efficiency = 31,255 / 31,256     =   99.997%
 </code></pre></div>
-<p>בדיקת-הגבולות היא אפוא <strong>כמעט חינמית</strong> מבחינת יעילות - warp בודד מתוך 31,256 מתפצל. זה מזכיר שהמטרה איננה "אפס תנאים", אלא תנאים שבהם ה-warp נשאר אחיד. נשווה זאת ל-kernel המתפצל מהסעיף הראשון: שם התנאי הפנימי <code>data[idx] &gt; 0.5f</code> על נתונים אקראיים גורם לכמעט <strong>כל</strong> warp להתפצל (ההסתברות ש-32 threads אקראיים יסכימו היא <code>2 x 0.5^32</code>, אפסית). ה-kernel הזה מריץ שני ענפים לכל thread - את בדיקת-הגבולות האחידה ואת התנאי הפנימי המתפצל - ולכן ה-branch efficiency הכוללת שלו תהיה בסביבות <code>1 מתוך 2 = 50%</code>. את שני המספרים האלה (99.997% מול ~50%) נמדוד במו ידינו ב-ncu בתרגול.</p>
-<h2 id="-scoreboard-stalls">עצירות לוח-התוצאות - scoreboard stalls<a class="headerlink" href="#-scoreboard-stalls" title="Permanent link">&para;</a></h2>
-<p>עברנו מבקרת-זרימה לתלויות-נתונים. גם כש-warp אחיד לחלוטין ולא מתפצל כלל, הוא עלול להיתקע - הפעם לא בגלל תנאי, אלא בגלל שהוא ממתין לתוצאה של פקודה קודמת שעדיין "בטיסה". זו <strong>scoreboard stall</strong>. ה-glossary: <strong>עצירת scoreboard מתרחשת כאשר פקודה אינה יכולה להיות מונפקת בגלל תלות בתוצאה של פקודה קודמת.</strong></p>
-<p>מהו scoreboard? זהו מבנה חומרה שעוקב אחרי אילו אוגרים ממתינים להיכתב על-ידי פקודה שעדיין בביצוע. כשפקודה ארוכת-latency מונפקת (למשל load), החומרה מסמנת ב-scoreboard שהאוגר-יעד שלה "תפוס-בכתיבה". כל פקודה מאוחרת שרוצה לקרוא את אותו אוגר חייבת להמתין עד שה-scoreboard יתנקה. בזמן ההמתנה ה-warp <strong>אינו כשיר</strong> (not eligible) - הוא לא יכול להנפיק את פקודתו הבאה, ומתזמן ה-warp מדלג עליו לטובת warp אחר. עובדה מספרית מכוננת: <strong>ל-warp יש 6 scoreboards</strong> שהcompiler משתמש בהם כדי לעקוב אחרי תלויות-הכתיבה בין פקודות.</p>
-<p>חשוב לחדד מול ה-CPU: מעבדים משתמשים ב-scoreboarding וב-Out-of-Order כדי לחלץ מקביליות <strong>בתוך</strong> thread בודד (ILP). ה-GPU עושה scoreboarding <strong>בין threads</strong> - זו הסתרת-latency ברמת ה-thread, לא חילוץ ILP בתוך thread. (הרעיון עצמו עתיק - הוא נולד במחשב-העל CDC 6600 מ-1966; ניסוח ה-GPU מתועד בפטנט NVIDIA מספר US7676657.)</p>
-<p>ה-glossary מבחין בין שני <strong>סוגים</strong> של עצירת scoreboard, ואת ההבחנה הזו חייבים להכיר כי היא לב האבחון ב-ncu:</p>
+<p>בדיקת גבולות היא כמעט חינמית (99.997%). לעומתה, ב-<code>divergent_kernel</code> עם נתונים אקראיים, ההסתברות ש-32 threads יסכימו על <code>data[idx] &gt; 0.5f</code> היא <code>2 x 0.5^32</code> (אפסית), כך שכמעט כל warp מתפצל בענף הפנימי. מכיוון של-kernel יש שני ענפים - בדיקת הגבולות האחידה והתנאי הפנימי המתפצל - ה-branch efficiency הכוללת נופלת סביב <code>50%</code>.</p>
+<h2 id="-scoreboard-stalls">עצירות לוח התוצאות - Scoreboard Stalls<a class="headerlink" href="#-scoreboard-stalls" title="Permanent link">&para;</a></h2>
+<p>גם warp אחיד לגמרי בלי שום התפצלות נתקע הרבה פעמים, פשוט כי הוא מחכה לתוצאה של פקודה קודמת שעדיין לא חזרה. זוהי <strong>scoreboard stall</strong>.</p>
+<p>ה-<strong>scoreboard</strong> הוא מבנה חומרה שעוקב אילו אוגרים ממתינים להיכתב על ידי פקודה שנמצאת כרגע בביצוע. כשמונפקת פקודה עם latency משתנה (למשל <code>LDG</code>), החומרה מסמנת ב-scoreboard שהאוגר שלה "בכתיבה". כל פקודה מאוחרת שצריכה לקרוא ממנו נחסמת עד שה-scoreboard מתנקה. בזמן ההמתנה ה-warp הופך ללא-כשיר, והמתזמן עובר להנפיק מ-warp אחר. לכל warp יש <strong>6 scoreboards</strong> שהקומפיילר מנהל עבור התלויות האלה.</p>
+<p>כאן יש עוד הבדל חד מול CPU: מעבדים משתמשים ב-scoreboarding ו-Out-of-Order (רעיון שהתחיל עוד ב-CDC 6600 מ-1966) כדי לחלץ מקביליות <strong>בתוך</strong> thread בודד (ILP). ה-GPU משתמש ב-scoreboards (פטנט NVIDIA מספר US7676657) כדי לנהל הסתרת latency <strong>בין threads</strong> - לדלג בקלות ל-warp אחר בזמן ש-warp נוכחי מחכה.</p>
+<p>יש שני סוגים של scoreboard stalls, והם אבן היסוד של אבחון <code>ncu</code>:</p>
 <table>
 <thead>
 <tr>
@@ -3013,31 +2991,31 @@
 </tr>
 <tr>
 <td>מתי שולט</td>
-<td>קוד עתיר-טרנסצנדנטלים / MMA / shared memory</td>
+<td>קוד עתיר טרנסצנדנטלים, <code>MMA</code> או shared memory</td>
 <td><strong>שולט בקוד memory-bound</strong></td>
 </tr>
 </tbody>
 </table>
-<p>ה-<strong>short scoreboard</strong> הוא ההמתנה לפקודה תוך-SM בעלת latency משתנה: ה-Special Function Unit (יחידת הפונקציות המיוחדות) שמחשבת מתמטיקה איטית כמו <code>MUFU.EX2</code> (בסיס ל-<code>expf</code>) ו-<code>MUFU.SQRT</code>; ה-Tensor Core עם פקודת ה-<code>MMA</code>; וגישות ל-shared memory עם <code>LDS</code>/<code>STS</code>. ה-<strong>long scoreboard</strong> הוא ההמתנה לפעולת זיכרון שיוצאת מה-SM אל היררכיית הזיכרון הגלובלי - <code>LDG</code> ו-<code>STG</code>. ה-glossary מדגיש: <strong>long scoreboard stalls שולטות בקוד memory-bound</strong>. כשה-kernel שלכם memory-bound (בלשון פרק 7), הסיבה הדומיננטית לעצירה שתראו ב-ncu תהיה <code>Stall Long Scoreboard</code> - זה ה-warp שממתין ל-<code>LDG</code> שלו לחזור מ-HBM.</p>
-<h2 id="-scoreboard-sass-">סימון ה-scoreboard ב-SASS - קריאת המחסום<a class="headerlink" href="#-scoreboard-sass-" title="Permanent link">&para;</a></h2>
-<p>היופי הוא שהתלויות האלה גלויות לעין ב-SASS. הכלי <code>cuobjdump --dump-sass</code> (וכן <code>nvdisasm -c</code> על cubin) חושף לכל פקודה את <strong>סימון הבקרה/המחסום</strong> (control/barrier notation) בסוגריים המרובעים שלפני הפקודה. נביט בזוג load-then-use קלאסי - שני loads ואז פקודה שצורכת אותם:</p>
+<p>עצירת <strong>short scoreboard</strong> קורית בהמתנה לפעולה תוך-SM בעלת latency משתנה: יחידת הפונקציות המיוחדות (SFU) שמריצה <code>MUFU.EX2</code> (<code>expf</code>) ו-<code>MUFU.SQRT</code>, פקודות <code>MMA</code> ב-Tensor Core, וגישות shared memory (<code>LDS</code>/<code>STS</code>). עצירת <strong>long scoreboard</strong> קורית בהמתנה לגישות שיוצאות מה-SM אל הזיכרון הגלובלי (<code>LDG</code>/<code>STG</code>), והיא כמעט תמיד הסיבה הדומיננטית ל-stall בקוד memory-bound.</p>
+<h2 id="-scoreboard-sass">קריאת סימון ה-scoreboard ב-SASS<a class="headerlink" href="#-scoreboard-sass" title="Permanent link">&para;</a></h2>
+<p>אפשר לראות את המנגנון הזה ישירות בקוד המכונה. הפקודות <code>cuobjdump --dump-sass</code> ו-<code>nvdisasm -c</code> מדפיסות לפני כל פקודת SASS סוגריים מרובעים עם מידע הבקרה והמחסומים (control/barrier notation). הנה זוג קלאסי של שני loads ופקודה שצורכת את התוצאות שלהם:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[B------:R-:W2:-:S04]  /*00f0*/  LDG.E.SYS R0, [R2] ;
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>[B------:R-:W2:-:S01]  /*0100*/  LDG.E.SYS R5, [R4] ;
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>[B--2---:R-:W-:Y:S08]  /*0150*/  IMAD R0, R0, c[0x0][0x160], R5 ;
 </code></pre></div>
-<p>נפרק את השדות בסוגריים. הפורמט הוא <code>[B&lt;barrier&gt;:R&lt;read&gt;:W&lt;write&gt;:&lt;yield&gt;:S&lt;stall&gt;]</code>:</p>
+<p>הפורמט הוא <code>[B&lt;barrier&gt;:R&lt;read&gt;:W&lt;write&gt;:&lt;yield&gt;:S&lt;stall&gt;]</code>:</p>
 <ul>
-<li><strong>שדה ה-barrier</strong> (למשל <code>B--2---</code>) - אילו scoreboards חייבים <strong>להתנקות</strong> לפני שהפקודה הזו רשאית להיות מונפקת. שש העמדות מייצגות את 6 ה-scoreboards; הספרה בעמדה מציינת על איזה scoreboard להמתין. <code>B--2---</code> פירושו "המתן עד ש-scoreboard מספר 2 יתנקה". (לצורך השוואה, <code>B01--4-</code> פירושו להמתין ש-scoreboards 0, 1 ו-4 כולם יתנקו.)</li>
-<li><strong>שדה ה-write</strong> (למשל <code>W2</code>) - איזה scoreboard הפקודה הזו <strong>מסמנת</strong> (מגדילה) כשהיא מונפקת, כלומר איזה scoreboard יעקוב אחרי התוצאה התלויה שלה.</li>
-<li><strong>שדה ה-read</strong> (<code>R-</code>) - scoreboard לתלות-קריאה (רלוונטי לפקודות עם אופרנד-מקור בעל latency; כאן ריק).</li>
-<li><strong>שדה ה-yield</strong> (<code>Y</code> או <code>-</code>) - רמז למתזמן להעדיף להחליף warp אחרי הפקודה.</li>
-<li><strong>שדה ה-stall</strong> (<code>S04</code>, <code>S08</code>) - מספר מחזורי-העצירה הסטטי שהמתזמן מחזיק לפני שהוא שוקל להנפיק את הפקודה הבאה מאותו warp.</li>
+<li>שדה <code>B</code> (barrier) מפרט על אילו מ-6 ה-scoreboards הפקודה חייבת להמתין שיתנקו לפני הנפקה. הערך <code>B--2---</code> אומר לחכות ל-scoreboard מספר 2 (ו-<code>B01--4-</code> היה מחכה ל-0, 1 ו-4 יחד).</li>
+<li>שדה <code>W</code> (write) קובע איזה scoreboard הפקודה מסמנת (מגדילה) כשהיא מונפקת, כדי לעקוב אחרי תוצאת הכתיבה שלה (<code>W2</code>).</li>
+<li>שדה <code>R</code> (read) מסמן תלות קריאה כשיש אופרנד מקור עם latency (<code>R-</code> כשהוא ריק).</li>
+<li>שדה <code>Y</code> (yield) נותן למתזמן רמז להחליף ל-warp אחר אחרי הפקודה (<code>-</code> כשאין רמז).</li>
+<li>שדה <code>S</code> (stall) מציין כמה מחזורי עצירה סטטיים המתזמן ממתין לפני שהוא שוקל להנפיק את הפקודה הבאה מאותו warp (<code>S04</code>, <code>S08</code>).</li>
 </ul>
-<p>עכשיו הסיפור מסתדר. שני ה-<code>LDG</code> מסמנים scoreboard בכתיבה (<code>W2</code>) - הם מודיעים "התוצאה שלי בדרך, עקבו אחריה ב-scoreboard 2". ה-<code>IMAD</code> המאוחר, שצורך את שני הערכים הטעונים (R0 ו-R5), נחסם על scoreboard 2 (<code>B--2---</code>) - הוא <strong>חייב להמתין</strong> עד ש-scoreboard 2 יתנקה, כלומר עד ששני ה-loads יחזרו מהזיכרון. וזו בדיוק ה-long scoreboard stall שנראה כסיבת-עצירה דומיננטית ב-ncu: ה-warp תקוע על ה-<code>B--2---</code> הזה מאות מחזורים בזמן שה-HBM מספק את הבייטים. אם רק ה-warp הזה רץ - יחידת ה-IMAD יושבת בטל; אם יש עוד עשרות warps תושבים (occupancy מספיק, פרק 8.1), מתזמן ה-warp ממלא את החור בעבודה שלהם וה-latency <strong>מוסתר</strong>.</p>
+<p>שתי פקודות ה-<code>LDG</code> למעלה מסמנות את <code>W2</code> ("התוצאה שלי בדרך מ-HBM, עקבו אחריה ב-scoreboard 2"). פקודת ה-<code>IMAD</code>, שצורכת את <code>R0</code> ואת <code>R5</code>, נושאת <code>B--2---</code> ונחסמת עד ששני ה-loads חוזרים ו-scoreboard 2 מתנקה. אם אין warps אחרים זמינים על ה-SM, היחידה עומדת ריקה מאות מחזורים. אם יש מספיק occupancy (שיעור 8.1), המתזמן מנצל את הזמן הזה להנפיק פקודות מ-warps אחרים.</p>
 <p><img alt="איור המדגים עצירת long scoreboard: הוראת ה-LDG מסמנת את scoreboard מספר 2, וה-IMAD התלוי בה נחסם עד שה-load חוזר מהזיכרון הגלובלי וה-scoreboard מתנקה" src="../../../../images/illustrations/gpu-8-3-scoreboard-stall.svg" /></p>
-<p>שימו לב לדקות: <strong>שני</strong> ה-<code>LDG</code> השתמשו באותו scoreboard (<code>W2</code>). מכיוון שיש רק 6 scoreboards, הcompiler ממחזר אותם, ולכן חסימה על scoreboard 2 ממתינה למעשה לשניהם. הדבר הזה בדיוק הוא שורש המלכודת בסעיף הבא.</p>
-<h2 id="-nsight-compute">מלכודות ואבחון ב-Nsight Compute<a class="headerlink" href="#-nsight-compute" title="Permanent link">&para;</a></h2>
-<p>נאסוף את הכלים המעשיים לפרופיל. שני המדדים המרכזיים של השיעור נחשפים ב-ncu:</p>
+<p>שימו לב ששתי פקודות ה-<code>LDG</code> קיבלו את אותו מספר scoreboard (<code>W2</code>). בגלל שיש רק 6 scoreboards ל-warp, הקומפיילר ממחזר אותם, כך ש-<code>B--2---</code> ממתין ששניהם יסתיימו. המיחזור הזה יוצר גם מלכודת מפתיעה בפרופיילר.</p>
+<h2 id="-nsight-compute">מדידה ומלכודות ב-Nsight Compute<a class="headerlink" href="#-nsight-compute" title="Permanent link">&para;</a></h2>
+<p>ב-<code>ncu</code> שולפים את המדדים של השיעור בשלוש פקודות קצרות:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># branch efficiency - percentage of uniform branch decisions</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span>smsp__sass_average_branch_targets_threads_uniform.pct<span class="w"> </span>./a.out
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
@@ -3047,22 +3025,9 @@
 <a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="c1"># breakdown of stall reasons, including Long/Short Scoreboard</span>
 <a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>ncu<span class="w"> </span>--section<span class="w"> </span>WarpStateStats<span class="w"> </span>./a.out
 </code></pre></div>
-<p>בדוח המלא (<code>ncu --set full</code>) תמצאו את ה-branch efficiency ואת "Avg. Divergent Branches" תחת "Source Counters", ואת פירוק סיבות העצירה תחת "Warp State Statistics" - שם <code>Stall Long Scoreboard</code> ו-<code>Stall Short Scoreboard</code> מופיעים כמחזורי-עצירה ממוצעים לפקודה. עבור ה-kernel המתפצל שלנו נצפה ל-branch efficiency בסביבות 50% ול-active threads בסביבות 16 מתוך 32; עבור kernel memory-bound נצפה ש-<code>Stall Long Scoreboard</code> יהיה הסיבה הדומיננטית.</p>
-<p><strong>המלכודת הקריטית של ה-scoreboards.</strong> ראינו שיש רק 6 scoreboards ושהcompiler ממחזר אותם. התוצאה, בלשון ה-glossary: <strong>מיחזור scoreboards עלול לגרום ל-Nsight Compute לסווג שגוי את סוג העצירה - עצירת long ועצירת short עלולות להתערבב אם הן משתמשות באותו scoreboard.</strong> במילים אחרות, סיווג שמדווח כ-"short scoreboard" עשוי להיות בפועל המתנה ל-load מזיכרון (long), ולהפך. <strong>אל תסמכו בעיוורון על התווית short/long.</strong> כשהמספרים מפתיעים, חזרו ל-SASS עצמו (<code>cuobjdump --dump-sass</code>), אתרו את הפקודה שעל ה-source line החם, וקִראו ישירות איזה scoreboard היא ממתינה עליו (שדה ה-B) ומה הפקודה שסימנה אותו (שדה ה-W). ה-SASS הוא מקור-האמת; המונה של ncu הוא הערכה.</p>
-<p><strong>מלכודת נוספת - התפצלות איננה אסון.</strong> כפי שראינו, על H100 התפצלות אינה גוררת סריאליזציה מלאה. לפני שאתם משכתבים אלגוריתם שלם כדי להסיר ענף, מדדו: אם ה-branch efficiency כבר גבוהה (כמו בבדיקת-גבולות), אין מה לתקן. ואם ה-kernel memory-bound (long scoreboard שולט), אזי גם התפצלות מלאה כמעט לא תשפיע - צוואר-הבקבוק הוא ה-HBM, לא ה-CUDA Cores שמריצים את הענף. תמיד אבחנו קודם, ואז אופטמו את הצוואר האמיתי.</p>
-<h2 id="_1">סיכום<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<ul>
-<li>התפצלות ה-warp (warp divergence) מתרחשת כאשר 32 ה-threads בתוך warp פוסעים במסלולי בקרת-זרימה שונים בעקבות תנאי תלוי-נתונים; זו תופעה בלתי-נמנעת של מודל ה-SIMT, ולא ניתן "לתקן" אותה בקוד כשההחלטה תלויה בערך פר-thread.</li>
-<li>לפני Volta warp מתפצל היה תמיד מסוריאל במלואו (מכאן המיתוס "פי 32 האטה"); מ-Volta ואילך (וכך ב-H100) יש independent thread scheduling עם מונה-תוכנית פר-thread, ולכן אין קנס סריאליזציה מלא מובנה - התפצלות עדיין עולה, אך אינה גזירת-דין.</li>
-<li>החומרה מטפלת בהתפצלות עם predicate registers ו-active masks: <code>FSETP.GT.AND</code> קובע את <code>P0</code> כמסכת ה-lanes, ופקודה מותנית <code>@P0</code> מבוצעת רק על ה-lanes הדלוקים; ההתכנסות (reconvergence) חוזרת כשכל ה-threads מנפיקים שוב אותה פקודה יחד.</li>
-<li>האסטרטגיה הלא-אינטואיטיבית של הcompiler: להריץ צד אחד של הענף (<code>FADD</code>) עבור <strong>כל</strong> ה-threads ללא תנאי, ואז לדרוס אותו עם הצד השני המותנה (<code>@P0 FMUL</code>) - בזבוז מכוון של חישוב CUDA-Core זול כדי להימנע ממורכבות בקרת-זרימה; פקודות "מבוזבזות" ב-SASS הן צפויות, לא באג.</li>
-<li>יעילות ההסתעפות (branch efficiency) = החלטות-ענף אחידות חלקי סך פקודות-הענף; זהו ההופכי הנמדד של ההתפצלות, והוא מודד אחידות <strong>במרחב</strong> (האם 32 ה-threads מסכימים עכשיו), בניגוד ל-branch prediction של CPU שהוא חיזוי <strong>בזמן</strong>.</li>
-<li>בדיקת-הגבולות <code>if (idx &lt; n)</code> כמעט חינמית: רק warp בודד שרוכב על הגבול מתפצל, ולכן היעילות ~99.997% - לא כל תנאי פוגע ביעילות, רק זה שמפצל את ה-warp.</li>
-<li>ה-scoreboard stall היא עצירת warp שממתין לתוצאת פקודה קודמת שעדיין בטיסה; ל-warp יש 6 scoreboards שעוקבים אחרי תלויות-כתיבה, וה-GPU עושה scoreboarding בין threads (הסתרת-latency), לא לחילוץ ILP בתוך thread כמו OoO של CPU.</li>
-<li>ה-short scoreboard הוא המתנה לפעולה ארוכת-latency שנשארת על ה-SM (<code>MUFU.EX2/SQRT</code>, <code>MMA</code>, <code>LDS/STS</code>); long scoreboard = המתנה לזיכרון שיוצא מה-SM (<code>LDG/STG</code>), והוא הסיבה הדומיננטית לעצירה בקוד memory-bound.</li>
-<li>סימון המחסום ב-SASS <code>[B&lt;barrier&gt;:R-:W&lt;n&gt;:&lt;yield&gt;:S&lt;stall&gt;]</code> נקרא כך: שדה ה-B מציין על אילו scoreboards להמתין, שדה ה-W מציין איזה scoreboard הפקודה מסמנת; זוג load-then-use מראה <code>LDG ... W2</code> ואז <code>IMAD ... B--2---</code> הממתין ל-load.</li>
-<li>ב-ncu מודדים branch efficiency עם <code>smsp__sass_average_branch_targets_threads_uniform.pct</code> ואת סיבות העצירה תחת "Warp State Statistics"; מלכודת: מיחזור scoreboards עלול לגרום ל-ncu לסווג שגוי short מול long, ולכן כשמופתעים חוזרים ל-SASS כמקור-האמת.</li>
-</ul>
+<p>בדוח המלא (<code>ncu --set full</code>) תמצאו את branch efficiency ואת <code>Avg. Divergent Branches</code> תחת <strong>Source Counters</strong>, ואת <code>Stall Long Scoreboard</code> ו-<code>Stall Short Scoreboard</code> (במחזורי עצירה ממוצעים לפקודה) תחת <strong>Warp State Statistics</strong>. ב-<code>divergent_kernel</code> תקבלו ~50% branch efficiency ו-~16 active threads מתוך 32, וב-kernel מסוג memory-bound, מדד <code>Stall Long Scoreboard</code> ישלוט.</p>
+<p>היזהרו משתי מלכודות נפוצות כשקוראים את המספרים האלה. הראשונה היא <strong>מיחזור scoreboards</strong>: בגלל שיש רק 6 scoreboards ל-warp, הקומפיילר עלול להקצות את אותו scoreboard גם ל-<code>LDG</code> (long) וגם ל-<code>MUFU</code> (short). במקרה כזה <code>ncu</code> יכול לסווג את העצירה לא נכון ולהציג המתנה לזיכרון גלובלי בתור short scoreboard או להפך. כשמספר ב-Warp State Statistics לא מסתדר עם הקוד שלכם, אל תנחשו - שלפו את ה-SASS עם <code>cuobjdump --dump-sass</code>, אתרו את הפקודה החמה ובדקו איזו פקודה סימנה את אותו scoreboard בשדה <code>W</code>. ה-SASS הוא תמיד מקור האמת.</p>
+<p>המלכודת השנייה היא לרדוף אחרי כל <code>if</code> בקוד. על H100 התפצלות לא גוררת סריאליזציה מלאה, ובדיקות גבולות כמעט חינמיות. ואם ה-kernel שלכם בכלל memory-bound (<code>Stall Long Scoreboard</code> שולט), הסרת ענף מתפצל בקושי תזיז את זמן הריצה כי צוואר הבקבוק הוא ה-HBM ולא יחידות החישוב. תמיד מדדו קודם ותתקנו את הצוואר האמיתי.</p>
 
 
 
@@ -3083,7 +3048,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 11:15:56 UTC">2026-07-20 11:15:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

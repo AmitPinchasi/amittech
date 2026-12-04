@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשיעור על פנימיות המקצה (7.1) ראינו איך glibc מנהל את ה-heap, ובשיעור על שימוש לאחר שחרור (7.2) ניצלנו מצביע תלוי כדי לקרוא ולכתוב לצ'אנק ששוחרר. עכשיו...">
+        <meta name="description" content="ב-7.2 ניצלנו מצביע תלוי כדי לקרוא ולכתוב לתוך צ'אנק משוחרר. השלב הבא הוא להשתלט על מבני הניהול הפנימיים של המקצה עצמו. הרעלת tcache (tcache poisoning) היא...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="7.3 - שחרור כפול וtcache poisoning - הרצאה - עמית טק" />
-<meta property="og:description" content="בשיעור על פנימיות המקצה (7.1) ראינו איך glibc מנהל את ה-heap, ובשיעור על שימוש לאחר שחרור (7.2) ניצלנו מצביע תלוי כדי לקרוא ולכתוב לצ'אנק ששוחרר. עכשיו..." />
+<meta property="og:description" content="ב-7.2 ניצלנו מצביע תלוי כדי לקרוא ולכתוב לתוך צ'אנק משוחרר. השלב הבא הוא להשתלט על מבני הניהול הפנימיים של המקצה עצמו. הרעלת tcache (tcache poisoning) היא..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="7.3 - שחרור כפול וtcache poisoning - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשיעור על פנימיות המקצה (7.1) ראינו איך glibc מנהל את ה-heap, ובשיעור על שימוש לאחר שחרור (7.2) ניצלנו מצביע תלוי כדי לקרוא ולכתוב לצ'אנק ששוחרר. עכשיו..." />
+<meta property="twitter:description" content="ב-7.2 ניצלנו מצביע תלוי כדי לקרוא ולכתוב לתוך צ'אנק משוחרר. השלב הבא הוא להשתלט על מבני הניהול הפנימיים של המקצה עצמו. הרעלת tcache (tcache poisoning) היא..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning/7.3%20-%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20%D7%9B%D7%A4%D7%95%D7%9C%20%D7%95tcache%20poisoning%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -2086,10 +2086,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#safe-linking-leaks-heap" class="md-nav__link">
+  <a href="#safe-linking-heap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הבונוס: safe-linking עצמו leaks את ה-heap
+        בונוס: איך safe-linking עצמו מדליף את ה-heap
       
     </span>
   </a>
@@ -2117,17 +2117,6 @@
     <span class="md-ellipsis">
       
         מלכודות נפוצות וטיפים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -3058,10 +3047,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#safe-linking-leaks-heap" class="md-nav__link">
+  <a href="#safe-linking-heap" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הבונוס: safe-linking עצמו leaks את ה-heap
+        בונוס: איך safe-linking עצמו מדליף את ה-heap
       
     </span>
   </a>
@@ -3089,17 +3078,6 @@
     <span class="md-ellipsis">
       
         מלכודות נפוצות וטיפים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
       
     </span>
   </a>
@@ -3243,9 +3221,9 @@
 
   <h1>7.3 - שחרור כפול וtcache poisoning - הרצאה</h1>
 
-<p>בשיעור על פנימיות המקצה (7.1) ראינו איך glibc מנהל את ה-heap, ובשיעור על שימוש לאחר שחרור (7.2) ניצלנו מצביע תלוי כדי לקרוא ולכתוב לצ'אנק ששוחרר. עכשיו אנחנו לוקחים את זה צעד קדימה: במקום רק לדרוס נתונים של הקורבן, נשתלט על מבני הניהול הפנימיים של ה-allocator עצמו. הטכניקה שנלמד, tcache poisoning, היא כנראה הפרימיטיב הכי שימושי בכל exploit heap מודרני - היא הופכת קריאה או כתיבה קטנה אחת ל<strong>הקצאה שרירותית</strong>: מריצים <code>malloc</code> ומקבלים בחזרה מצביע לכתובת שאנחנו בחרנו. משם קצרה הדרך לדריסת כניסת GOT או hook ולחטיפת הרצה. בדרך נפגוש גם את השחרור הכפול (double free), ואת שתי ההגנות שגליбц הוסיפה בדיוק כדי לעצור אותנו: בדיקת המפתח של 2.29 וה-safe-linking של 2.32.</p>
+<p>ב-7.2 ניצלנו מצביע תלוי כדי לקרוא ולכתוב לתוך צ'אנק משוחרר. השלב הבא הוא להשתלט על מבני הניהול הפנימיים של המקצה עצמו. הרעלת tcache (tcache poisoning) היא אחד הפרימיטיבים השימושיים ביותר בניצול heap מודרני - היא הופכת כתיבה קטנה לצ'אנק משוחרר ל<strong>הקצאה שרירותית</strong>, כך שקריאה ל-<code>malloc</code> מחזירה מצביע לכתובת שאנחנו בחרנו. מכאן אפשר לדרוס כניסת GOT, hook או מבני זיכרון אחרים. נעבור גם על שחרור כפול (double free) ועל שתי ההגנות ש-glibc הוסיפה נגד הטכניקות האלה: בדיקת המפתח ב-2.29 ו-safe-linking ב-2.32.</p>
 <h2 id="-tcache-fd">תזכורת - מבנה ה-tcache ושדה ה-fd<a class="headerlink" href="#-tcache-fd" title="Permanent link">&para;</a></h2>
-<p>נזכיר את מה שראינו ב-7.1. ה-tcache (נוסף ב-glibc 2.26) הוא מטמון לכל thread, שמורכב מ-64 רשימות מקושרות (bins), אחת לכל גודל צ'אנק. כשמשחררים צ'אנק שגודלו נכנס לטווח ה-tcache (עד בקשה של <code>0x408</code> בתים, כלומר צ'אנק <code>0x410</code>), הוא לא חוזר מיד ל-arena אלא נדחף לראש הרשימה של הגודל שלו. זו רשימת LIFO: מי ששוחרר אחרון יוקצה ראשון.</p>
+<p>נזכיר את מה שראינו ב-7.1. ה-tcache (נוסף ב-glibc 2.26) הוא מטמון לכל thread, שמורכב מ-64 רשימות מקושרות (bins), אחת לכל גודל צ'אנק. כשמשחררים צ'אנק שגודלו נכנס לטווח ה-tcache (עד בקשה של <code>0x408</code> בתים, כלומר צ'אנק <code>0x410</code>), הוא נדחף ישר לראש הרשימה של הגודל שלו במקום לחזור ל-arena. זו רשימת LIFO: מי ששוחרר אחרון יוקצה ראשון.</p>
 <p>הנקודה הקריטית לשיעור הזה היא <strong>איפה</strong> נשמר מצביע ה"הבא" ברשימה. אחרי <code>free</code>, glibc משתמש ב-8 הבתים הראשונים של אזור הנתונים של הצ'אנק (אותם בתים שהמשתמש כתב אליהם קודם) כשדה <code>next</code>. מבנה הרשומה הוא:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">tcache_entry</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="k">struct</span><span class="w"> </span><span class="nc">tcache_entry</span><span class="w"> </span><span class="o">*</span><span class="n">next</span><span class="p">;</span><span class="w">              </span><span class="cm">/* fd: pointer to the next chunk in the list */</span>
@@ -3281,9 +3259,9 @@
 </code></pre></div>
 <p><img alt="תרשים המראה ששחרור כפול של אותו צ'אנק גורם לו להופיע ברשימת הפח פעמיים וליצור הפניה מעגלית לעצמו" src="../../../../images/illustrations/vuln-7-3-double-free-loop.svg" /></p>
 <p>עכשיו הצ'אנק <code>a</code> מופיע ברשימה <strong>פעמיים</strong>, והרשימה מצביעה על עצמה. התוצאה המסוכנת: הקצאה הבאה תחזיר את <code>a</code>, אבל <code>a</code> עדיין נשאר ראש הרשימה. כלומר קיבלנו מצביע "חי" לצ'אנק שהוא <strong>בו זמנית עדיין ברשימת החופשיים</strong>. וברגע שיש לנו מצביע חי לצ'אנק שעדיין מקושר ב-tcache, אנחנו יכולים לכתוב לשדה ה-<code>next</code> שלו - וזו בדיוק ההרעלה שנראה בסעיף הבא. במילים אחרות, שחרור כפול הוא אחד הדרכים להגיע להרעלת tcache גם בלי חולשת UAF קלאסית של כתיבה-אחרי-שחרור.</p>
-<p>זו הסיבה ששחרור כפול לא נחשב סתם "באג של יציבות" אלא חולשה חמורה: הוא שובר את האינvariant הבסיסי של ה-allocator - שכל צ'אנק חופשי מופיע ברשימה פעם אחת בלבד.</p>
+<p>זו הסיבה ששחרור כפול לא נחשב סתם "באג של יציבות" אלא חולשה חמורה: הוא שובר את הנחת היסוד (invariant) של ה-allocator - שכל צ'אנק חופשי מופיע ברשימה פעם אחת בלבד.</p>
 <h2 id="tcache-tcache-poisoning">הרעלת tcache - tcache poisoning<a class="headerlink" href="#tcache-tcache-poisoning" title="Permanent link">&para;</a></h2>
-<p>זה הלב של השיעור. הרעיון פשוט להפליא: ה-allocator <strong>סומך באופן עיוור</strong> על שדה ה-<code>next</code> של צ'אנק חופשי (לפחות עד safe-linking, שנגיע אליו). אם נצליח לדרוס את ה-<code>next</code> של צ'אנק שברשימת ה-tcache ולכתוב שם כתובת משלנו, אז אחרי שההקצאה תוציא את הצ'אנק הזה, ראש הרשימה יצביע לכתובת שלנו - וההקצאה הבאה של אותו גודל <strong>תחזיר את הכתובת הזו</strong> כאילו היא צ'אנק תקין.</p>
+<p>המנגנון ישיר: ה-allocator <strong>סומך באופן עיוור</strong> על שדה ה-<code>next</code> של צ'אנק חופשי (לפחות עד safe-linking, שנגיע אליו). אם נצליח לדרוס את ה-<code>next</code> של צ'אנק שברשימת ה-tcache ולכתוב שם כתובת משלנו, אז אחרי שההקצאה תוציא את הצ'אנק הזה, ראש הרשימה יצביע לכתובת שלנו - וההקצאה הבאה של אותו גודל <strong>תחזיר את הכתובת הזו</strong> כאילו היא צ'אנק תקין.</p>
 <p>בואו נראה את הזרימה. נניח שיש לנו חולשת UAF שמאפשרת לכתוב לצ'אנק אחרי שחרורו (כמו ב-7.2), והמטרה שלנו היא לגרום ל-<code>malloc</code> להחזיר כתובת <code>TARGET</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>1) a = malloc(0x50);  b = malloc(0x50);
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>2) free(b);           bin: b -&gt; NULL          count = 1
@@ -3305,9 +3283,9 @@
 </code></pre></div>
 <p>בגרסאות ה-tcache הראשונות (2.26/2.27) הבדיקה הייתה על ראש הרשימה בלבד (<code>entries[tc_idx] != NULL</code>), ולכן הרעלה אחרי שחרור <strong>בודד</strong> עבדה - וזו הסיבה שהרבה מדריכים ישנים מראים בדיוק את זה. אבל בגרסאות המודרניות הבדיקה היא על <strong>המונה</strong> (<code>counts[tc_idx] &gt; 0</code>). אם נשחרר צ'אנק אחד (count = 1), ההקצאה הראשונה תוריד את המונה ל-0, וההקצאה השנייה - זו שאמורה להחזיר את <code>TARGET</code> - כבר לא תיגע ב-tcache כי המונה אפס. לכן, כדי להיות חסינים לגרסה, משחררים שני צ'אנקים לאותו bin: כך המונה מתחיל ב-2, יורד ל-1 כשמוציאים את <code>a</code>, ועדיין חיובי כש-<code>TARGET</code> מוחזר. חוק אצבע: <strong>דאגו שהמונה יהיה חיובי ברגע שהצ'אנק המורעל מוחזר</strong>.</p>
 <h2 id="-__free_hook">דוגמה מלאה - הרעלה אל תוך __free_hook<a class="headerlink" href="#-__free_hook" title="Permanent link">&para;</a></h2>
-<p>נחבר את הכל לתוקפה שפותחת shell. נעבוד על glibc 2.31 (Ubuntu 20.04), כי שם עדיין קיימים ה-hooks של malloc (הם הוסרו ב-2.34, נדבר על זה בהמשך) ואין safe-linking - מצב אידיאלי ללמוד את הטכניקה נקי.</p>
+<p>נחבר את הכל לתקיפה שפותחת shell. נעבוד על glibc 2.31 (Ubuntu 20.04), כי שם עדיין קיימים ה-hooks של malloc (הם הוסרו ב-2.34, נדבר על זה בהמשך) ואין safe-linking - מצב אידיאלי ללמוד את הטכניקה נקי.</p>
 <p>היעד שלנו הוא <code>__free_hook</code>: משתנה גלובלי בתוך libc שאם הוא לא NULL, <code>free(ptr)</code> קורא אליו כ-<code>__free_hook(ptr, caller)</code> <strong>לפני</strong> כל שאר הלוגיקה. הרעיון: נשתמש בהרעלת tcache כדי להקצות צ'אנק בדיוק על כתובת <code>__free_hook</code>, נכתוב לשם את הכתובת של <code>system</code>, ואז נשחרר צ'אנק שהנתונים שלו הם <code>"/bin/sh"</code>. התוצאה: <code>system("/bin/sh")</code>.</p>
-<p>נניח שכבר יש לנו את בסיס libc (הדלפנו אותו בדיוק כמו ב-4.4, למשל דרך ה-unsorted bin - נעשה את זה במלואו בתרגול). הבינארי הvulnerable הוא ממשק תפריט קלאסי עם הפעולות alloc/free/edit/view, ו-<code>free</code> לא מאפס את המצביע (משם ה-UAF). נגדיר פונקציות עזר ב-pwntools:</p>
+<p>נניח שכבר יש לנו את בסיס libc (הדלפנו אותו בדיוק כמו ב-4.4, למשל דרך ה-unsorted bin - נעשה את זה במלואו בתרגול). הבינארי הפגיע הוא ממשק תפריט קלאסי עם הפעולות alloc/free/edit/view, ו-<code>free</code> לא מאפס את המצביע (משם ה-UAF). נגדיר פונקציות עזר ב-pwntools:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pwn</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">context</span><span class="o">.</span><span class="n">binary</span> <span class="o">=</span> <span class="n">elf</span> <span class="o">=</span> <span class="n">ELF</span><span class="p">(</span><span class="s1">'./tc'</span><span class="p">)</span>
@@ -3350,7 +3328,7 @@
 <a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>
 <a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a><span class="n">p</span><span class="o">.</span><span class="n">interactive</span><span class="p">()</span>
 </code></pre></div>
-<p>זהו. חמישה <code>malloc</code> ושלושה <code>free</code> מסודרים נכון, וקיבלנו shell. שימו לב לרצף הלוגי: שחררנו שני צ'אנקים (מונה 2), דרסנו את ה-<code>next</code> של הראש, הוצאנו את הראש, ואז ההקצאה הבאה נחתה על <code>__free_hook</code>. ההנחות: ASLR פעיל (ולכן צריך את הleak), NX פעיל (לא משנה, אנחנו לא מריצים shellcode), הגנת PIE כבויה בבינו הדוגמה (לא הכרחי לטכניקה), ו-glibc 2.31 (עם hooks, בלי safe-linking).</p>
+<p>זהו. חמישה <code>malloc</code> ושלושה <code>free</code> מסודרים נכון, וקיבלנו shell. שימו לב לרצף הלוגי: שחררנו שני צ'אנקים (מונה 2), דרסנו את ה-<code>next</code> של הראש, הוצאנו את הראש, ואז ההקצאה הבאה נחתה על <code>__free_hook</code>. ההנחות: ASLR פעיל (ולכן צריך את ההדלפה), NX פעיל (לא משנה, אנחנו לא מריצים shellcode), והגנת PIE כבויה בבינארי הדוגמה (לא הכרחי לטכניקה), ו-glibc 2.31 (עם hooks, בלי safe-linking).</p>
 <h2 id="glibc-229-double-free-detected-in-tcache">ההגנה של glibc 2.29 - double free detected in tcache<a class="headerlink" href="#glibc-229-double-free-detected-in-tcache" title="Permanent link">&para;</a></h2>
 <p>עד 2.29 שחרור כפול ל-tcache עבד בלי שום בדיקה. זה היה פשוט מדי, ו-glibc הוסיפה מנגנון: <strong>שדה ה-key</strong>. כשמשחררים צ'אנק ל-tcache, glibc כותב לשדה השני (offset 8) את הכתובת של מבנה ה-tcache עצמו:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">static</span><span class="w"> </span><span class="n">__always_inline</span><span class="w"> </span><span class="kt">void</span>
@@ -3383,7 +3361,7 @@
 </code></pre></div>
 <p>כאן שמרנו את 8 הבתים הראשונים (<code>next</code>) כמו שהם וכתבנו <code>0</code> על ה-key. עכשיו <code>free(0)</code> השני חושב שזה צ'אנק חדש לגמרי, ואנחנו חוזרים למצב של השרשור העצמי מהסעיף על double free - כולל היכולת להרעיל.</p>
 <h3 id="-fastbin">חלופה - שחרור כפול דרך fastbin<a class="headerlink" href="#-fastbin" title="Permanent link">&para;</a></h3>
-<p>לא תמיד יש לנו שליטה לדרוס את ה-key. דרך עוקפת נוספת היא לוותר על ה-tcache ולעבוד עם ה-fastbin. אם ממלאים קודם את ה-tcache של אותו גודל (7 שחרורים), הצ'אנק ה-8 שנשחרר יילך ל-fastbin. ב-fastbin יש בדיקת שחרור כפול חלשה בהרבה: היא בודקת רק שהצ'אנק שמשחררים <strong>אינו הצ'אנק שכרגע בראש</strong> ה-fastbin. לכן <code>free(a); free(b); free(a)</code> עובר - כי בין שני השחרורים של <code>a</code> דחפנו את <code>b</code>, ו-<code>a</code> כבר לא בראש ברגע השחרור השני. זה ה-"fastbin dup" הקלאסי, והוא שימושי מאוד כשבדיקת ה-key חוסמת את מסלול ה-tcache.</p>
+<p>לא תמיד יש לנו שליטה לדרוס את ה-key. דרך עוקפת נוספת היא לוותר על ה-tcache ולעבוד עם ה-fastbin. אם ממלאים קודם את ה-tcache של אותו גודל (7 שחרורים), הצ'אנק ה-8 שנשחרר יילך ל-fastbin. ב-fastbin יש בדיקת שחרור כפול חלשה בהרבה: היא בודקת רק שהצ'אנק שמשחררים <strong>לא נמצא כרגע בראש</strong> ה-fastbin. לכן <code>free(a); free(b); free(a)</code> עובר - כי בין שני השחרורים של <code>a</code> דחפנו את <code>b</code>, ו-<code>a</code> כבר לא בראש ברגע השחרור השני. זה ה-"fastbin dup" הקלאסי, והוא שימושי מאוד כשבדיקת ה-key חוסמת את מסלול ה-tcache.</p>
 <h2 id="-safe-linking-glibc-232">קישור בטוח - Safe-Linking (glibc 2.32+)<a class="headerlink" href="#-safe-linking-glibc-232" title="Permanent link">&para;</a></h2>
 <p>עד כה הנחנו שאפשר לכתוב כתובת גולמית לשדה ה-<code>next</code>. מ-glibc 2.32 זה כבר לא נכון. ה-safe-linking "מערבל" את המצביעים של ה-tcache (וגם של ה-fastbin) לפני שהם נשמרים, כדי שדריסה עיוורת של <code>next</code> בכתובת שרירותית לא תעבוד. הערבול הוא XOR פשוט עם כתובת המצביע עצמו, מוזזת ימינה ב-12:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="cp">#define PROTECT_PTR(pos, ptr)  \</span>
@@ -3404,7 +3382,7 @@
 <a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="n">poisoned_fd</span> <span class="o">=</span> <span class="n">encrypt</span><span class="p">(</span><span class="n">chunk_addr</span><span class="p">,</span> <span class="n">TARGET</span><span class="p">)</span>   <span class="c1"># this is what gets written to next</span>
 </code></pre></div>
 <p>וכשההקצאה תפענח: <code>REVEAL_PTR</code> יחשב <code>(chunk_addr &gt;&gt; 12) ^ poisoned_fd = (chunk_addr &gt;&gt; 12) ^ (chunk_addr &gt;&gt; 12) ^ TARGET = TARGET</code>. בול.</p>
-<h3 id="safe-linking-leaks-heap">הבונוס: safe-linking עצמו leaks את ה-heap<a class="headerlink" href="#safe-linking-leaks-heap" title="Permanent link">&para;</a></h3>
+<h3 id="safe-linking-heap">בונוס: איך safe-linking עצמו מדליף את ה-heap<a class="headerlink" href="#safe-linking-heap" title="Permanent link">&para;</a></h3>
 <p>הנה החולשה היפה של המנגנון. שימו לב מה קורה כשב-bin יש <strong>צ'אנק בודד</strong>: ה-<code>next</code> שלו הוא <code>NULL</code>, אז הערך המעורבל שנשמר הוא:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>stored = (pos &gt;&gt; 12) ^ 0 = pos &gt;&gt; 12
 </code></pre></div>
@@ -3412,7 +3390,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">leak</span> <span class="o">=</span> <span class="n">u64</span><span class="p">(</span><span class="n">view</span><span class="p">(</span><span class="mi">0</span><span class="p">)[:</span><span class="mi">8</span><span class="p">])</span>       <span class="c1"># reading the scrambled next of a single freed chunk</span>
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">heap_base</span> <span class="o">=</span> <span class="n">leak</span> <span class="o">&lt;&lt;</span> <span class="mi">12</span>         <span class="c1"># reversing the shift -&gt; address of the heap page</span>
 </code></pre></div>
-<p>אז ה-safe-linking, שנועד להקשות, בעצם <strong>מספק בעצמו</strong> את leak ה-heap שדרוש כדי לעקוף אותו, בכל פעם שיש לנו UAF read על צ'אנק שהוא היחיד ב-bin שלו. זה הופך את המנגנון ממכשול אמיתי למהמורה קטנה: leaking heap, מחשבים את הערך המעורבל, וממשיכים כרגיל.</p>
+<p>אז ה-safe-linking, שנועד להקשות, בעצם <strong>מספק בעצמו</strong> את leak ה-heap שדרוש כדי לעקוף אותו, בכל פעם שיש לנו UAF read על צ'אנק שהוא היחיד ב-bin שלו. במקרה כזה מדליפים את כתובת ה-heap, מחשבים את הערך המעורבל וממשיכים כרגיל.</p>
 <h2 id="-_1">איפה מכוונים את ההקצאה - יעדים<a class="headerlink" href="#-_1" title="Permanent link">&para;</a></h2>
 <p>ההקצאה השרירותית שווה בדיוק כמו היעד שנכתוב אליו. כמה יעדים קלאסיים:</p>
 <ul>
@@ -3420,7 +3398,7 @@
 <li>ה-hook של malloc/free: המשתנים <code>__free_hook</code> ו-<code>__malloc_hook</code> היו יעד הזהב במשך שנים - כתובת אחת בתוך libc שהופכת כל <code>free</code>/<code>malloc</code> לקריאה שאנחנו שולטים בה. חשוב מאוד: <strong>הם הוסרו ב-glibc 2.34</strong>. על 2.34 ומעלה הטכניקה הזו מתה, וצריך לפנות ליעדים אחרים.</li>
 <li>מבנה FILE של stdout/stdin או <code>_IO_list_all</code>: יעד מודרני נפוץ אחרי הסרת ה-hooks. דורסים שדות ב-<code>_IO_2_1_stdout_</code> כדי לחטוף את זרימת ה-<code>_IO_flush</code>/<code>exit</code>. זה נושא בפני עצמו (House of Apple ודומיו).</li>
 <li>מטפלי exit ו-<code>__exit_funcs</code>: דריסת רשימת הפונקציות שרצות ב-<code>exit</code>, לרוב יחד עם עקיפת ה-PTR_MANGLE שמגן עליהן.</li>
-<li>הreturn address על המחסנית: אם הדלפנו כתובת stack, אפשר להקצות עליה ולבנות ROP chain במקום.</li>
+<li>כתובת החזרה (return address) על המחסנית: אם הדלפנו כתובת stack, אפשר להקצות עליה ולבנות ROP chain במקום.</li>
 </ul>
 <p>בחירת היעד תלויה בגרסת glibc וב-RELRO. חוק פשוט: אם יש hooks (עד 2.33) ורוצים דבר נקי - <code>__free_hook = system</code>. אם אין hooks (2.34+) - GOT (אם Partial RELRO) או תקיפת FILE.</p>
 <h2 id="_2">מלכודות נפוצות וטיפים<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
@@ -3428,19 +3406,9 @@
 <li>גודל ה-bin חייב להתאים. הרעלה עובדת רק בתוך אותו גודל: הצ'אנקים שאתם משחררים וההקצאות שאתם מבקשים חייבים למפות לאותו <code>tc_idx</code>. בקשה של <code>0x50</code> נותנת צ'אנק <code>0x60</code> - שמרו על עקביות.</li>
 <li>שמרו על המונה חיובי. בגרסאות מודרניות, אם המונה מגיע ל-0 לפני שהצ'אנק המורעל מוחזר, ההקצאה תדלג על ה-tcache. שחררו שני צ'אנקים, לא אחד.</li>
 <li>על 2.29+ אל תשכחו את ה-key. שחרור כפול נאיבי קורס עם <code>double free detected in tcache 2</code>. דרסו את שדה ה-key (offset 8) לפני השחרור השני, או עברו למסלול fastbin.</li>
-<li>על 2.32+ אל תכתבו כתובת גולמית. חייבים לערבל: <code>(pos &gt;&gt; 12) ^ TARGET</code>. אם שכחתם, ה-next יפוענח לזבל וההקצאה תחזיר כתובת אקראית או תקרוס. וזכרו את בדיקת הalignment: <code>TARGET</code> חייב להיות aligned ל-16.</li>
+<li>על 2.32+ אל תכתבו כתובת גולמית. חייבים לערבל: <code>(pos &gt;&gt; 12) ^ TARGET</code>. אם שכחתם, ה-next יפוענח לזבל וההקצאה תחזיר כתובת אקראית או תקרוס. וזכרו את בדיקת ה-alignment: <code>TARGET</code> חייב להיות מיושר ל-16 בתים.</li>
 <li>על 2.34+ אין hooks. אל תבזבזו זמן על <code>__free_hook</code>; בדקו את גרסת ה-libc (<code>strings libc.so.6 | grep "GNU C"</code>) לפני שבוחרים יעד.</li>
 <li>מיפוי ב-pwndbg. הפקודות <code>vis_heap_chunks</code>, <code>tcachebins</code> ו-<code>bins</code> הן החברות הכי טובות שלכם - הן מראות בדיוק מה יש בכל bin, כולל מצביעי next מפוענחים בגרסאות עם safe-linking.</li>
-</ul>
-<h2 id="_3">סיכום<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<ul>
-<li>שחרור כפול (double free) שובר את האינvariant של ה-allocator: אותו צ'אנק מופיע ברשימת ה-tcache פעמיים, מה שנותן מצביע חי לצ'אנק שעדיין ברשימה - שער להרעלה.</li>
-<li>הרעלת tcache (tcache poisoning) דורסת את שדה ה-<code>next</code> של צ'אנק חופשי, וכך <code>malloc</code> הבא של אותו גודל מחזיר כתובת שאנחנו בחרנו - הקצאה שרירותית.</li>
-<li>מזה בונים חטיפת הרצה: מקצים על <code>__free_hook</code>/GOT, כותבים <code>system</code>/one_gadget, ומפעילים.</li>
-<li>הגרסה glibc 2.29 הוסיפה את שדה ה-key ובדיקת שחרור כפול (<code>double free detected in tcache 2</code>); עוקפים בדריסת ה-key או במסלול fastbin.</li>
-<li>הגרסה glibc 2.32 הוסיפה safe-linking: ה-<code>next</code> נשמר כ-<code>(pos &gt;&gt; 12) ^ next</code>, ולכן צריך leak heap כדי לחשב את הערך המעורבל - אבל צ'אנק בודד ששוחרר leaks בעצמו את ה-heap (כי <code>next=NULL</code> נותן <code>pos&gt;&gt;12</code>). יש גם בדיקת alignment ל-16.</li>
-<li>הגרסה glibc 2.34 הסירה את ה-hooks; היעדים המודרניים הם GOT (ב-Partial RELRO), מבני FILE, ומטפלי exit.</li>
-<li>ההנחות תמיד מפורשות: מיקום ה-tcache/hooks תלוי בגרסת glibc, וכתיבה ל-GOT תלויה ב-RELRO. תמיד קבעו גרסה והגנות לפני שבוחרים מסלול.</li>
 </ul>
 
 
@@ -3462,7 +3430,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 09:14:39 UTC">2026-07-20 09:14:39</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

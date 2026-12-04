@@ -3673,7 +3673,7 @@
 <p>ג. אחרי מחיקת original.txt:</p>
 <ul>
 <li>
-<p><strong>hardlink.txt</strong> - עדיין עובד. אפשר לקרוא ממנו בלי בעיה. מחיקת original.txt פשוט הסירה dentry אחד מהinode. ה-inode עצמו (ותוכן הקובץ) עדיין קיים כי יש עוד dentry שמצביע עליו (hardlink.txt). מונה הקישורים ירד מ-2 ל-1. ה-inode ותוכן הקובץ יימחקו רק כשמונה הקישורים יגיע ל-0.</p>
+<p><strong>hardlink.txt</strong> - עדיין עובד. אפשר לקרוא ממנו בלי בעיה. מחיקת original.txt פשוט הסירה dentry אחד מה-inode. ה-inode עצמו (ותוכן הקובץ) עדיין קיים כי יש עוד dentry שמצביע עליו (hardlink.txt). מונה הקישורים ירד מ-2 ל-1. ה-inode ותוכן הקובץ יימחקו רק כשמונה הקישורים יגיע ל-0.</p>
 </li>
 <li>
 <p><strong>softlink.txt</strong> - לא עובד. מקבלים שגיאה: <code>No such file or directory</code>. ה-softlink מכיל את הנתיב <code>/tmp/original.txt</code> כטקסט. כשמנסים לפתוח אותו, הקרנל מנסה לפתור את הנתיב הזה, מגלה שאין dentry בשם <code>original.txt</code> בתיקיית <code>/tmp</code>, ונכשל. זה מה שנקרא "dangling symlink" - קישור רך שמצביע לקובץ שלא קיים.</p>
@@ -3685,7 +3685,7 @@
 <li><strong>/</strong> - בדרך כלל ext4 או xfs על מערכת רגילה, overlay על Docker container.</li>
 <li><strong>/proc</strong> - כן, מותקן. סוג מערכת הקבצים: <code>proc</code>. זו מערכת קבצים וירטואלית שהקרנל מספק.</li>
 <li><strong>/sys</strong> - כן, מותקן. סוג מערכת הקבצים: <code>sysfs</code>.</li>
-<li><strong>/tmp</strong> - תלוי בהפצה. בהפצות מסוימות (כמו Fedora, Arch) הוא מותקן כ-tmpfs (מערכת קבצים בRAM). בהפצות אחרות (כמו Ubuntu ישן יותר) הוא חלק ממערכת הקבצים של השורש.</li>
+<li><strong>/tmp</strong> - תלוי בהפצה. בהפצות מסוימות (כמו Fedora, Arch) הוא מותקן כ-tmpfs (מערכת קבצים ב-RAM). בהפצות אחרות (כמו Ubuntu ישן יותר) הוא חלק ממערכת הקבצים של השורש.</li>
 </ul>
 <p>ב. מערכות קבצים שמסומנות ב-<code>nodev</code> הן מערכות קבצים שלא צריכות התקן בלוק (block device) כדי לעבוד. דוגמאות: proc, sysfs, tmpfs, cgroup. הן וירטואליות - התוכן שלהן נמצא בזכרון בלבד.</p>
 <p>מערכות קבצים ללא <code>nodev</code> צריכות התקן בלוק - הן מנהלות נתונים על דיסק. דוגמאות: ext4, xfs, btrfs, vfat.</p>
@@ -3700,27 +3700,27 @@
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>Buffers:    32000 kB  (unchanged)
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>Cached:   2052000 kB  (rose by roughly the file size)
 </code></pre></div></p>
-<p>ג. Cached גדל כי הקרנל שמר את תוכן הקובץ שקראנו ב-page cache. כשcat קרא את הקובץ, הקרנל טען את הpages מהדיסק לRAM. גם אחרי שcat סיים, הpages נשארו ב-cache.</p>
-<p>ד. אם נקרא את אותו קובץ שוב, הוא לא ייקרא מהדיסק. הוא כבר ב-page cache! הread של VFS יבדוק את ה-page cache, ימצא את הpages שם, ויעתיק מהRAM ישירות לbuffer של הprocess. זה הרבה יותר מהיר מקריאה מדיסק (מיקרו-שניות מול מילי-שניות).</p>
+<p>ג. Cached גדל כי הקרנל שמר את תוכן הקובץ שקראנו ב-page cache. כש-cat קרא את הקובץ, הקרנל טען את ה-pages מהדיסק ל-RAM. גם אחרי ש-cat סיים, ה-pages נשארו ב-cache.</p>
+<p>ד. אם נקרא את אותו קובץ שוב, הוא לא ייקרא מהדיסק. הוא כבר ב-page cache! ה-read של VFS יבדוק את ה-page cache, ימצא את ה-pages שם, ויעתיק מה-RAM ישירות ל-buffer של ה-process. זה הרבה יותר מהיר מקריאה מדיסק (מיקרו-שניות מול מילי-שניות).</p>
 <h3 id="5-">פתרון 5 - שאלה תיאורטית<a class="headerlink" href="#5-" title="Permanent link">&para;</a></h3>
 <p>הזרימה של <code>open("/home/user/notes.txt", O_RDONLY)</code>:</p>
 <p><strong>1. כניסה לקרנל</strong> - ה-syscall open נקלט. הקרנל מתחיל את תהליך פתרון הנתיב.</p>
-<p><strong>2. פתרון "/" (root)</strong> - הקרנל מתחיל מ-root dentry של הprocess (בדרך כלל השורש של מערכת הקבצים). הוא לוקח את ה-dentry של <code>/</code>.</p>
+<p><strong>2. פתרון "/" (root)</strong> - הקרנל מתחיל מ-root dentry של ה-process (בדרך כלל השורש של מערכת הקבצים). הוא לוקח את ה-dentry של <code>/</code>.</p>
 <p><strong>3. פתרון "home"</strong> - הקרנל מחפש dentry בשם "home" ב-dcache תחת root:<br />
 - אם נמצא ב-dcache - מיידי, לא צריך IO.<br />
-- אם לא נמצא - הקרנל קורא ל-inode_operations-&gt;lookup של תיקיית השורש. מערכת הקבצים (למשל ext4) קוראת מהדיסק את רשימת הentries בתיקיית השורש, מוצאת "home", יוצרת dentry ו-inode, ומכניסה אותם ל-dcache.<br />
-- בדיקת הרשאות: האם לprocess יש הרשאת execute על <code>/</code>? (הרשאת execute על תיקייה פירושה הרשאה לחפש בתוכה).</p>
+- אם לא נמצא - הקרנל קורא ל-inode_operations-&gt;lookup של תיקיית השורש. מערכת הקבצים (למשל ext4) קוראת מהדיסק את רשימת ה-entries בתיקיית השורש, מוצאת "home", יוצרת dentry ו-inode, ומכניסה אותם ל-dcache.<br />
+- בדיקת הרשאות: האם ל-process יש הרשאת execute על <code>/</code>? (הרשאת execute על תיקייה פירושה הרשאה לחפש בתוכה).</p>
 <p><strong>4. פתרון "user"</strong> - אותו תהליך: חיפוש ב-dcache, אם לא נמצא - קריאה מדיסק. בדיקת הרשאות על <code>/home</code>.</p>
 <p><strong>5. פתרון "notes.txt"</strong> - חיפוש ב-dcache תחת dentry של "user". מציאת ה-inode של הקובץ. בדיקת הרשאות על <code>/home/user</code>.</p>
-<p><strong>6. בדיקת הרשאות על הקובץ</strong> - הקרנל בודק אם לprocess (לפי UID ו-GID שלו) יש הרשאת קריאה על notes.txt (כי ביקשנו O_RDONLY).</p>
+<p><strong>6. בדיקת הרשאות על הקובץ</strong> - הקרנל בודק אם ל-process (לפי UID ו-GID שלו) יש הרשאת קריאה על notes.txt (כי ביקשנו O_RDONLY).</p>
 <p><strong>7. יצירת struct file</strong> - הקרנל מקצה struct file חדש (מ-slab cache ייעודי):<br />
 - מאתחל את f_pos ל-0 (מיקום תחילת הקובץ)<br />
 - מעתיק את f_flags מהדגלים שנתנו (O_RDONLY)<br />
 - מחבר את f_op ל-file_operations של מערכת הקבצים (i_fop מה-inode)<br />
 - מחבר את f_path ל-dentry ול-mount</p>
-<p><strong>8. הallocation file descriptor</strong> - הקרנל מחפש את המספר הנמוך ביותר הפנוי בטבלת ה-file descriptors של הprocess (שלמדנו עליה ב-5.5). מכניס את ה-struct file לתוך הטבלה.</p>
-<p><strong>9. החזרה ל-user space</strong> - הsyscall מחזיר את מספר ה-file descriptor (למשל 3).</p>
-<p><strong>תפקיד ה-dcache</strong>: ה-dcache חוסך גישות לדיסק. בלי dcache, כל פתרון נתיב דורש קריאה מהדיסק לכל רכיב בנתיב (3 קריאות דיסק עבור <code>/home/user/notes.txt</code>). עם dcache, אם הנתיב כבר נפתר בעבר, כל הrכיבים כבר בזכרון וה-lookup הוא מיידי. זה קריטי לביצועים כי תוכניות פותחות קבצים כל הזמן.</p>
+<p><strong>8. הקצאת file descriptor</strong> - הקרנל מחפש את המספר הנמוך ביותר הפנוי בטבלת ה-file descriptors של ה-process (שלמדנו עליה ב-5.5). מכניס את ה-struct file לתוך הטבלה.</p>
+<p><strong>9. החזרה ל-user space</strong> - ה-syscall מחזיר את מספר ה-file descriptor (למשל 3).</p>
+<p><strong>תפקיד ה-dcache</strong>: ה-dcache חוסך גישות לדיסק. בלי dcache, כל פתרון נתיב דורש קריאה מהדיסק לכל רכיב בנתיב (3 קריאות דיסק עבור <code>/home/user/notes.txt</code>). עם dcache, אם הנתיב כבר נפתר בעבר, כל ה-רכיבים כבר בזכרון וה-lookup הוא מיידי. זה קריטי לביצועים כי תוכניות פותחות קבצים כל הזמן.</p>
 
 
 
@@ -3741,7 +3741,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="10 בנובמבר 2026 13:25:01 UTC">2026-11-10 13:25:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

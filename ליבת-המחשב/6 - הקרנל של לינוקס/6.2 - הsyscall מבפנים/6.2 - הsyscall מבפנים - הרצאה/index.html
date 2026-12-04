@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בפרק 5.1 למדנו על syscall-ים מצד היוזר מוד - איך קוראים להם, מה הם עושים, ואיך משתמשים בstrace כדי לעקוב אחריהם. עכשיו נראה את הצד השני - מה בדיוק קורה...">
+        <meta name="description" content="בפרק 5.1 קראנו ל-syscalls מ-user space ועקבנו אחריהם עם strace. עכשיו נעבור אל הצד של הקרנל ונראה מה קורה בפועל מרגע שהתוכנית מבצעת את הפקודה syscall...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="6.2 - הsyscall מבפנים - הרצאה - עמית טק" />
-<meta property="og:description" content="בפרק 5.1 למדנו על syscall-ים מצד היוזר מוד - איך קוראים להם, מה הם עושים, ואיך משתמשים בstrace כדי לעקוב אחריהם. עכשיו נראה את הצד השני - מה בדיוק קורה..." />
+<meta property="og:description" content="בפרק 5.1 קראנו ל-syscalls מ-user space ועקבנו אחריהם עם strace. עכשיו נעבור אל הצד של הקרנל ונראה מה קורה בפועל מרגע שהתוכנית מבצעת את הפקודה syscall..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="6.2 - הsyscall מבפנים - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בפרק 5.1 למדנו על syscall-ים מצד היוזר מוד - איך קוראים להם, מה הם עושים, ואיך משתמשים בstrace כדי לעקוב אחריהם. עכשיו נראה את הצד השני - מה בדיוק קורה..." />
+<meta property="twitter:description" content="בפרק 5.1 קראנו ל-syscalls מ-user space ועקבנו אחריהם עם strace. עכשיו נעבור אל הצד של הקרנל ונראה מה קורה בפועל מרגע שהתוכנית מבצעת את הפקודה syscall..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9C%D7%99%D7%91%D7%AA-%D7%94%D7%9E%D7%97%D7%A9%D7%91/6%20-%20%D7%94%D7%A7%D7%A8%D7%A0%D7%9C%20%D7%A9%D7%9C%20%D7%9C%D7%99%D7%A0%D7%95%D7%A7%D7%A1/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D/6.2%20-%20%D7%94syscall%20%D7%9E%D7%91%D7%A4%D7%A0%D7%99%D7%9D%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -238,7 +238,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#_1" class="md-skip">
+        <a href="#-write" class="md-skip">
           לדלג לתוכן
         </a>
       
@@ -1819,33 +1819,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הקדמה
+        מה קורה כשקוראים ל-write()
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#syscall" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        המסע המלא של syscall
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="המסע המלא של syscall">
+    <nav class="md-nav" aria-label="מה קורה כשקוראים ל-write()">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-libc" class="md-nav__link">
+  <a href="#1-wrapper-libc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 1: קריאה לlibc
+        1. ה-wrapper של libc והכנת האוגרים
       
     </span>
   </a>
@@ -1853,10 +1842,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2" class="md-nav__link">
+  <a href="#2-syscall-entry_syscall_64" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 2: הכנת האוגרים
+        2. הוראת syscall וכניסה ל-entry_SYSCALL_64
       
     </span>
   </a>
@@ -1864,10 +1853,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-syscall" class="md-nav__link">
+  <a href="#3-sys_call_table" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 3: הפקודה syscall
+        3. חיפוש ב-sys_call_table והרצת הפונקציה
       
     </span>
   </a>
@@ -1875,43 +1864,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-entry_syscall_64-" class="md-nav__link">
+  <a href="#4-sysret" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 4: entry_SYSCALL_64 - נקודת הכניסה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-syscall-sys_call_table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 5: חיפוש בטבלת הsyscall-ים - sys_call_table
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 6: הפונקציה הקרנלית
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 7: חזרה ליוזר מוד
+        4. חזרה עם sysret
       
     </span>
   </a>
@@ -1924,10 +1880,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall_define-syscall" class="md-nav__link">
+  <a href="#syscall-syscall_define" class="md-nav__link">
     <span class="md-ellipsis">
       
-        המאקרו SYSCALL_DEFINE - הגדרת syscall
+        הגדרת syscall בקוד הקרנל - SYSCALL_DEFINE
       
     </span>
   </a>
@@ -1935,49 +1891,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#user__-" class="md-nav__link">
+  <a href="#-user-space-__user" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הסימון user__ - מצביעים מיוזר מוד
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="הסימון user__ - מצביעים מיוזר מוד">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#copy_from_user-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        copy_from_user - העתקה מיוזר מוד לקרנל
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#copy_to_user-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        copy_to_user - העתקה מקרנל ליוזר מוד
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pt_regs-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        המבנה pt_regs - מצב המעבד השמור
+        מצביעים מ-user space - הסימון __user
       
     </span>
   </a>
@@ -1985,10 +1902,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall-syscall-overhead" class="md-nav__link">
+  <a href="#-struct-pt_regs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        עלות הsyscall - syscall overhead
+        מצב המעבד השמור - struct pt_regs
       
     </span>
   </a>
@@ -1996,10 +1913,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall_1" class="md-nav__link">
+  <a href="#syscall-syscall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הוספת syscall מותאם אישית (רעיוני)
+        העלות של syscall והוספת syscall חדש
       
     </span>
   </a>
@@ -2007,10 +1924,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#strace-strace" class="md-nav__link">
+  <a href="#strace" class="md-nav__link">
     <span class="md-ellipsis">
       
-        strace מבפנים - איך strace באמת עובד
+        איך strace באמת עובד מבפנים
       
     </span>
   </a>
@@ -2021,18 +1938,7 @@
   <a href="#int-0x80-syscall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        int 0x80 מול syscall
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום - המסע המלא
+        ההבדל בין int 0x80 ל-syscall
       
     </span>
   </a>
@@ -3586,33 +3492,22 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#_1" class="md-nav__link">
+  <a href="#-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הקדמה
+        מה קורה כשקוראים ל-write()
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#syscall" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        המסע המלא של syscall
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="המסע המלא של syscall">
+    <nav class="md-nav" aria-label="מה קורה כשקוראים ל-write()">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#1-libc" class="md-nav__link">
+  <a href="#1-wrapper-libc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 1: קריאה לlibc
+        1. ה-wrapper של libc והכנת האוגרים
       
     </span>
   </a>
@@ -3620,10 +3515,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2" class="md-nav__link">
+  <a href="#2-syscall-entry_syscall_64" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 2: הכנת האוגרים
+        2. הוראת syscall וכניסה ל-entry_SYSCALL_64
       
     </span>
   </a>
@@ -3631,10 +3526,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-syscall" class="md-nav__link">
+  <a href="#3-sys_call_table" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 3: הפקודה syscall
+        3. חיפוש ב-sys_call_table והרצת הפונקציה
       
     </span>
   </a>
@@ -3642,43 +3537,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-entry_syscall_64-" class="md-nav__link">
+  <a href="#4-sysret" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שלב 4: entry_SYSCALL_64 - נקודת הכניסה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-syscall-sys_call_table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 5: חיפוש בטבלת הsyscall-ים - sys_call_table
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 6: הפונקציה הקרנלית
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        שלב 7: חזרה ליוזר מוד
+        4. חזרה עם sysret
       
     </span>
   </a>
@@ -3691,10 +3553,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall_define-syscall" class="md-nav__link">
+  <a href="#syscall-syscall_define" class="md-nav__link">
     <span class="md-ellipsis">
       
-        המאקרו SYSCALL_DEFINE - הגדרת syscall
+        הגדרת syscall בקוד הקרנל - SYSCALL_DEFINE
       
     </span>
   </a>
@@ -3702,49 +3564,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#user__-" class="md-nav__link">
+  <a href="#-user-space-__user" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הסימון user__ - מצביעים מיוזר מוד
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="הסימון user__ - מצביעים מיוזר מוד">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#copy_from_user-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        copy_from_user - העתקה מיוזר מוד לקרנל
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#copy_to_user-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        copy_to_user - העתקה מקרנל ליוזר מוד
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pt_regs-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        המבנה pt_regs - מצב המעבד השמור
+        מצביעים מ-user space - הסימון __user
       
     </span>
   </a>
@@ -3752,10 +3575,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall-syscall-overhead" class="md-nav__link">
+  <a href="#-struct-pt_regs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        עלות הsyscall - syscall overhead
+        מצב המעבד השמור - struct pt_regs
       
     </span>
   </a>
@@ -3763,10 +3586,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#syscall_1" class="md-nav__link">
+  <a href="#syscall-syscall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הוספת syscall מותאם אישית (רעיוני)
+        העלות של syscall והוספת syscall חדש
       
     </span>
   </a>
@@ -3774,10 +3597,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#strace-strace" class="md-nav__link">
+  <a href="#strace" class="md-nav__link">
     <span class="md-ellipsis">
       
-        strace מבפנים - איך strace באמת עובד
+        איך strace באמת עובד מבפנים
       
     </span>
   </a>
@@ -3788,18 +3611,7 @@
   <a href="#int-0x80-syscall" class="md-nav__link">
     <span class="md-ellipsis">
       
-        int 0x80 מול syscall
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום - המסע המלא
+        ההבדל בין int 0x80 ל-syscall
       
     </span>
   </a>
@@ -3943,353 +3755,179 @@
 
   <h1>6.2 - הsyscall מבפנים - הרצאה</h1>
 
-<h2 id="_1">הקדמה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>בפרק 5.1 למדנו על syscall-ים מצד היוזר מוד - איך קוראים להם, מה הם עושים, ואיך משתמשים בstrace כדי לעקוב אחריהם.<br />
-עכשיו נראה את הצד השני - מה בדיוק קורה <strong>בתוך הקרנל</strong> מהרגע שהתוכנה קוראת ל-syscall ועד שהתוצאה חוזרת. נעקוב אחרי כל שלב במסע, מהפקודה <code>syscall</code> באסמבלי ועד לפונקציה שמטפלת בבקשה בתוך הקרנל.</p>
-<h2 id="syscall">המסע המלא של syscall<a class="headerlink" href="#syscall" title="Permanent link">&para;</a></h2>
-<p>בואו נעקוב אחרי מה שקורה כשתוכנית יוזר מודית קוראת ל-<code>write()</code> כדי לכתוב טקסט למסך. כל שלב כאן הוא אמיתי - כך זה באמת עובד בלינוקס על x86-64.</p>
-<h3 id="1-libc">שלב 1: קריאה לlibc<a class="headerlink" href="#1-libc" title="Permanent link">&para;</a></h3>
-<p>התוכנית שלנו קוראת ל-<code>write(1, "hello", 5)</code>. הפונקציה <code>write</code> היא פונקציית wrapper של libc - היא לא עושה את הכתיבה בעצמה, היא רק מכינה את הקריאה לsyscall.</p>
-<h3 id="2">שלב 2: הכנת האוגרים<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
-<p>הwrapper של libc שם את הפרמטרים באוגרים לפי הconvention של syscall-ים בx86-64:</p>
+<p>בפרק 5.1 קראנו ל-syscalls מ-user space ועקבנו אחריהם עם <code>strace</code>. עכשיו נעבור אל הצד של הקרנל ונראה מה קורה בפועל מרגע שהתוכנית מבצעת את הפקודה <code>syscall</code> באסמבלי ועד שהתוצאה חוזרת ב-<code>rax</code>.</p>
+<h2 id="-write">מה קורה כשקוראים ל-write()<a class="headerlink" href="#-write" title="Permanent link">&para;</a></h2>
+<p>ניקח קריאה פשוטה כמו <code>write(1, "hello", 5)</code> ב-x86-64 ונעקוב אחרי השלבים אחד-אחד.</p>
+<h3 id="1-wrapper-libc">1. ה-wrapper של libc והכנת האוגרים<a class="headerlink" href="#1-wrapper-libc" title="Permanent link">&para;</a></h3>
+<p>הפונקציה <code>write</code> ב-libc לא כותבת כלום בעצמה - היא רק טוענת את מספר ה-syscall ואת הפרמטרים לאוגרים לפי מוסכמת ה-syscall של x86-64:</p>
 <table>
 <thead>
 <tr>
 <th>אוגר</th>
 <th>תפקיד</th>
-<th>ערך בדוגמה שלנו</th>
+<th>ערך בדוגמה</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>rax</code></td>
-<td>מספר הsyscall</td>
-<td>1 (SYS_write)</td>
+<td>מספר ה-syscall</td>
+<td><code>1</code> (<code>SYS_write</code>)</td>
 </tr>
 <tr>
 <td><code>rdi</code></td>
-<td>פרמטר ראשון</td>
-<td>1 (fd - stdout)</td>
+<td>פרמטר 1</td>
+<td><code>1</code> (fd - stdout)</td>
 </tr>
 <tr>
 <td><code>rsi</code></td>
-<td>פרמטר שני</td>
-<td>כתובת המחרוזת "hello"</td>
+<td>פרמטר 2</td>
+<td>כתובת <code>"hello"</code></td>
 </tr>
 <tr>
 <td><code>rdx</code></td>
-<td>פרמטר שלישי</td>
-<td>5 (מספר הבתים)</td>
+<td>פרמטר 3</td>
+<td><code>5</code> (מספר בתים)</td>
 </tr>
 <tr>
 <td><code>r10</code></td>
-<td>פרמטר רביעי</td>
-<td>(לא בשימוש כאן)</td>
+<td>פרמטר 4</td>
+<td>לא בשימוש</td>
 </tr>
 <tr>
 <td><code>r8</code></td>
-<td>פרמטר חמישי</td>
-<td>(לא בשימוש כאן)</td>
+<td>פרמטר 5</td>
+<td>לא בשימוש</td>
 </tr>
 <tr>
 <td><code>r9</code></td>
-<td>פרמטר שישי</td>
-<td>(לא בשימוש כאן)</td>
+<td>פרמטר 6</td>
+<td>לא בשימוש</td>
 </tr>
 </tbody>
 </table>
-<p>שימו לב: הconvention של syscall-ים שונה קצת מconvention הקריאה הרגיל של C (שבו הפרמטר הרביעי עובר ב-<code>rcx</code>). בsyscall-ים הפרמטר הרביעי עובר ב-<code>r10</code>, כי <code>rcx</code> תפוס - ניכנס לזה עוד רגע.</p>
-<h3 id="3-syscall">שלב 3: הפקודה syscall<a class="headerlink" href="#3-syscall" title="Permanent link">&para;</a></h3>
-<p>הlibc מבצעת את הפקודה:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>syscall
-</code></pre></div></p>
-<p>זו הוראת מכונה מיוחדת (לא int 0x80 שהוא הדרך הישנה). הפקודה <code>syscall</code> מהירה יותר כי היא תוכננה ספציפית בשביל מעבר לקרנל.</p>
-<p>מה המעבד עושה כשהוא מבצע את <code>syscall</code>:<br />
-1. שומר את הכתובת הנוכחית (RIP) לתוך <code>rcx</code> - לכן rcx תפוס ולא משמש לפרמטרים<br />
-2. שומר את הFLAGS לתוך <code>r11</code><br />
-3. עובר ל-Ring 0 (קרנל מוד)<br />
-4. קופץ לכתובת שרשומה ברגיסטר MSR_LSTAR - זוהי כתובת הentry point של syscall-ים שהקרנל הגדיר בזמן האתחול</p>
-<h3 id="4-entry_syscall_64-">שלב 4: entry_SYSCALL_64 - נקודת הכניסה<a class="headerlink" href="#4-entry_syscall_64-" title="Permanent link">&para;</a></h3>
-<p>המעבד קופץ לפונקציה <code>entry_SYSCALL_64</code> שנמצאת בקובץ <code>arch/x86/entry/entry_64.S</code>. זהו קוד אסמבלי שאחראי לשמור את מצב המעבד ולהכין את הסביבה לקריאת הפונקציה הקרנלית.</p>
-<p>מה הפונקציה עושה:<br />
-1. <strong>מחליפה למחסנית הקרנל</strong> - כל process יש לו מחסנית קרנלית נפרדת (זוכרים את הTSS מפרק 2.4?)<br />
-2. <strong>שומרת את כל האוגרים על המחסנית</strong> - יוצרת מבנה שנקרא <code>pt_regs</code> (נדבר עליו בהמשך)<br />
-3. <strong>קוראת לקוד C</strong> שמטפל בsyscall</p>
-<h3 id="5-syscall-sys_call_table">שלב 5: חיפוש בטבלת הsyscall-ים - sys_call_table<a class="headerlink" href="#5-syscall-sys_call_table" title="Permanent link">&para;</a></h3>
-<p>הקרנל מסתכל על הערך ב-<code>rax</code> (מספר הsyscall) ומשתמש בו כאינדקס לתוך טבלה - <strong>sys_call_table</strong>. זוהי פשוט מערך של פוינטרים לפונקציות:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// simplified representation of the table</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">const</span><span class="w"> </span><span class="n">sys_call_ptr_t</span><span class="w"> </span><span class="n">sys_call_table</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_read</span><span class="p">,</span><span class="w">     </span><span class="c1">// syscall 0</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_write</span><span class="p">,</span><span class="w">    </span><span class="c1">// syscall 1</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_open</span><span class="p">,</span><span class="w">     </span><span class="c1">// syscall 2</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_close</span><span class="p">,</span><span class="w">    </span><span class="c1">// syscall 3</span>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">    </span><span class="c1">// ... hundreds more syscalls</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">    </span><span class="p">[</span><span class="mi">57</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_fork</span><span class="p">,</span><span class="w">    </span><span class="c1">// syscall 57</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="w">    </span><span class="p">[</span><span class="mi">59</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_execve</span><span class="p">,</span><span class="w">  </span><span class="c1">// syscall 59</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="w">    </span><span class="p">[</span><span class="mi">60</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_exit</span><span class="p">,</span><span class="w">    </span><span class="c1">// syscall 60</span>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">    </span><span class="c1">// ...</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">};</span>
+<p>שימו לב להבדל הקטן ממוסכמת הקריאה הרגילה של C: ב-C הפרמטר הרביעי עובר ב-<code>rcx</code>, אבל ב-syscalls הוא עובר ב-<code>r10</code>, כי הוראת <code>syscall</code> עצמה דורסת את <code>rcx</code>.</p>
+<h3 id="2-syscall-entry_syscall_64">2. הוראת syscall וכניסה ל-entry_SYSCALL_64<a class="headerlink" href="#2-syscall-entry_syscall_64" title="Permanent link">&para;</a></h3>
+<p>כש-libc מבצעת את הפקודה <code>syscall</code>, החומרה עושה ארבע פעולות במכה אחת: שומרת את <code>RIP</code> הנוכחי לתוך <code>rcx</code>, שומרת את <code>RFLAGS</code> לתוך <code>r11</code>, עוברת ל-Ring 0, וקופצת לכתובת שהקרנל הגדיר באתחול ברגיסטר <code>MSR_LSTAR</code>.</p>
+<p>הכתובת הזו מצביעה לפונקציית האסמבלי <code>entry_SYSCALL_64</code> (<code>arch/x86/entry/entry_64.S</code>). היא מחליפה מ-stack ה-user ל-stack הקרנלי של ה-process, שומרת את כל האוגרים על ה-stack בתוך מבנה בשם <code>struct pt_regs</code>, וקוראת לקוד ה-C שמטפל ב-syscall.</p>
+<h3 id="3-sys_call_table">3. חיפוש ב-sys_call_table והרצת הפונקציה<a class="headerlink" href="#3-sys_call_table" title="Permanent link">&para;</a></h3>
+<p>הקרנל לוקח את המספר ב-<code>rax</code> ומשתמש בו כאינדקס לתוך <code>sys_call_table</code> - מערך של מצביעי פונקציות שנבנה מתוך <code>arch/x86/entry/syscalls/syscall_64.tbl</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// simplified representation of sys_call_table</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="k">const</span><span class="w"> </span><span class="n">sys_call_ptr_t</span><span class="w"> </span><span class="n">sys_call_table</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_read</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">    </span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_write</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_open</span><span class="p">,</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_close</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="p">[</span><span class="mi">57</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_fork</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="p">[</span><span class="mi">59</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_execve</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="p">[</span><span class="mi">60</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sys_exit</span><span class="p">,</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">};</span>
 </code></pre></div>
-<p>הטבלה בנויה מתוך קובץ שנקרא <code>arch/x86/entry/syscalls/syscall_64.tbl</code> שמכיל את המיפוי בין מספרים לפונקציות:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># number  abi    name        entry point
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>0         common read        sys_read
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>1         common write       sys_write
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>2         common open        sys_open
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>3         common close       sys_close
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>...
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>57        common fork        sys_fork
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>59        64     execve      sys_execve
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>60        common exit        sys_exit_group
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>...
-</code></pre></div></p>
-<p>כשהקרנל רוצה להפעיל את הsyscall, הוא פשוט עושה:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// simplified</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">sys_call_table</span><span class="p">[</span><span class="n">rax</span><span class="p">](</span><span class="n">rdi</span><span class="p">,</span><span class="w"> </span><span class="n">rsi</span><span class="p">,</span><span class="w"> </span><span class="n">rdx</span><span class="p">,</span><span class="w"> </span><span class="n">r10</span><span class="p">,</span><span class="w"> </span><span class="n">r8</span><span class="p">,</span><span class="w"> </span><span class="n">r9</span><span class="p">);</span>
-</code></pre></div></p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># number  abi    name        entry point
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>0         common read        sys_read
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>1         common write       sys_write
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>2         common open        sys_open
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>3         common close       sys_close
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>57        common fork        sys_fork
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>59        64     execve      sys_execve
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>60        common exit        sys_exit_group
+</code></pre></div>
 <p><img alt="תרשים המראה כיצד הערך באוגר rax משמש כאינדקס לטבלת sys_call_table וכיצד מספרים שונים מובילים לפונקציות קרנל שונות" src="../../../../images/illustrations/core-6-2-syscall-table-lookup.svg" /></p>
-<h3 id="6">שלב 6: הפונקציה הקרנלית<a class="headerlink" href="#6" title="Permanent link">&para;</a></h3>
-<p>בדוגמה שלנו, הקרנל קופץ ל-<code>sys_write</code>, שמובילה ל-<code>ksys_write</code>, שמובילה ל-<code>vfs_write</code> (שכבת הVFS שלמדנו עליה ב-6.1), שבסוף מגיעה לדרייבר הספציפי שכותב את הנתונים.</p>
-<h3 id="7">שלב 7: חזרה ליוזר מוד<a class="headerlink" href="#7" title="Permanent link">&para;</a></h3>
-<p>אחרי שהפונקציה הקרנלית סיימה:<br />
-1. ערך ההחזרה נשמר ב-<code>rax</code> (או ערך שלילי אם הייתה שגיאה)<br />
-2. הקרנל משחזר את האוגרים ממבנה הpt_regs<br />
-3. מבצע את הפקודה <code>sysret</code> שמחזירה את המעבד ל-Ring 3<br />
-4. <code>sysret</code> משחזרת את RIP מ-<code>rcx</code> ואת FLAGS מ-<code>r11</code><br />
-5. התוכנית ממשיכה לרוץ ביוזר מוד מהשורה שאחרי הsyscall</p>
+<p>במקרה של <code>write</code>, הקרנל מפעיל את <code>sys_write</code>, שקוראת ל-<code>ksys_write</code>, משם ל-<code>vfs_write</code> ולבסוף לדרייבר שכותב את הנתונים בפועל.</p>
+<h3 id="4-sysret">4. חזרה עם sysret<a class="headerlink" href="#4-sysret" title="Permanent link">&para;</a></h3>
+<p>בסיום, ערך ההחזרה (או קוד שגיאה שלילי כמו <code>-EFAULT</code>) נשמר ב-<code>rax</code>. הקרנל משחזר את שאר האוגרים מ-<code>pt_regs</code> ומבצע <code>sysret</code>, שמחזירה את המעבד ל-Ring 3 ומשחזרת את <code>RIP</code> מ-<code>rcx</code> ואת <code>RFLAGS</code> מ-<code>r11</code>. התוכנית ממשיכה מהשורה שאחרי ה-syscall.</p>
 <p><img alt="תרשים המסע של קריאת מערכת מהכנת האוגרים ביוזר מוד, דרך הפקודה syscall ונקודת הכניסה entry_SYSCALL_64, ועד החזרה עם sysret" src="../../../../images/illustrations/core-6-2-syscall-entry-path.svg" /></p>
-<h2 id="syscall_define-syscall">המאקרו SYSCALL_DEFINE - הגדרת syscall<a class="headerlink" href="#syscall_define-syscall" title="Permanent link">&para;</a></h2>
-<p>כשמסתכלים על קוד המקור של הקרנל, הsyscall-ים מוגדרים באמצעות מאקרו מיוחד שנקרא <code>SYSCALL_DEFINE</code>. המספר אחרי DEFINE מציין כמה פרמטרים הsyscall מקבל:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// definition of sys_write in the kernel</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="c1">// SYSCALL_DEFINE3 = syscall with 3 parameters</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">SYSCALL_DEFINE3</span><span class="p">(</span><span class="n">write</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="p">{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ksys_write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">}</span>
+<h2 id="syscall-syscall_define">הגדרת syscall בקוד הקרנל - SYSCALL_DEFINE<a class="headerlink" href="#syscall-syscall_define" title="Permanent link">&para;</a></h2>
+<p>בקוד המקור של לינוקס, syscalls מוגדרים דרך משפחת המאקרואים <code>SYSCALL_DEFINE0</code> עד <code>SYSCALL_DEFINE6</code> (הספרה היא כמות הפרמטרים, כשהמקסימום הוא 6):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">SYSCALL_DEFINE3</span><span class="p">(</span><span class="n">write</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">ksys_write</span><span class="p">(</span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">SYSCALL_DEFINE0</span><span class="p">(</span><span class="n">getpid</span><span class="p">)</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">{</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">task_tgid_vnr</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">SYSCALL_DEFINE6</span><span class="p">(</span><span class="n">mmap</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="w">                </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">prot</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">,</span>
+<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">                </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">off</span><span class="p">)</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">{</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">    </span><span class="c1">// ...</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
 </code></pre></div>
-<p>שימו לב לסדר: שם הsyscall, ואז <strong>סוג, שם</strong> לכל פרמטר (מופרדים בפסיקים). המאקרו הזה יוצר את הפונקציה <code>sys_write</code> עם החתימה הנכונה.</p>
-<p>דוגמאות נוספות:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// syscall with no parameters</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">SYSCALL_DEFINE0</span><span class="p">(</span><span class="n">getpid</span><span class="p">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="p">{</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">task_tgid_vnr</span><span class="p">(</span><span class="n">current</span><span class="p">);</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">}</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1">// syscall with 2 parameters</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">SYSCALL_DEFINE2</span><span class="p">(</span><span class="n">kill</span><span class="p">,</span><span class="w"> </span><span class="kt">pid_t</span><span class="p">,</span><span class="w"> </span><span class="n">pid</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">sig</span><span class="p">)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">{</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="w">    </span><span class="c1">// ... send signal to the process</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="p">}</span>
-<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1">// syscall with 6 parameters (the maximum)</span>
-<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="n">SYSCALL_DEFINE6</span><span class="p">(</span><span class="n">mmap</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">,</span>
-<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">                </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">prot</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">flags</span><span class="p">,</span>
-<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">                </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">fd</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="p">,</span><span class="w"> </span><span class="n">off</span><span class="p">)</span>
-<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">{</span>
-<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a><span class="w">    </span><span class="c1">// ... memory mapping</span>
-<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a><span class="p">}</span>
-</code></pre></div></p>
-<h2 id="user__-">הסימון user__ - מצביעים מיוזר מוד<a class="headerlink" href="#user__-" title="Permanent link">&para;</a></h2>
-<p>שמתם לב לסימון <code>__user</code> ליד הפרמטר <code>buf</code> בהגדרה של write?</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">buf</span>
+<h2 id="-user-space-__user">מצביעים מ-user space - הסימון <code>__user</code><a class="headerlink" href="#-user-space-__user" title="Permanent link">&para;</a></h2>
+<p>הסימון <code>__user</code> ליד <code>const char __user *buf</code> הוא לא קישוט. בקרנל אסור לעשות dereference ישיר למצביע שהגיע מ-user space, משלוש סיבות: הכתובת עלולה להיות לא תקפה, ה-page שלה עלול להיות לא ממופה כרגע (או ב-swap), ותוקף יכול להעביר במכוון כתובת מתוך מרחב הקרנל כדי לגרום לקרנל לקרוא או לדרוס זיכרון של עצמו.</p>
+<p>במקום גישה ישירה, הקרנל חייב להשתמש ב-<code>copy_from_user</code> ו-<code>copy_to_user</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">copy_from_user</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">copy_to_user</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
 </code></pre></div>
-<p>הסימון <code>__user</code> אומר לקרנל: <strong>הפוינטר הזה מגיע מיוזר מוד</strong>. זה לא רק תיעוד - יש לזה משמעות אמיתית:</p>
-<ol>
-<li><strong>אי אפשר פשוט לעשות dereference לפוינטר מיוזר מוד!</strong> למה? כי:</li>
-<li>הכתובת יכולה להיות לא חוקית (הuser שלח כתובת שטויות)</li>
-<li>הpage יכול להיות לא ממופה (יגרום ל-page fault)</li>
-<li>
-<p>זה יכול להיות ניסיון לגרום לקרנל לכתוב/לקרוא מכתובת קרנלית (אם הuser שולח כתובת בחצי העליון)</p>
-</li>
-<li>
-<p><strong>במקום זה, הקרנל משתמש בפונקציות מיוחדות:</strong></p>
-</li>
-</ol>
-<h3 id="copy_from_user-"><code>copy_from_user</code> - העתקה מיוזר מוד לקרנל<a class="headerlink" href="#copy_from_user-" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1">// copies count bytes from src (in user mode) to dst (in the kernel)</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">copy_from_user</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// simplified usage inside vfs_write</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="kt">char</span><span class="w"> </span><span class="n">kernel_buf</span><span class="p">[</span><span class="n">PAGE_SIZE</span><span class="p">];</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copy_from_user</span><span class="p">(</span><span class="n">kernel_buf</span><span class="p">,</span><span class="w"> </span><span class="n">user_buf</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
 </code></pre></div>
-<p>לדוגמה, כשwrite צריכה לקרוא את הנתונים שהmuser רוצה לכתוב:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1">// simplified - what happens inside vfs_write</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kt">char</span><span class="w"> </span><span class="n">kernel_buf</span><span class="p">[</span><span class="n">PAGE_SIZE</span><span class="p">];</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copy_from_user</span><span class="p">(</span><span class="n">kernel_buf</span><span class="p">,</span><span class="w"> </span><span class="n">user_buf</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span><span class="w">  </span><span class="c1">// invalid address!</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="p">}</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="c1">// now kernel_buf holds the data safely</span>
-</code></pre></div></p>
-<h3 id="copy_to_user-"><code>copy_to_user</code> - העתקה מקרנל ליוזר מוד<a class="headerlink" href="#copy_to_user-" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1">// copies count bytes from src (in the kernel) to dst (in user mode)</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">copy_to_user</span><span class="p">(</span><span class="kt">void</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">dst</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="o">*</span><span class="n">src</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">count</span><span class="p">);</span>
+<p>הפונקציות האלה בודקות שהטווח כולו שייך למרחב ה-user, מטפלות ב-page faults בלי לגרום ל-kernel panic, ומחזירות שגיאה (<code>-EFAULT</code>) אם המשתמש העביר כתובת לא חוקית.</p>
+<h2 id="-struct-pt_regs">מצב המעבד השמור - struct pt_regs<a class="headerlink" href="#-struct-pt_regs" title="Permanent link">&para;</a></h2>
+<p>בכניסה ל-syscall האוגרים נשמרים על ה-stack הקרנלי במבנה <code>pt_regs</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// arch/x86/include/asm/ptrace.h (simplified)</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="k">struct</span><span class="w"> </span><span class="nc">pt_regs</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r15</span><span class="p">,</span><span class="w"> </span><span class="n">r14</span><span class="p">,</span><span class="w"> </span><span class="n">r13</span><span class="p">,</span><span class="w"> </span><span class="n">r12</span><span class="p">,</span><span class="w"> </span><span class="n">rbp</span><span class="p">,</span><span class="w"> </span><span class="n">rbx</span><span class="p">;</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r11</span><span class="p">,</span><span class="w"> </span><span class="n">r10</span><span class="p">,</span><span class="w"> </span><span class="n">r9</span><span class="p">,</span><span class="w"> </span><span class="n">r8</span><span class="p">;</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rax</span><span class="p">,</span><span class="w"> </span><span class="n">rcx</span><span class="p">,</span><span class="w"> </span><span class="n">rdx</span><span class="p">,</span><span class="w"> </span><span class="n">rsi</span><span class="p">,</span><span class="w"> </span><span class="n">rdi</span><span class="p">;</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">orig_rax</span><span class="p">;</span><span class="w">  </span><span class="c1">// preserved original syscall number</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rip</span><span class="p">,</span><span class="w"> </span><span class="n">cs</span><span class="p">,</span><span class="w"> </span><span class="n">eflags</span><span class="p">,</span><span class="w"> </span><span class="n">rsp</span><span class="p">,</span><span class="w"> </span><span class="n">ss</span><span class="p">;</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="p">};</span>
 </code></pre></div>
-<p>לדוגמה, כשread צריכה להחזיר נתונים ליוזר:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1">// simplified - what happens inside vfs_read</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="kt">char</span><span class="w"> </span><span class="n">kernel_buf</span><span class="p">[</span><span class="n">PAGE_SIZE</span><span class="p">];</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1">// ... reads data from disk into kernel_buf ...</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copy_to_user</span><span class="p">(</span><span class="n">user_buf</span><span class="p">,</span><span class="w"> </span><span class="n">kernel_buf</span><span class="p">,</span><span class="w"> </span><span class="n">count</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
-<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="p">}</span>
-</code></pre></div></p>
-<p>הפונקציות האלה עושות כמה דברים חשובים:<br />
-- <strong>מוודאות שהכתובת היא ביוזר מוד</strong> (לא בחצי הקרנלי של המרחב)<br />
-- <strong>מטפלות ב-page fault</strong> אם הpage לא ממופה כרגע (הקרנל עצמו לא יכול פשוט לקרוס מpage fault)<br />
-- <strong>מחזירות שגיאה</strong> אם הכתובת לא חוקית (במקום לגרום ל-kernel panic)</p>
-<h2 id="pt_regs-">המבנה pt_regs - מצב המעבד השמור<a class="headerlink" href="#pt_regs-" title="Permanent link">&para;</a></h2>
-<p>כשsyscall מתחיל, הקרנל שומר את כל אוגרי המעבד במבנה שנקרא <code>pt_regs</code> (process trace registers). המבנה הזה נמצא על המחסנית הקרנלית של הprocess:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1">// arch/x86/include/asm/ptrace.h (simplified)</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="k">struct</span><span class="w"> </span><span class="nc">pt_regs</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r15</span><span class="p">;</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r14</span><span class="p">;</span>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r13</span><span class="p">;</span>
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r12</span><span class="p">;</span>
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rbp</span><span class="p">;</span>
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rbx</span><span class="p">;</span>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r11</span><span class="p">;</span>
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r10</span><span class="p">;</span>
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r9</span><span class="p">;</span>
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">r8</span><span class="p">;</span>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rax</span><span class="p">;</span>
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rcx</span><span class="p">;</span>
-<a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rdx</span><span class="p">;</span>
-<a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rsi</span><span class="p">;</span>
-<a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rdi</span><span class="p">;</span>
-<a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>
-<a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">orig_rax</span><span class="p">;</span><span class="w">  </span><span class="c1">// the original syscall number</span>
-<a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rip</span><span class="p">;</span><span class="w">       </span><span class="c1">// return address</span>
-<a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">cs</span><span class="p">;</span>
-<a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">eflags</span><span class="p">;</span>
-<a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">rsp</span><span class="p">;</span><span class="w">       </span><span class="c1">// the user's stack pointer</span>
-<a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a><span class="w">    </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">ss</span><span class="p">;</span>
-<a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a><span class="p">};</span>
-</code></pre></div>
-<p>שימו לב לשדה <code>orig_rax</code> - הוא שומר את מספר הsyscall המקורי. למה צריך את זה בנפרד? כי <code>rax</code> ישתנה להכיל את ערך ההחזרה של הsyscall, אבל לפעמים צריך לדעת מה היה הsyscall המקורי (למשל, אם הsyscall הופסק על ידי סיגנל וצריך להפעיל אותו מחדש).</p>
-<h2 id="syscall-syscall-overhead">עלות הsyscall - syscall overhead<a class="headerlink" href="#syscall-syscall-overhead" title="Permanent link">&para;</a></h2>
-<p>מעבר מיוזר מוד לקרנל מוד הוא לא חינמי. כל syscall כולל:</p>
-<ol>
-<li><strong>שמירת אוגרים</strong> - כל הpt_regs צריכים להישמר על המחסנית</li>
-<li><strong>החלפת מחסנית</strong> - מהמחסנית היוזרית למחסנית הקרנלית</li>
-<li><strong>בדיקות אבטחה</strong> - וידוא פרמטרים, בדיקת הרשאות</li>
-<li><strong>שחזור אוגרים</strong> - בחזרה ליוזר מוד</li>
-<li><strong>TLB ו-cache</strong> - מעבר ההרשאות יכול לגרום לpipeline flush במעבד</li>
-</ol>
-<p>כל syscall עולה בערך כמה מאות ננו-שניות עד כמה מיקרו-שניות. זה נשמע מעט, אבל כשתוכנית עושה מיליוני syscall-ים בשניה, זה מסתכם.</p>
-<p>זו אחת הסיבות שmmap (שלמדנו בפרק 5.7) יכול להיות מהיר יותר מread/write לגישה לקבצים. עם mmap, פעם אחת מבצעים syscall כדי לממפות את הקובץ לזכרון, ואחרי זה כל הגישות הן קריאות זכרון רגילות - בלי syscall בכלל.</p>
-<h2 id="syscall_1">הוספת syscall מותאם אישית (רעיוני)<a class="headerlink" href="#syscall_1" title="Permanent link">&para;</a></h2>
-<p>מה צריך לעשות כדי להוסיף syscall חדש לקרנל? התהליך הוא בערך כזה:</p>
-<ol>
-<li>
-<p><strong>בוחרים מספר</strong> - מוסיפים שורה בקובץ <code>syscall_64.tbl</code>:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>548    common    my_syscall    sys_my_syscall
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>מוסיפים הצהרה</strong> בקבצי הheader:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1">// include/linux/syscalls.h</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">asmlinkage</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">sys_my_syscall</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">param1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="n">param2</span><span class="p">);</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>כותבים את הפונקציה</strong>:<br />
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1">// kernel/my_syscall.c</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="n">SYSCALL_DEFINE2</span><span class="p">(</span><span class="n">my_syscall</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="p">,</span><span class="w"> </span><span class="n">param1</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="n">__user</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="n">param2</span><span class="p">)</span>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="p">{</span>
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">kbuf</span><span class="p">[</span><span class="mi">256</span><span class="p">];</span>
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">copy_from_user</span><span class="p">(</span><span class="n">kbuf</span><span class="p">,</span><span class="w"> </span><span class="n">param2</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">kbuf</span><span class="p">)))</span>
-<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">-</span><span class="n">EFAULT</span><span class="p">;</span>
-<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>
-<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a><span class="w">    </span><span class="n">printk</span><span class="p">(</span><span class="n">KERN_INFO</span><span class="w"> </span><span class="s">"my_syscall called: param1=%d, param2=%s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
-<a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="w">           </span><span class="n">param1</span><span class="p">,</span><span class="w"> </span><span class="n">kbuf</span><span class="p">);</span>
-<a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a><span class="p">}</span>
-</code></pre></div></p>
-</li>
-<li>
-<p><strong>מקמפלים מחדש את הקרנל</strong> ומאתחלים</p>
-</li>
-</ol>
-<p>בפועל, כמעט אף פעם לא מוסיפים syscall-ים חדשים. לינוקס מאוד שמרני בנוגע להוספת syscall-ים כי כל syscall שנוסף חייב להישאר לעולם (תאימות לאחור). במקום זה, משתמשים במנגנונים כמו ioctl, netlink, או procfs/sysfs כדי להוסיף interfaces חדשים.</p>
-<h2 id="strace-strace">strace מבפנים - איך strace באמת עובד<a class="headerlink" href="#strace-strace" title="Permanent link">&para;</a></h2>
-<p>בפרק 5.1 השתמשנו בstrace כדי לראות את הsyscall-ים של תוכנה. עכשיו שאנחנו מבינים מה קורה בתוך הקרנל, בואו נבין איך strace עושה את מה שהוא עושה.</p>
-<p>strace משתמש בsyscall שנקרא <code>ptrace</code> (process trace). ptrace מאפשר לprocess אחד (הtracer) לשלוט על process אחר (הtracee):</p>
-<ol>
-<li>strace יוצר את הprocess שהוא רוצה לעקוב אחריו (או מתחבר לprocess קיים)</li>
-<li>strace קורא ל-<code>ptrace(PTRACE_SYSCALL, ...)</code> שאומר לקרנל: "עצור את הprocess הזה בכל כניסה ויציאה מsyscall"</li>
-<li>כשהprocess המנוטר מבצע syscall, הקרנל עוצר אותו <strong>לפני</strong> שהsyscall מתבצע, ומעיר את strace</li>
-<li>strace קורא את האוגרים של הprocess (עם <code>ptrace(PTRACE_GETREGS, ...)</code>) ורואה מה מספר הsyscall והפרמטרים</li>
-<li>strace ממשיך את הprocess (עם <code>ptrace(PTRACE_SYSCALL, ...)</code>), הsyscall מתבצע, והprocess נעצר שוב בחזרה</li>
-<li>strace קורא שוב את האוגרים ורואה את ערך ההחזרה</li>
-</ol>
-<p>זה מסביר למה תוכנית שרצה תחת strace היא הרבה יותר איטית - כל syscall גורם לשני context switch-ים נוספים (לstrace ובחזרה). ptrace הוא גם הsyscall שמאפשר לdebuggers כמו GDB לעבוד - הם משתמשים בו כדי לעצור processes, לקרוא זכרון, להציב breakpoints, ועוד.</p>
-<h2 id="int-0x80-syscall">int 0x80 מול syscall<a class="headerlink" href="#int-0x80-syscall" title="Permanent link">&para;</a></h2>
-<p>בפרק 5.1 הזכרנו ש-<code>int 0x80</code> היא הדרך הישנה לקרוא ל-syscall, ו-<code>syscall</code> היא הדרך החדשה. בואו נבין את ההבדלים:</p>
+<p>השדה <code>orig_rax</code> שומר את מספר ה-syscall המקורי בנפרד, כי <code>rax</code> עצמו נדרס עם ערך ההחזרה, אבל הקרנל (וכלים כמו <code>strace</code>) עדיין צריכים לדעת איזו קריאה הופעלה - למשל כדי להפעיל מחדש syscall שנקטע בגלל סיגנל.</p>
+<h2 id="syscall-syscall">העלות של syscall והוספת syscall חדש<a class="headerlink" href="#syscall-syscall" title="Permanent link">&para;</a></h2>
+<p>כל מעבר ל-Ring 0 ובחזרה עולה מאות ננו-שניות עד מיקרו-שניות: שמירת <code>pt_regs</code>, החלפת stack, בדיקות אבטחה (ובחומרה מודרנית גם השפעה על ה-cache וה-pipeline בגלל הגנות כמו KPTI). כשקוראים ל-<code>read</code> בית-אחרי-בית מיליוני פעמים, העלות הזו מצטברת מהר - וזו סיבה מרכזית שבגללה buffering ב-libc או מיפוי קובץ עם <code>mmap</code> מהירים בהרבה.</p>
+<p>תיאורטית אפשר להוסיף syscall חדש לקרנל (להוסיף שורה ב-<code>syscall_64.tbl</code>, להצהיר ב-<code>include/linux/syscalls.h</code>, לממש עם <code>SYSCALL_DEFINE</code> ולקמפל מחדש). בפועל לינוקס כמעט לא מוסיף syscalls חדשים כי כל syscall הוא התחייבות לתאימות לאחור לנצח; לממשקים חדשים משתמשים ב-<code>ioctl</code>, ב-netlink או ב-<code>/proc</code> ו-<code>/sys</code>.</p>
+<h2 id="strace">איך strace באמת עובד מבפנים<a class="headerlink" href="#strace" title="Permanent link">&para;</a></h2>
+<p>הכלי <code>strace</code> מבוסס על ה-syscall <code>ptrace</code>, שמאפשר ל-process אחד (tracer) לשלוט על process אחר (tracee):<br />
+1. <code>strace</code> מריץ את התוכנית (או מתחבר אליה) וקורא ל-<code>ptrace(PTRACE_SYSCALL, ...)</code> כדי שהקרנל יעצור אותה בכל כניסה ויציאה מ-syscall.<br />
+2. בכל עצירה בכניסה, <code>strace</code> קורא את ה-<code>pt_regs</code> של התוכנית דרך <code>PTRACE_GETREGS</code> ורואה את <code>orig_rax</code> והפרמטרים.<br />
+3. הוא משחרר את התוכנית, הקרנל מריץ את ה-syscall ועוצר אותה שוב ביציאה, ו-<code>strace</code> קורא את ערך ההחזרה מ-<code>rax</code>.</p>
+<p>לכן תוכנית שרצה תחת <code>strace</code> איטית בהרבה: כל syscall מוסיף שני context switches מלאים ל-<code>strace</code> ובחזרה. גם GDB נשען על <code>ptrace</code> כדי לעצור תהליכים, לשים breakpoints ולקרוא זיכרון.</p>
+<h2 id="int-0x80-syscall">ההבדל בין int 0x80 ל-syscall<a class="headerlink" href="#int-0x80-syscall" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th></th>
+<th>מאפיין</th>
 <th><code>int 0x80</code></th>
 <th><code>syscall</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>מנגנון</strong></td>
-<td>הinterrupt תוכנתית</td>
-<td>הוראת מכונה ייעודית</td>
+<td>מנגנון</td>
+<td>פסיקת תוכנה דרך ה-IDT</td>
+<td>הוראת מכונה ייעודית (MSR)</td>
 </tr>
 <tr>
-<td><strong>מהירות</strong></td>
-<td>איטי - עובר דרך הIDT</td>
-<td>מהיר - קופץ ישירות לכתובת בMSR</td>
+<td>מהירות</td>
+<td>איטי יותר</td>
+<td>מהיר יותר</td>
 </tr>
 <tr>
-<td><strong>convention</strong></td>
-<td>פרמטרים ב-ebx, ecx, edx, esi, edi, ebp</td>
-<td>פרמטרים ב-rdi, rsi, rdx, r10, r8, r9</td>
+<td>אוגרי פרמטרים</td>
+<td><code>ebx, ecx, edx, esi, edi, ebp</code></td>
+<td><code>rdi, rsi, rdx, r10, r8, r9</code></td>
 </tr>
 <tr>
-<td><strong>ארכיטקטורה</strong></td>
-<td>עובד ב-32 ו-64 ביט</td>
-<td>רק 64 ביט (ב-32 ביט יש sysenter)</td>
+<td>ארכיטקטורה</td>
+<td>32 ביט (וגם תאימות ב-64 ביט)</td>
+<td>64 ביט בלבד (ב-32 ביט יש <code>sysenter</code>)</td>
 </tr>
 <tr>
-<td><strong>מספרי syscall</strong></td>
-<td>מספרים של 32 ביט</td>
-<td>מספרים של 64 ביט (שונים!)</td>
+<td>טבלת מספרים</td>
+<td>מספרי 32 ביט</td>
+<td>מספרי 64 ביט (שונים לגמרי!)</td>
 </tr>
 </tbody>
 </table>
-<p>נקודה חשובה: מספרי הsyscall-ים <strong>שונים</strong> בין int 0x80 לsyscall! למשל, <code>write</code> הוא מספר 4 בint 0x80 (טבלת 32 ביט) אבל מספר 1 בsyscall (טבלת 64 ביט). אם מערבבים בטעות, מקבלים syscall שונה לגמרי.</p>
-<h2 id="-">סיכום - המסע המלא<a class="headerlink" href="#-" title="Permanent link">&para;</a></h2>
-<p>בואו נסכם את כל המסע של syscall, מתחילתו ועד סופו:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>user-mode program
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>    |
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    | calls write(1, "hello", 5)
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    v
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>libc wrapper
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>    |
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>    | sets rax=1, rdi=1, rsi=ptr, rdx=5
-<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    | executes the syscall instruction
-<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    v
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>entry_SYSCALL_64 (assembly in the kernel)
-<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>    |
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>    | switches to kernel stack
-<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    | saves registers into pt_regs
-<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>    v
-<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>sys_call_table[rax]
-<a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a>    |
-<a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a>    | finds sys_write
-<a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a>    v
-<a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>sys_write -&gt; ksys_write -&gt; vfs_write
-<a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a>    |
-<a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>    | copy_from_user() to copy the data
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a>    | writes through the driver
-<a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a>    v
-<a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>return: value in rax, sysret
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a>    |
-<a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a>    | returns to Ring 3
-<a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>    v
-<a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a>continues in user mode
-</code></pre></div>
-<p>זהו! עכשיו אנחנו מבינים את התמונה המלאה - גם מה שקורה מעל (יוזר מוד, כפי שלמדנו בפרק 5) וגם מה שקורה מתחת (קרנל מוד, כפי שלמדנו כאן).</p>
+<p>שימו לב למלכודת הנפוצה באסמבלי: המספרים שונים בין שתי הטבלאות. למשל <code>write</code> הוא מספר <code>4</code> ב-<code>int 0x80</code>, אבל מספר <code>1</code> בהוראת <code>syscall</code>. ערבוב בין הטבלאות פשוט יפעיל syscall אחר לגמרי.</p>
 
 
 
@@ -4310,7 +3948,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

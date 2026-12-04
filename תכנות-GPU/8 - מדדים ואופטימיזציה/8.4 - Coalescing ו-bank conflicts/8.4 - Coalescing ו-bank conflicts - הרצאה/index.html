@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בשיעור 1.6 בנינו את פירמידת הזיכרון של ה-GPU וראינו ששני הצינורות האיטיים שקובעים את גורל ה-kernel הם הדרך אל ה-global memory (זיכרון גלובלי) שיושב ב-HBM,...">
+        <meta name="description" content="שתי האופטימיזציות הכי משמעותיות לקרנלים שמוגבלים בזיכרון הן coalescing (איחוד גישות) בזיכרון הגלובלי (HBM / GDDR) ומניעת bank conflicts (התנגשות בנקים)...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="8.4 - Coalescing ו-bank conflicts - הרצאה - עמית טק" />
-<meta property="og:description" content="בשיעור 1.6 בנינו את פירמידת הזיכרון של ה-GPU וראינו ששני הצינורות האיטיים שקובעים את גורל ה-kernel הם הדרך אל ה-global memory (זיכרון גלובלי) שיושב ב-HBM,..." />
+<meta property="og:description" content="שתי האופטימיזציות הכי משמעותיות לקרנלים שמוגבלים בזיכרון הן coalescing (איחוד גישות) בזיכרון הגלובלי (HBM / GDDR) ומניעת bank conflicts (התנגשות בנקים)..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="8.4 - Coalescing ו-bank conflicts - הרצאה - עמית טק" />
-<meta property="twitter:description" content="בשיעור 1.6 בנינו את פירמידת הזיכרון של ה-GPU וראינו ששני הצינורות האיטיים שקובעים את גורל ה-kernel הם הדרך אל ה-global memory (זיכרון גלובלי) שיושב ב-HBM,..." />
+<meta property="twitter:description" content="שתי האופטימיזציות הכי משמעותיות לקרנלים שמוגבלים בזיכרון הן coalescing (איחוד גישות) בזיכרון הגלובלי (HBM / GDDR) ומניעת bank conflicts (התנגשות בנקים)..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/8%20-%20%D7%9E%D7%93%D7%93%D7%99%D7%9D%20%D7%95%D7%90%D7%95%D7%A4%D7%98%D7%99%D7%9E%D7%99%D7%96%D7%A6%D7%99%D7%94/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts/8.4%20-%20Coalescing%20%D7%95-bank%20conflicts%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -2172,7 +2172,7 @@
   <a href="#-coalescing-bank-conflicts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שתי אופטימיזציות, שני זיכרונות - coalescing מול bank conflicts
+        שתי אופטימיזציות, שני זיכרונות - Coalescing מול Bank Conflicts
       
     </span>
   </a>
@@ -2183,7 +2183,7 @@
   <a href="#-memory-coalescing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        איחוד גישות בזיכרון גלובלי - memory coalescing
+        איחוד גישות בזיכרון גלובלי - Memory Coalescing
       
     </span>
   </a>
@@ -2194,7 +2194,7 @@
   <a href="#-stride-coalescing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מדד ה-stride - איך ה-coalescing נשבר
+        מדד ה-stride - איך ה-coalescing נשבר בפועל
       
     </span>
   </a>
@@ -2202,10 +2202,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kernel-transpose" class="md-nav__link">
+  <a href="#kernel-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תיקון kernel לא מאוחד - transpose של דפוס הגישה
+        תיקון kernel לא מאוחד - היפוך סדר הגישה
       
     </span>
   </a>
@@ -2216,7 +2216,7 @@
   <a href="#-shared-memory-banks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        בנקים בזיכרון המשותף - shared memory banks
+        בנקים בזיכרון המשותף - Shared Memory Banks
       
     </span>
   </a>
@@ -2227,7 +2227,7 @@
   <a href="#-bank-conflict" class="md-nav__link">
     <span class="md-ellipsis">
       
-        התנגשות בנקים - bank conflict
+        התנגשות בנקים - Bank Conflict
       
     </span>
   </a>
@@ -2235,21 +2235,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#padding-transpose-3233" class="md-nav__link">
+  <a href="#-transpose-3233" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תיקון: padding ו-transpose - הריפוד [32][33]
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-gotchas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מלכודות ותפיסות שגויות - gotchas
+        תיקון התנגשות ב-transpose - ריפוד [32][33]
       
     </span>
   </a>
@@ -2260,7 +2249,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סיכום
+        טעויות נפוצות שכדאי להימנע מהן
       
     </span>
   </a>
@@ -2701,7 +2690,7 @@
   <a href="#-coalescing-bank-conflicts" class="md-nav__link">
     <span class="md-ellipsis">
       
-        שתי אופטימיזציות, שני זיכרונות - coalescing מול bank conflicts
+        שתי אופטימיזציות, שני זיכרונות - Coalescing מול Bank Conflicts
       
     </span>
   </a>
@@ -2712,7 +2701,7 @@
   <a href="#-memory-coalescing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        איחוד גישות בזיכרון גלובלי - memory coalescing
+        איחוד גישות בזיכרון גלובלי - Memory Coalescing
       
     </span>
   </a>
@@ -2723,7 +2712,7 @@
   <a href="#-stride-coalescing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מדד ה-stride - איך ה-coalescing נשבר
+        מדד ה-stride - איך ה-coalescing נשבר בפועל
       
     </span>
   </a>
@@ -2731,10 +2720,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#kernel-transpose" class="md-nav__link">
+  <a href="#kernel-" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תיקון kernel לא מאוחד - transpose של דפוס הגישה
+        תיקון kernel לא מאוחד - היפוך סדר הגישה
       
     </span>
   </a>
@@ -2745,7 +2734,7 @@
   <a href="#-shared-memory-banks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        בנקים בזיכרון המשותף - shared memory banks
+        בנקים בזיכרון המשותף - Shared Memory Banks
       
     </span>
   </a>
@@ -2756,7 +2745,7 @@
   <a href="#-bank-conflict" class="md-nav__link">
     <span class="md-ellipsis">
       
-        התנגשות בנקים - bank conflict
+        התנגשות בנקים - Bank Conflict
       
     </span>
   </a>
@@ -2764,21 +2753,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#padding-transpose-3233" class="md-nav__link">
+  <a href="#-transpose-3233" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תיקון: padding ו-transpose - הריפוד [32][33]
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#-gotchas" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מלכודות ותפיסות שגויות - gotchas
+        תיקון התנגשות ב-transpose - ריפוד [32][33]
       
     </span>
   </a>
@@ -2789,7 +2767,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        סיכום
+        טעויות נפוצות שכדאי להימנע מהן
       
     </span>
   </a>
@@ -2933,54 +2911,54 @@
 
   <h1>8.4 - Coalescing ו-bank conflicts - הרצאה</h1>
 
-<p>בשיעור 1.6 בנינו את פירמידת הזיכרון של ה-GPU וראינו ששני הצינורות האיטיים שקובעים את גורל ה-kernel הם הדרך אל ה-global memory (זיכרון גלובלי) שיושב ב-HBM, והדרך אל ה-shared memory (זיכרון משותף) שיושב על השבב לצד ה-SM. בשיעור 3.3 השתמשנו ב-shared memory כדי לבצע tiling ולהעלות את ה-arithmetic intensity, ובפרק 7 למדנו לזהות מתי kernel memory-bound וכמה הוא רחוק מרוחב הפס התיאורטי. השיעור הזה נותן את שני הכלים המעשיים הגדולים ביותר לסגור את הפער הזה: <strong>coalescing (איחוד גישות)</strong> בזיכרון הגלובלי, ו<strong>הימנעות מ-bank conflicts (התנגשות בנקים)</strong> בזיכרון המשותף. שתי האופטימיזציות עוסקות באותו רעיון - <strong>דפוס הכתובות שכל 32 ה-threads של warp נוגעים בו באותה הוראה</strong> - אבל הן פועלות על שני זיכרונות שונים, לפי שני מנגנוני חומרה שונים לחלוטין, וזהו הבלבול הנפוץ ביותר בקורס. נלמד את שתיהן זו לצד זו כדי שההבחנה תהיה חדה: coalescing שייך ל-global, bank conflicts שייכים ל-shared, ואסור לערבב.</p>
-<h2 id="-coalescing-bank-conflicts">שתי אופטימיזציות, שני זיכרונות - coalescing מול bank conflicts<a class="headerlink" href="#-coalescing-bank-conflicts" title="Permanent link">&para;</a></h2>
-<p>לפני שנצלול לכל אחת בנפרד, נניח את המפה על השולחן. שתי האופטימיזציות עונות על אותה שאלה - "האם דפוס הגישה של ה-warp ידידותי לחומרה?" - אבל על שני זיכרונות שונים, ולכן על פי שני חוקים שונים:</p>
+<p>שתי האופטימיזציות הכי משמעותיות לקרנלים שמוגבלים בזיכרון הן <strong>coalescing (איחוד גישות)</strong> בזיכרון הגלובלי (HBM / GDDR) ומניעת <strong>bank conflicts (התנגשות בנקים)</strong> בזיכרון המשותף (shared memory). שתיהן בודקות את דפוס הכתובות שכל 32 ה-threads של warp ניגשים אליו באותה פקודה, אבל הן עובדות על שני זיכרונות שונים לגמרי ועל מנגנוני חומרה שונים לחלוטין. הבלבול ביניהן הוא הטעות הכי נפוצה באופטימיזציית זיכרון ב-CUDA, ולכן נלמד אותן זו לצד זו: coalescing שייך ל-global memory, ו-bank conflicts שייכים ל-shared memory.</p>
+<h2 id="-coalescing-bank-conflicts">שתי אופטימיזציות, שני זיכרונות - Coalescing מול Bank Conflicts<a class="headerlink" href="#-coalescing-bank-conflicts" title="Permanent link">&para;</a></h2>
+<p>לפני שנכנסים לפרטים של כל אחת, כדאי לשים את ההבדלים על טבלה אחת:</p>
 <table>
 <thead>
 <tr>
-<th></th>
-<th>coalescing</th>
-<th>bank conflict</th>
+<th>מאפיין</th>
+<th>איחוד גישות - coalescing</th>
+<th>התנגשות בנקים - bank conflict</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>הזיכרון</td>
-<td>global memory (HBM)</td>
-<td>shared memory (על השבב)</td>
+<td>זיכרון גלובלי - global memory (HBM / GDDR)</td>
+<td>זיכרון משותף - shared memory (SRAM על השבב)</td>
 </tr>
 <tr>
 <td>יחידת החומרה</td>
-<td>בקר ה-DRAM וה-cache lines</td>
-<td>32 בנקים של ה-SRAM המשותף</td>
+<td>בקר ה-DRAM ו-cache lines / sectors</td>
+<td>32 בנקים של SRAM</td>
 </tr>
 <tr>
 <td>הדפוס הרצוי</td>
-<td>כתובות <strong>רציפות</strong> ל-warp</td>
-<td>כתובת בכל <strong>בנק אחר</strong></td>
+<td>כתובות <strong>רציפות</strong> בין 32 ה-threads ב-warp</td>
+<td>כתובת ב<strong>בנק אחר</strong> לכל thread (או אותה כתובת בדיוק)</td>
 </tr>
 <tr>
 <td>הדפוס הרע</td>
 <td>כתובות מפוזרות (stride גדול)</td>
-<td>כמה threads באותו <strong>בנק</strong></td>
+<td>כמה threads בכתובות שונות באותו בנק</td>
 </tr>
 <tr>
 <td>הקנס</td>
-<td>יותר transactions של 128B</td>
-<td>סריאליזציה, עד פי 32</td>
+<td>ריבוי transactions של 128B ובזבוז רוחב פס</td>
+<td>סריאליזציה בזמן, עד פי 32</td>
 </tr>
 <tr>
 <td>התיקון</td>
-<td>לסדר מחדש את סדר הגישה</td>
-<td>padding / transpose של המערך</td>
+<td>סידור מחדש של דפוס הגישה (<code>threadIdx.x</code> על הממד הרציף)</td>
+<td>ריפוד (padding) או transpose של המערך</td>
 </tr>
 </tbody>
 </table>
-<p>ההבדל המנטלי החשוב: ב-global memory הבעיה היא ש<strong>גורפים בייטים מיותרים</strong> - כל גישה פיזית מביאה 128 בייט, ואם רק 4 מהם שימושיים, בזבזנו 97%. ב-shared memory הבעיה הפוכה: אין בזבוז בייטים אלא <strong>סריאליזציה בזמן</strong> - החומרה מחלקת גישה מתנגשת לכמה מחזורי שעון עוקבים. שתיהן פוגעות בביצועים, אבל דרך שני מנגנונים נפרדים. נתחיל מהגלובלי.</p>
-<h2 id="-memory-coalescing">איחוד גישות בזיכרון גלובלי - memory coalescing<a class="headerlink" href="#-memory-coalescing" title="Permanent link">&para;</a></h2>
-<p><strong>coalescing</strong> הוא, בלשון הגלוסרי, "טכניקת חומרה לשיפור ניצול רוחב הפס של הזיכרון על ידי שירות של כמה קריאות זיכרון לוגיות בגישה פיזית אחת". המנגנון נשען ישירות על מודל ה-SIMT שראינו בשיעור 1.4: כל 32 ה-threads של warp מנפיקים את <strong>אותה</strong> הוראת load באותו מחזור. אם 32 הכתובות שהם מבקשים <strong>רציפות בזיכרון</strong>, החומרה יכולה למזג אותן ל-transaction פיזי אחד במקום 32.</p>
-<p>המספר הקסום הוא <strong>128 בייט</strong>. זהו הגודל האופייני של burst בודד מה-DRAM, ולא במקרה: 32 threads כפול 4 בייט ל-float שווה בדיוק 128 בייט. כלומר warp שלם שקורא מערך של float ברצף מתמלא ב-transaction פיזי <strong>אחד</strong>:</p>
+<p>הבדל אחד כדאי לזכור בעל פה: ב-global memory הבעיה היא <strong>בזבוז רוחב פס</strong> - כל transaction פיזי מביא 128 בייט, ואם השתמשתם רק ב-4 מהם, זרקתם 97% מהתעבורה. ב-shared memory אין בזבוז בייטים, אלא <strong>סריאליזציה בזמן</strong> - החומרה מפרקת גישה מתנגשת לכמה מחזורי שעון עוקבים. נתחיל מהזיכרון הגלובלי.</p>
+<h2 id="-memory-coalescing">איחוד גישות בזיכרון גלובלי - Memory Coalescing<a class="headerlink" href="#-memory-coalescing" title="Permanent link">&para;</a></h2>
+<p><strong>איחוד גישות (coalescing)</strong> הוא טכניקת חומרה שמאחדת כמה בקשות זיכרון לוגיות של warp לגישה פיזית אחת, כדי לנצל את רוחב הפס של ה-DRAM. במודל ה-SIMT שראינו בשיעור 1.4, כל 32 ה-threads של warp מנפיקים את אותה פקודת load באותו מחזור. כשהכתובות שהם מבקשים <strong>רציפות בזיכרון</strong>, בקר הזיכרון ממזג את כולן ל-transaction פיזי אחד במקום 32.</p>
+<p>היחידה הבסיסית כאן היא <strong>128 בייט</strong> - גודל של burst טיפוסי מה-DRAM (שמורכב מ-4 sectors של 32 בייט). המספר הזה לא מקרי: 32 threads כפול 4 בייט ל-<code>float</code> נותנים בדיוק 128 בייט. warp שלם שקורא מערך <code>float</code> ברצף מקבל את כל הנתונים ב-transaction אחד:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>warp of 32 threads, each reading one float (4B):
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>thread:   0    1    2    3   ...  31
@@ -2988,7 +2966,7 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>          |____________________________|
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>                 one 128B transaction  (coalesced, perfect)
 </code></pre></div>
-<p>לעומת זאת, אם ה-threads קופצים ב-stride (צעד) גדול, אותן 32 קריאות מתפזרות על פני הרבה bursts של 128B, שמכל אחד מהם שולפים רק אחד או שניים מהערכים:</p>
+<p>לעומת זאת, כש-threads קופצים ב-stride (צעד) גדול, 32 הבקשות מתפזרות על פני bursts נפרדים שמתוך כל אחד מהם מנוצל רק ערך אחד:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>stride = 32 floats (128 bytes between thread and thread):
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>thread 0 -&gt; burst A (4B useful out of 128B)
@@ -2997,8 +2975,8 @@
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>...
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>32 separate transactions instead of one -&gt; 32x more traffic, 1/32 useful bandwidth
 </code></pre></div>
-<p>שתי נקודות עקרוניות שהגלוסרי מדגיש. ראשית, <strong>זה מנוהל על ידי המתכנת.</strong> ב-CPU ה-cache עושה זאת אוטומטית ובאופן שקוף; ב-GPU אתם, המתכנתים, חייבים לסדר את הנתונים ואת דפוס הגישה במודע כך שה-thread ה-i-י ייגע באלמנט ה-i-י. שנית, coalescing חשוב <strong>בגלל ה-latency הגבוה של ה-DRAM.</strong> ל-DRAM (בין אם GDDR ובין אם HBM) רוחב פס עצום אבל גם latency ארוך - ארוך אף יותר מ-DDR5 של ה-CPU. הסתרת ה-latency הזה (שיעור 7.4) עובדת רק אם כל transaction מנצל את מלוא ה-128B; אחרת מבזבזים גם רוחב פס וגם מחזורים.</p>
-<p>ה-kernel הקנוני שממחיש את זה הוא קריאה עם stride משתנה. שימו לב ל-<code>__restrict__</code> שמבטיח לcompiler שאין aliasing בין המצביעים:</p>
+<p>שני דברים מבדילים את זה ממה שמכירים מ-CPU. קודם כל, <strong>האחריות כאן היא על המתכנת.</strong> ב-CPU ה-cache ו-hardware prefetcher סופגים הרבה מהבלגן בשקט, אבל ב-GPU אתם צריכים לסדר את הנתונים ואת האינדקסים כך ש-thread מספר <code>i</code> ייגע באלמנט ה-<code>i</code>. שנית, ל-DRAM של GPU (GDDR או HBM) יש רוחב פס עצום אבל גם latency גבוה - אפילו גבוה יותר מ-DDR5 של CPU. הסתרת ה-latency (שיעור 7.4) עובדת רק כשכל transaction מביא 128 בייט שימושיים, אחרת אתם שורפים גם רוחב פס וגם מחזורים.</p>
+<p>הנה ה-kernel הקלאסי למדידת השפעת ה-stride. המילה <code>__restrict__</code> מודיעה לקומפיילר שהמצביעים לא חופפים, והצבירה ל-<code>acc</code> עם הכתיבה ל-<code>out</code> מונעת ממנו למחוק את הלולאה כקוד מת:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">strided_read_kernel</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">in</span><span class="p">,</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">                                     </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">out</span><span class="p">,</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">                                     </span><span class="kt">size_t</span><span class="w"> </span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">stride</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -3014,9 +2992,9 @@
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">t</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="n">out</span><span class="p">[</span><span class="n">t</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">acc</span><span class="p">;</span>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="p">}</span>
 </code></pre></div>
-<p>כאשר <code>stride == 1</code>, threads עוקבים קוראים כתובות עוקבות (<code>t</code>, <code>t+1</code>, <code>t+2</code>, ...) - מאוחד מושלם. כאשר <code>stride == k</code>, thread ו-thread שכן מרוחקים <code>k*4</code> בייט, וככל ש-<code>k</code> גדל כך פחות מהם נכנסים ל-burst אחד. ההצטברות ל-<code>acc</code> ומ הכתיבה ל-<code>out</code> הן רק כדי שהcompiler לא ימחק את הלולאה כ"קוד מת".</p>
-<h2 id="-stride-coalescing">מדד ה-stride - איך ה-coalescing נשבר<a class="headerlink" href="#-stride-coalescing" title="Permanent link">&para;</a></h2>
-<p>הגלוסרי מודד את ה-kernel הזה על <strong>Tesla T4</strong> (compute capability 7.5, דור Turing) על מערך של 67,108,864 floats (256 MB), לכל ערך של stride. התוצאות מספרות את כל הסיפור:</p>
+<p>כאשר <code>stride == 1</code>, threads עוקבים קוראים כתובות עוקבות (<code>t</code>, <code>t+1</code>, <code>t+2</code>, ...) והגישה מאוחדת לחלוטין. כאשר <code>stride == k</code>, שני threads שכנים מרוחקים <code>k * 4</code> בייט, ופחות מהם נכנסים לאותו burst.</p>
+<h2 id="-stride-coalescing">מדד ה-stride - איך ה-coalescing נשבר בפועל<a class="headerlink" href="#-stride-coalescing" title="Permanent link">&para;</a></h2>
+<p>כשמריצים את <code>strided_read_kernel</code> על <strong>Tesla T4</strong> (compute capability 7.5, דור Turing) על מערך של 67,108,864 floats (<code>256 MB</code>), מתקבלת הטבלה הבאה:</p>
 <table>
 <thead>
 <tr>
@@ -3049,7 +3027,7 @@
 <tr>
 <td>16</td>
 <td>16.8 GB/s</td>
-<td>כאן משתנה האופי</td>
+<td>כאן האופי משתנה</td>
 </tr>
 <tr>
 <td>32</td>
@@ -3068,17 +3046,17 @@
 </tr>
 </tbody>
 </table>
-<p>שני דברים בטבלה הזו חשובים מאוד. הראשון: <strong>הדעיכה אינה לינארית.</strong> בין stride 1 ל-8, כל הכפלה של ה-stride בערך <strong>חוצה</strong> את רוחב הפס - כי כל הכפלה מכניסה חצי מהבייטים השימושיים לכל burst של 128B, ולכן צריך בערך כפול bursts. אבל מ-<strong>stride 16 והלאה האופי משתנה</strong>: הדעיכה מתמתנת ומשתטחת. זה קורה כי ברגע שכל thread צורך burst נפרד ממילא, החוק שקובע כבר אינו ה-coalescing אלא <strong>החטאות ב-TLB (Translation Lookaside Buffer) וירידה בלוקליות</strong> - צוואר בקבוק של תת-מערכת אחרת לגמרי. במילים אחרות, מ-stride 16 ומעלה כבר "איבדנו" את ה-coalescing כמעט לחלוטין, ומה שנשאר הוא רק הידרדרות של locality.</p>
-<p>הדבר השני: <strong>11.2 GB/s מול 206 GB/s</strong> הוא פי 18 הבדל, מאותו קוד בדיוק - רק סדר הגישה השתנה. זו הסיבה ש-coalescing הוא אחד השיפורים הגדולים ביותר שאפשר לעשות ל-kernel memory-bound. על H100 המספרים המוחלטים גבוהים בהרבה (קריאה מאוחדת קרובה ל-2800-3000 GB/s מתוך 3350 GB/s של ה-HBM3), אבל <strong>צורת</strong> העקומה זהה: stride 1 גורף כמעט את מלוא רוחב הפס, וכל stride גדול יותר קורס באותו אופן.</p>
-<p><strong>כיצד מודדים coalescing עם profiler.</strong> ה-Nsight Compute חושף את זה ישירות דרך היחס "sectors per request". כל transaction של 128B מורכב מ-4 sectors של 32B. קריאה מאוחדת של warp מביאה בדיוק 4 sectors לכל בקשה; קריאה מפוזרת לגמרי מביאה עד 32. המדד:</p>
+<p>שימו לב לשתי תופעות בטבלה. הראשונה היא ש<strong>הדעיכה לא ליניארית לכל האורך</strong>. מ-stride 1 עד 8, כל הכפלה בערך חוצה את רוחב הפס כי כל burst של 128B מחזיק חצי מכמות הבייטים השימושיים, ולכן נדרשים כפליים transactions. אבל מ-stride 16 ומעלה העקומה משתטחת: ברגע שכל thread ממילא מושך burst נפרד, איבדנו כבר את כל ה-coalescing, ומה שממשיך לשחוק את הביצועים הם <strong>החטאות TLB (Translation Lookaside Buffer) ואובדן locality</strong>.</p>
+<p>התופעה השנייה היא הגודל של הפער: <strong>206 GB/s מול 11.2 GB/s</strong> - פי 18 על אותו קוד בדיוק, רק בגלל סדר הגישה. על H100 המספרים המוחלטים קופצים (stride 1 מגיע ל-~2,800 עד 3,000 GB/s מתוך 3,350 GB/s של HBM3), אבל הצורה של הקריסה זהה.</p>
+<p>ב-Nsight Compute מודדים coalescing ישירות דרך היחס <strong>sectors per request</strong>. מכיוון ש-128B הם 4 sectors של 32B, קריאה מאוחדת של warp תביא בדיוק 4 sectors לבקשה, וקריאה מפוזרת לגמרי תטפס עד 32:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>l1tex__average_t_sectors_per_request_pipe_lsu_mem_global_op_ld.ratio<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>./strided
 </code></pre></div>
-<p>ערך של ~4 פירושו coalescing מושלם; ערך שמטפס ל-16 או 32 הוא הדגל האדום של גישה לא מאוחדת. זהו המדד שנשתמש בו בתרגול כדי לאשר שהבעיה אכן ב-coalescing ולא במשהו אחר.</p>
+<p>ערך של ~4 אומר coalescing מושלם, וערך שמתקרב ל-16 או 32 אומר שאתם מפזרים גישות לזיכרון הגלובלי.</p>
 <p><img alt="איור המשווה בין גישה מאוחדת עם stride אחד המביאה transaction בודד של 128 בייט ו-206 GB/s לבין גישה מפוזרת עם stride של 32 המביאה 32 transactions ורק 15 GB/s" src="../../../../images/illustrations/gpu-8-4-coalescing-before-after.svg" /></p>
-<h2 id="kernel-transpose">תיקון kernel לא מאוחד - transpose של דפוס הגישה<a class="headerlink" href="#kernel-transpose" title="Permanent link">&para;</a></h2>
-<p>הדוגמה הקלאסית ל-kernel שנשבר בגלל coalescing היא עיבוד מטריצה שבו כל thread מטפל ב<strong>שורה</strong> שלמה. נניח מטריצה <code>M x N</code> שמורה row-major (שורה-ראשית) בזיכרון, ואנחנו רוצים לסכם כל שורה. הגרסה הנאיבית נותנת ל-thread ה-<code>row</code>-י את כל השורה:</p>
+<h2 id="kernel-">תיקון kernel לא מאוחד - היפוך סדר הגישה<a class="headerlink" href="#kernel-" title="Permanent link">&para;</a></h2>
+<p>הדוגמה הכי שכיחה לקוד שנשבר על coalescing היא סכימת שורות של מטריצה <code>M x N</code> ששמורה ב-row-major. בגרסה הנאיבית, כל thread מקבל שורה שלמה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1">// not coalesced: thread row scans row row</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">rowsum_bad</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">A</span><span class="p">,</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">                           </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -3090,8 +3068,8 @@
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">    </span><span class="n">s</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">acc</span><span class="p">;</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span>
 </code></pre></div>
-<p>הבעיה: בכל איטרציה של הלולאה, threads שכנים (<code>row</code> ו-<code>row+1</code>) ניגשים לכתובות <code>row*N+col</code> ו-<code>(row+1)*N+col</code> - מרוחקות <code>N</code> floats זו מזו. אם <code>N = 1024</code>, זה stride של 4096 בייט בין thread ל-thread. גישה קטסטרופלית: 32 transactions נפרדים לכל איטרציה.</p>
-<p>התיקון הוא <strong>להחליף את התפקידים של threads ו-loop</strong>, כך שבכל צעד ה-warp יסרוק כתובות רציפות. במקום שכל thread ייקח שורה, ניתן ל-warp שלם לטפל בשורה, כאשר בכל צעד ה-32 threads קוראים 32 עמודות רצופות:</p>
+<p>בכל איטרציה של הלולאה, threads שכנים (<code>row</code> ו-<code>row + 1</code>) ניגשים ל-<code>row * N + col</code> ול-<code>(row + 1) * N + col</code> - מרחק של <code>N</code> floats. עבור <code>N = 1024</code>, זה stride של 4,096 בייט בין thread לשכן שלו, כלומר 32 transactions נפרדים בכל צעד.</p>
+<p>התיקון הוא <strong>להפוך את התפקידים של הלולאה וה-threads</strong>: במקום שכל thread ירוץ על שורה, נותנים ל-block (ולכן לכל warp) לרוץ יחד על שורה אחת, כך שבכל איטרציה 32 ה-threads קוראים 32 עמודות עוקבות:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1">// coalesced: a whole warp scans a row, threads read consecutive columns</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">rowsum_good</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">A</span><span class="p">,</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">                            </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">N</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -3105,30 +3083,29 @@
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">lane</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">acc</span><span class="p">;</span>
 <a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="p">}</span>
 </code></pre></div>
-<p>עכשיו, בכל איטרציה, ה-lane ה-<code>i</code>-י קורא את <code>A[row*N + col_base + i]</code> - כתובות <strong>רציפות</strong> ל-warp - וה-load מאוחד לחלוטין. אותה כמות עבודה בדיוק, אותם בייטים, אבל סדר גישה שונה. ההבדל במדידה דרמטי: על מטריצה גדולה, המעבר מ-<code>rowsum_bad</code> ל-<code>rowsum_good</code> נותן בקלות שיפור של פי 8 עד פי 20, בדיוק בטווח שראינו בטבלת ה-stride. המסקנה המעשית: <strong>ה-thread שרץ מהר ביותר הוא זה שה-index שלו רץ על הממד הרציף בזיכרון.</strong> למערך row-major, ה-<code>threadIdx.x</code> צריך לרוץ על העמודה (הממד הפנימי), לא על השורה.</p>
-<h2 id="-shared-memory-banks">בנקים בזיכרון המשותף - shared memory banks<a class="headerlink" href="#-shared-memory-banks" title="Permanent link">&para;</a></h2>
-<p>עכשיו נעבור לזיכרון השני. ה-shared memory אינו נשען על bursts של DRAM אלא בנוי מ-<strong>SRAM מהיר על השבב</strong>, ומאורגן פיזית ב-<strong>32 בנקים (banks)</strong> במקביל. כל בנק הוא יחידת גישה עצמאית שיכולה לשרת גישה אחת למילה של 4 בייט בכל מחזור. שלושים ושניים בנקים, בדיוק כמספר ה-threads ב-warp - שוב, לא במקרה.</p>
-<p>המיפוי בין כתובת לבנק פשוט: <strong>מילים עוקבות של 32 סיביות ממופות לבנקים עוקבים.</strong> המילה במיקום <code>w</code> (כלומר בייט <code>4*w</code>) שייכת לבנק <code>w mod 32</code>:</p>
+<p>כאן, בכל צעד, thread מספר <code>i</code> קורא את <code>A[row * N + col_base + i]</code> - כתובות רציפות לגמרי ל-warp. אותה כמות חישוב ואותם נתונים, ובכל זאת על מטריצה גדולה השיפור מגיע בקלות לפי 8 עד פי 20. הכלל הקבוע: <strong>תמיד הצמידו את <code>threadIdx.x</code> לממד הרציף בזיכרון</strong> - העמודה במערך row-major, והשורה במערך column-major.</p>
+<h2 id="-shared-memory-banks">בנקים בזיכרון המשותף - Shared Memory Banks<a class="headerlink" href="#-shared-memory-banks" title="Permanent link">&para;</a></h2>
+<p>עכשיו עוברים ל-shared memory. כאן אין DRAM ואין bursts של 128B, אלא <strong>SRAM מהיר על השבב</strong> שמחולק פיזית ל-<strong>32 בנקים (banks)</strong> עצמאיים. כל בנק יכול לשרת גישה אחת למילה של 4 בייט בכל מחזור שעון - שוב, 32 בנקים עבור 32 threads ב-warp, ורוחב של 4 בייט כי ארכיטקטורת ה-GPU תוכננה סביב <code>float</code> ו-<code>int</code> של 32 ביט.</p>
+<p>מילים עוקבות של 4 בייט ממופות לבנקים עוקבים: מילה במיקום <code>w</code> (בייט <code>4 * w</code>) יושבת בבנק <code>w mod 32</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>address (bytes):  0   4   8  12 ... 124 | 128 132 ... 252 | 256 ...
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>word (w):          0   1   2   3 ...  31 |  32  33 ...  63 |  64 ...
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>bank (w mod 32):   0   1   2   3 ...  31 |   0   1 ...  31 |   0 ...
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>                  |___ 32 banks ______| |___ 0..31 again __| 
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>                  |___ 32 banks ______| |___ 0..31 again __|
 </code></pre></div>
-<p>מכאן נובעת עובדה קריטית: <strong>כתובות שמרוחקות זו מזו ב-128 בייט (32 מילים) נופלות על אותו בנק.</strong> מילה 0, מילה 32, מילה 64 - כולן בבנק 0. זהו בדיוק ה-stride שיפיל אותנו. שימו לב שרוחב הבנק הוא 4 בייט כי, כלשון הגלוסרי, "ה-GPU עוצבו עם floats ו-integers של 32 סיביות בראש", לא 64.</p>
-<p>התרחיש הטוב הוא ה-default: כשכל thread ניגש למילה עוקבת, כל 32 ה-threads נופלים על 32 בנקים שונים, וכל הגישה מסתיימת ב<strong>מחזור אחד</strong>:</p>
+<p>מהמיפוי הזה נובע מיד שכתובות במרחק של <strong>128 בייט (32 מילים)</strong> נופלות על אותו בנק: מילה 0, מילה 32 ומילה 64 יושבות כולן בבנק 0.</p>
+<p>במקרה הרגיל שבו כל thread קורא מילה עוקבת, 32 ה-threads מתחלקים נקי על 32 הבנקים וכל הבקשה מסתיימת במחזור אחד:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">1024</span><span class="p">];</span>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kt">int</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">tid</span><span class="p">];</span><span class="w">   </span><span class="c1">// thread 0-&gt;bank 0, thread 1-&gt;bank 1, ... thread 31-&gt;bank 31</span>
 </code></pre></div>
-<p>כאן אין שום התנגשות: 32 בנקים, 32 threads, אחד לכל בנק. זהו המצב שאליו נשאף בכל גישה ל-shared memory.</p>
-<h2 id="-bank-conflict">התנגשות בנקים - bank conflict<a class="headerlink" href="#-bank-conflict" title="Permanent link">&para;</a></h2>
-<p><strong>bank conflict</strong> מתרחש, בהגדרת הגלוסרי, "כאשר כמה threads ב-warp מבקשים בו-זמנית זיכרון בתוך אותו בנק ב-shared memory, אך בכתובות שונות". שימו לב לשני התנאים, שניהם הכרחיים: <strong>אותו בנק</strong> וגם <strong>כתובות שונות</strong>. אם התנאים מתקיימים, החומרה אינה יכולה לשרת את הגישות במקביל - בנק אחד מגיש מילה אחת למחזור - ולכן היא <strong>מסדרת אותן בטור (serialization)</strong>, מחזור אחר מחזור.</p>
-<p>הקנס הוא <strong>פקטור שלם</strong>: התנגשות בדרגה N (N threads על אותו בנק) איטית פי ~N. המקרה הקיצוני הוא התנגשות <strong>32-way</strong>, שבה כל 32 ה-threads נופלים על בנק יחיד. אז ה-latency, שבמצב תקין הוא בסדר גודל של <strong>~10 מחזורים</strong>, מזנק ל<strong>מאות מחזורים</strong> - פי ~32. הנה איך זה קורה עם stride של 32:</p>
+<h2 id="-bank-conflict">התנגשות בנקים - Bank Conflict<a class="headerlink" href="#-bank-conflict" title="Permanent link">&para;</a></h2>
+<p><strong>התנגשות בנקים (bank conflict)</strong> קורית כשכמה threads באותו warp ניגשים בו-זמנית ל<strong>אותו בנק</strong> ב-shared memory ב<strong>כתובות שונות</strong>. שני התנאים חייבים להתקיים יחד. מכיוון שכל בנק מגיש מילה אחת למחזור, החומרה נאלצת להריץ את הגישות המתנגשות בטור (serialization), מחזור אחרי מחזור.</p>
+<p>הקנס כפול ממספר הכתובות השונות באותו בנק: התנגשות N-way מאיטה את הגישה פי ~N. במקרה הקיצוני של התנגשות <strong>32-way</strong>, ה-latency של shared memory קופץ מ-~10 מחזורים למאות מחזורים:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">1024</span><span class="p">];</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="kt">int</span><span class="w"> </span><span class="n">tid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="kt">float</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">tid</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">32</span><span class="p">];</span><span class="w">  </span><span class="c1">// thread i -&gt; word 32*i -&gt; bank (32*i) mod 32 = 0</span>
 </code></pre></div>
-<p>כל thread ניגש למילה <code>32*i</code>, וכל אחת מהן מתחלקת ב-32 ללא שארית, ולכן <strong>כולן בבנק 0</strong>. הכתובות שונות (מילים 0, 32, 64, ...) - שני התנאים מתקיימים - ולכן 32 גישות מסודרות בטור. פי 32 latency, מאותו קוד שנראה תמים.</p>
+<p>כל thread ניגש למילה <code>32 * i</code> - כולן מתחלקות ב-32 ללא שארית ונופלות על בנק 0, אבל בכתובות שונות (0, 32, 64, ...):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>32-way conflict (data[tid*32]):
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>thread:   0    1    2   ...  31
@@ -3136,9 +3113,9 @@
 <a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>bank:     0    0    0   ...   0      &lt;- all in bank 0!
 <a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>          serialization: 32 cycles instead of 1
 </code></pre></div>
-<p><strong>החריג: שידור (broadcast).</strong> יש מקרה אחד שבו "אותו בנק" אינו התנגשות - כאשר כל ה-threads ניגשים ל<strong>אותה כתובת בדיוק</strong>. אז אין צורך בסריאליזציה, כי החומרה יכולה <strong>לשדר (broadcast/multicast)</strong> את המילה האחת לכל ה-threads בבת אחת. לכן קריאה אחידה של קבוע יחיד מ-shared memory (למשל <code>data[0]</code> על ידי כל ה-warp) חינמית לחלוטין. זכרו את שלוש האפשרויות: בנקים שונים = מקבילי (טוב); אותו בנק, כתובות שונות = התנגשות (רע); אותו בנק, אותה כתובת = שידור (חינם).</p>
-<h2 id="padding-transpose-3233">תיקון: padding ו-transpose - הריפוד [32][33]<a class="headerlink" href="#padding-transpose-3233" title="Permanent link">&para;</a></h2>
-<p>הדוגמה הקלאסית של התנגשות בנקים היא <strong>transpose (שחלוף) של מטריצה</strong> דרך ה-shared memory. הנה ה-kernel הנאיבי: כל block טוען tile של 32x32 מ-global memory אל <code>tile</code>, ואז כותב אותו משוחלף ל-global memory:</p>
+<p>יש מקרה אחד שבו "אותו בנק" לא יוצר שום התנגשות: <strong>שידור (broadcast / multicast)</strong>. אם כמה threads (או כל ה-warp) קוראים את <strong>אותה כתובת בדיוק</strong> (למשל <code>data[0]</code>), הבנק קורא את המילה פעם אחת ומשדר אותה לכולם בו-זמנית בלי שום סריאליזציה. לכן יש בדיוק שלוש אפשרויות ב-shared memory: בנקים שונים (מקבילי, חינם), אותו בנק ואותה כתובת (שידור, חינם), או אותו בנק וכתובות שונות (התנגשות N-way).</p>
+<h2 id="-transpose-3233">תיקון התנגשות ב-transpose - ריפוד [32][33]<a class="headerlink" href="#-transpose-3233" title="Permanent link">&para;</a></h2>
+<p>המקום הקלאסי שבו נופלים על התנגשות 32-way הוא <strong>transpose (שחלוף) של מטריצה</strong> דרך shared memory. כל block טוען tile של <code>32 x 32</code> מ-global אל shared ואז כותב אותו משוחלף חזרה ל-global:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="cp">#define TILE 32</span>
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="c1">// naive: column read from shared -&gt; 32-way conflict</span>
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">transposeNaive</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">__restrict__</span><span class="w"> </span><span class="n">in</span><span class="p">,</span>
@@ -3157,49 +3134,37 @@
 <a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">        </span><span class="n">out</span><span class="p">[</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">height</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">x</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tile</span><span class="p">[</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">][</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">];</span><span class="w"> </span><span class="c1">// &lt;-- column access!</span>
 <a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="p">}</span>
 </code></pre></div>
-<p>הקריאה מ-global (<code>in[y*width+x]</code>) והכתיבה ל-global (<code>out[y*height+x]</code>) שתיהן מאוחדות יפה, כי <code>threadIdx.x</code> רץ על הממד הרציף. הבעיה החבויה היא בקריאה מ-shared: <code>tile[threadIdx.x][threadIdx.y]</code>. נחשב את הבנק שכל thread ב-warp נוגע בו. ב-warp יחיד, <code>threadIdx.y</code> קבוע ו-<code>threadIdx.x</code> רץ 0..31. הכתובת (במילים) היא <code>threadIdx.x * 32 + threadIdx.y</code>, והבנק:</p>
+<p>גם הקריאה מ-<code>in</code> וגם הכתיבה אל <code>out</code> מאוחדות לגמרי ב-global memory, כי בשתיהן <code>threadIdx.x</code> רץ על הממד הרציף. הבעיה מתחבאת בקריאת העמודה מ-shared memory: <code>tile[threadIdx.x][threadIdx.y]</code>. בתוך warp אחד, <code>threadIdx.y</code> קבוע ו-<code>threadIdx.x</code> רץ מ-0 עד 31. הכתובת במילים היא <code>threadIdx.x * 32 + threadIdx.y</code>, והבנק שלה הוא:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>bank = (threadIdx.x * 32 + threadIdx.y) mod 32
 <a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>     = (threadIdx.x * 32) mod 32  +  threadIdx.y
 <a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>     = 0 + threadIdx.y
 <a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>     = threadIdx.y   (constant for the whole warp!)
 </code></pre></div>
-<p>כל 32 ה-threads של ה-warp נופלים על אותו בנק (<code>threadIdx.y</code>), בכתובות שונות (שורות שונות של <code>tile</code>) - <strong>התנגשות 32-way מושלמת</strong>. פי 32 latency בכל קריאה מ-shared.</p>
-<p>התיקון האלגנטי הוא <strong>ריפוד (padding): להוסיף עמודה מדומה אחת</strong> ולהצהיר <code>tile[32][33]</code> במקום <code>tile[32][32]</code>:</p>
+<p>כל 32 ה-threads של ה-warp מכים בבנק <code>threadIdx.y</code> בכתובות שונות (32 שורות שונות של <code>tile</code>) - התנגשות 32-way מושלמת.</p>
+<p>התיקון הוא שינוי של תו אחד - <strong>ריפוד (padding)</strong> של עמודה מדומה אחת:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="w">    </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">tile</span><span class="p">[</span><span class="n">TILE</span><span class="p">][</span><span class="n">TILE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span><span class="w">   </span><span class="c1">// 32x33 - the 33rd column is padding</span>
 </code></pre></div>
-<p>השורה הזו לבדה מתקנת הכל. עכשיו כל שורה של <code>tile</code> תופסת 33 מילים ולא 32, ולכן stride השורה הוא 33 - <strong>זר ראשוני ל-32</strong>. נחשב שוב את הבנק לקריאה <code>tile[threadIdx.x][threadIdx.y]</code>:</p>
+<p>עכשיו כל שורה של <code>tile</code> תופסת 33 מילים, ו-33 זר ל-32. נבדוק מחדש את חשבון ה-mod עבור <code>tile[threadIdx.x][threadIdx.y]</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>address (words) = threadIdx.x * 33 + threadIdx.y
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>bank = (threadIdx.x * 33 + threadIdx.y) mod 32
 <a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>     = (threadIdx.x * (32 + 1) + threadIdx.y) mod 32
 <a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>     = (threadIdx.x + threadIdx.y) mod 32
 </code></pre></div>
-<p>עכשיו כש-<code>threadIdx.x</code> רץ 0..31 (ו-<code>threadIdx.y</code> קבוע), הביטוי <code>(threadIdx.x + threadIdx.y) mod 32</code> עובר על <strong>כל 32 הבנקים</strong> בדיוק פעם אחת - אפס התנגשויות. שילמנו 33/32 מקום נוסף ב-shared (בזבוז של ~3%) וקנינו פי 32 מהירות בקריאה. זהו ה"טריק" הכי מפורסם באופטימיזציית CUDA, וההסבר שלו הוא בדיוק חשבון ה-mod שעשינו.</p>
-<p><strong>כיצד מודדים bank conflicts עם profiler.</strong> ה-Nsight Compute סופר את מספר ההתנגשויות ישירות:</p>
+<p>כאשר <code>threadIdx.x</code> רץ מ-0 עד 31 ו-<code>threadIdx.y</code> קבוע, <code>(threadIdx.x + threadIdx.y) mod 32</code> עובר על כל 32 הבנקים בדיוק פעם אחת - אפס התנגשויות. שילמנו ~3% יותר shared memory (<code>33 / 32</code>) והעלמנו סריאליזציה של פי 32.</p>
+<p>ב-Nsight Compute מודדים התנגשויות בנקים ישירות דרך צמד המונים האלה (לקריאה ולכתיבה):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span>l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_ld.sum,<span class="se">\</span>
 <a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="w">  </span>l1tex__data_bank_conflicts_pipe_lsu_mem_shared_op_st.sum<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span>./transpose
 </code></pre></div>
-<p>עבור <code>transposeNaive</code> המונה הזה יהיה גדול (מיליוני התנגשויות); אחרי הריפוד ל-<code>[32][33]</code> הוא צונח כמעט לאפס. זהו האישור החד-משמעי שהתיקון עבד.</p>
-<h2 id="-gotchas">מלכודות ותפיסות שגויות - gotchas<a class="headerlink" href="#-gotchas" title="Permanent link">&para;</a></h2>
+<p>על <code>transposeNaive</code> תראו מיליוני התנגשויות, ואחרי הריפוד ל-<code>[32][33]</code> המונה צונח ל-0.</p>
+<h2 id="_1">טעויות נפוצות שכדאי להימנע מהן<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>כמה מלכודות שחוזרות שוב ושוב בקוד אמיתי:</p>
 <ul>
-<li><strong>בלבול coalescing עם bank conflicts - הטעות מספר אחת.</strong> coalescing הוא מושג של <strong>global memory</strong>; bank conflicts הם מושג של <strong>shared memory</strong>. ל-shared אין coalescing (אין bursts של DRAM), ול-global אין בנקים. אם שמעתם "בנק" - מדובר ב-shared; אם שמעתם "128B transaction" או "stride" - מדובר ב-global.</li>
-<li><strong>"stride גדול תמיד מחצה את הביצועים לינארית" - שגוי.</strong> הדעיכה לא לינארית: חצייה בכל הכפלה עד stride ~8, ואז השטחה מ-stride 16 בגלל מעבר לצוואר בקבוק של TLB ולוקליות, לא coalescing.</li>
-<li><strong>"התנגשות בנקים = תמיד פי 32" - שגוי.</strong> רק התנגשות 32-way היא פי 32. התנגשות בדרגה N איטית פי N; 2-way זה פי 2, 4-way פי 4. וגם: <strong>שידור (אותה כתובת) חינמי לגמרי</strong>, גם אם כל ה-warp נוגע באותו בנק.</li>
-<li><strong>ריפוד עיוור מבזבז shared בלי צורך.</strong> הוסיפו <code>+1</code> רק כשיש באמת גישה שיוצרת stride שמתחלק ב-32. ריפוד למערך שכבר נגיש בבנקים שונים סתם גוזל מקום ומוריד occupancy. תמיד אמתו עם ncu שהיתה התנגשות לפני שאתם מרפדים.</li>
-<li><strong>"coalescing נשלט על ידי הcompiler" - שגוי.</strong> ב-CPU ה-cache שקוף ואוטומטי; ב-GPU <strong>אתם</strong> אחראים לסדר הגישה. אותו קוד עם <code>threadIdx.x</code> על הממד הלא-נכון יכול להיות פי 18 איטי יותר, והcompiler לא יציל אתכם.</li>
-<li><strong>שחלוף (transpose) ל-global שונה מ-transpose ל-shared.</strong> בדוגמת ה-transpose, הקריאה והכתיבה ל-global מאוחדות (טוב), והבעיה כולה בקריאת ה-shared. אל תניחו שה-kernel איטי בגלל global רק כי הוא "משוחלף" - בדקו את שני המדדים בנפרד.</li>
-</ul>
-<h2 id="_1">סיכום<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>ה-coalescing (איחוד גישות) ו-bank conflicts (התנגשות בנקים) הן שתי אופטימיזציות שונות של דפוס גישה</strong> - הראשונה ל-global memory, השנייה ל-shared memory - ואסור לערבב ביניהן: אין בנקים ב-global ואין coalescing ב-shared.</li>
-<li>ה-<strong>coalescing</strong> ממזג את 32 הקריאות של warp ל-transaction פיזי אחד של <strong>128 בייט</strong> (32 threads x 4B) כשהכתובות רציפות; זה מנוהל על ידי המתכנת ותקף רק ל-global memory שמגובה ב-DRAM (GDDR/HBM).</li>
-<li><strong>מדד ה-stride על T4</strong> מראה 206 GB/s ב-stride 1 שקורס ל-11 GB/s ב-stride 128 (פי ~18): הדעיכה <strong>לא לינארית</strong> - חצייה בכל הכפלה עד stride 8, ואז השטחה מ-stride 16 בגלל מעבר לצוואר בקבוק של TLB ולוקליות.</li>
-<li><strong>התיקון ל-coalescing</strong> הוא לסדר את דפוס הגישה כך ש-<code>threadIdx.x</code> ירוץ על הממד הרציף בזיכרון (העמודה במערך row-major); מדידה עם <code>l1tex__average_t_sectors_per_request...</code> צריכה להראות ~4 sectors/request במצב מאוחד מול עד 32 במפוזר.</li>
-<li><strong>ל-shared memory יש 32 בנקים של 4 בייט</strong>; מילים עוקבות ממופות לבנקים עוקבים (<code>w mod 32</code>), וכתובות שמרוחקות 128 בייט (32 מילים) נופלות על אותו בנק.</li>
-<li>ה-<strong>bank conflict</strong> הוא מצב שבו כמה threads על <strong>אותו בנק</strong> ב<strong>כתובות שונות</strong> -&gt; סריאליזציה, איטי פי N (עד פי 32 בהתנגשות 32-way, מ-~10 מחזורים למאות); <strong>שידור</strong> (אותה כתובת) חינמי.</li>
-<li><strong>התיקון ל-bank conflict</strong> הוא ריפוד או transpose של המערך המשותף - למשל <code>tile[32][33]</code> במקום <code>tile[32][32]</code> - כך ש-stride השורה (33) זר ל-32 והבנק הופך ל-<code>(threadIdx.x + threadIdx.y) mod 32</code> שעובר על כל 32 הבנקים.</li>
-<li><strong>מדידה עם ncu</strong> מאשרת כל אחת בנפרד: <code>sectors_per_request</code> ל-coalescing ו-<code>data_bank_conflicts...</code> ל-bank conflicts - תמיד אמתו את הבעיה עם המדד הנכון לפני שמתקנים, ובמיוחד לפני שמרפדים.</li>
+<li>ערבוב בין שני הזיכרונות: ב-shared memory אין bursts של 128B ולכן אין coalescing, וב-global memory אין 32 בנקים ולכן אין bank conflicts. ב-kernel שמעתיק מ-global אל shared, מעבד ומחזיר ל-global, בודקים <code>sectors_per_request</code> על שלבי ה-global ו-<code>bank_conflicts</code> על שלבי ה-shared בנפרד.</li>
+<li>ריפוד עיוור של כל מערך ב-shared: מוסיפים <code>+1</code> רק כשיש גישה שיוצרת stride שמתחלק ב-32 (כמו קריאת עמודה מ-<code>[32][32]</code>), ורק אחרי שאישרתם ב-<code>ncu</code> שבאמת יש התנגשויות. ריפוד מיותר סתם שורף shared memory ויכול להוריד occupancy.</li>
+<li>הנחה שכל התנגשות בנקים היא פי 32 או שכל stride חוצה ביצועים לנצח: התנגשות N-way מאיטה פי N (ולא תמיד פי 32), שידור של אותה כתובת חינמי לגמרי, וב-global memory הדעיכה מה-stride משתטחת סביב stride 16 כשהצוואר עובר ל-TLB ול-locality.</li>
+<li>ציפייה שהקומפיילר יסדר את ה-coalescing במקומכם: אם הצמדתם את <code>threadIdx.x</code> לממד הלא-נכון, הקומפיילר לא ישנה את מיפוי ה-threads שלכם, והפער יישאר פי 10 עד 20 עד שתהפכו את סדר הגישה בעצמכם.</li>
 </ul>
 
 
@@ -3221,7 +3186,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 11:15:56 UTC">2026-07-20 11:15:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

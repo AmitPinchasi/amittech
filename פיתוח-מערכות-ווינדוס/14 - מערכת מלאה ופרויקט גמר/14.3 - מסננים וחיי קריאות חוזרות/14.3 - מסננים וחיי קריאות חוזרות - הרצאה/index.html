@@ -3824,13 +3824,13 @@
 
 
 <h1 id="_1">מסננים וחיי קריאות חוזרות<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>נניח שאנחנו רוצים לרשום ביומן כל פתיחת קובץ. הפעולה נשמעת פשוטה: מקבלים callback וכותבים שורה לקובץ. אבל הכתיבה של היומן יכולה לעבור בעצמה דרך המסנן. עכשיו קיבלנו callback מתוך העבודה שהcallback הקודם התחיל.</p>
+<p>נניח שאנחנו רוצים לרשום ביומן כל פתיחת קובץ. הפעולה נשמעת פשוטה: מקבלים callback וכותבים שורה לקובץ. אבל הכתיבה של היומן יכולה לעבור בעצמה דרך המסנן. עכשיו קיבלנו callback מתוך העבודה שה-callback הקודם התחיל.</p>
 <p>הכניסה למסלול של מערכת ההפעלה מוסיפה יותר מפרמטרים חדשים. היא מחברת אותנו לתזמון, לבעלות ולנעילות של קוד שלא כתבנו. לפני שמחליטים לשנות החלטה במסלול כזה, כדאי להצליח קודם לצפות בו בלי לשנות את ההתנהגות שלו.</p>
 <h2 id="_2">מה צריך להיות מוכן לפני הרישום<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>המסנן נרשם כאשר כל state שהcallbacks צריכים כבר קיים. בFilter Manager אפשר לקבל callbacks של instance גם לפני ש<code>FltStartFiltering</code> חזרה. לכן הסדר ״נרשום, ואז נאתחל את התור״ עלול להיות מאוחר מדי. בזמן teardown צריך לעצור קבלת עבודה, לטפל בעבודה שכבר ממתינה ולשחרר contexts לפי מחזור החיים שלהם. הסדר מפורט ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/loading-and-unloading">תיעוד טעינה ופריקה של minifilter</a>.</p>
-<p>נחלק את חיי המסנן לשלושה מצבים: מקבל, מתרוקן וסגור. המעבר למתרוקן מונע רכישה חדשה של context, אבל אינו מוחק את מי שכבר רכש אותו. המעבר לסגור מותר רק אחרי שכל המשתמשים הקיימים יצאו.</p>
+<p>המסנן נרשם כאשר כל state שה-callbacks צריכים כבר קיים. ב-Filter Manager אפשר לקבל callbacks של instance גם לפני ש-<code>FltStartFiltering</code> חזרה. לכן הסדר ״נרשום, ואז נאתחל את התור״ עלול להיות מאוחר מדי. בזמן teardown צריך לעצור קבלת עבודה, לטפל בעבודה שכבר ממתינה ולשחרר contexts לפי מחזור החיים שלהם. הסדר מפורט ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/loading-and-unloading">תיעוד טעינה ופריקה של minifilter</a>.</p>
+<p>נחלק את חיי המסנן לשלושה מצבים: מקבל, מתרוקן וסגור. המעבר למתרוקן מונע רכישה חדשה של context, אבל לא מוחק את מי שכבר רכש אותו. המעבר לסגור מותר רק אחרי שכל המשתמשים הקיימים יצאו.</p>
 <h2 id="_3">בונים את הרעיון קודם במצב משתמש<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>המודל הבא הוא קוד user mode לצורך ניסוי. הוא אינו primitive לקרנל ואסור להעתיק אליו <code>std::mutex</code> מתוך ההנחה שמותר לחסום בכל callback. המטרה היא לראות את המרוץ בלי לסכן את הVM.</p>
+<p>המודל הבא הוא קוד user mode לצורך ניסוי. הוא לא primitive לקרנל ואסור להעתיק אליו <code>std::mutex</code> מתוך ההנחה שמותר לחסום בכל callback. המטרה היא לראות את המרוץ בלי לסכן את ה-VM.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cassert&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;condition_variable&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstddef&gt;</span>
@@ -3885,18 +3885,18 @@
 <a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="o">!</span><span class="n">registration</span><span class="o">-&gt;</span><span class="n">enter</span><span class="p">());</span>
 <a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="p">}</span>
 </code></pre></div>
-<p>הבדיקה אינה תלויה במי מהthreadים התחיל ראשון. אם הפריקה הגיעה לפני שחרור הlease היא תמתין. אם הlease כבר שוחרר, התנאי יאפשר לה להמשיך. מה שחשוב הוא ששינוי accepting ובדיקת active נעשים תחת אותה נעילה.</p>
-<p>הcontext עצמו נשאר חי בזכות הshared pointer. זהו חלק מהפתרון, כי מונה active אינו עוזר אם ניסינו להגדיל אותו דרך pointer שכבר שוחרר. במערכת אמיתית צריך להוכיח גם מי מחזיק את רישום הcallback בדרך אל enter.</p>
+<p>הבדיקה לא תלויה במי מה-threads התחיל ראשון. אם הפריקה הגיעה לפני שחרור ה-lease היא תמתין. אם ה-lease כבר שוחרר, התנאי יאפשר לה להמשיך. מה שחשוב הוא ששינוי accepting ובדיקת active נעשים תחת אותה נעילה.</p>
+<p>ה-context עצמו נשאר חי בזכות ה-shared pointer. זהו חלק מהפתרון, כי מונה active אינו עוזר אם ניסינו להגדיל אותו דרך pointer שכבר שוחרר. במערכת אמיתית צריך להוכיח גם מי מחזיק את רישום ה-callback בדרך אל enter.</p>
 <h2 id="callback">למה פריקה מתוך callback יכולה להיתקע<a class="headerlink" href="#callback" title="Permanent link">&para;</a></h2>
-<p>הcallback מחזיק lease, ואז קורא ל<code>stop_and_wait</code>. הפונקציה ממתינה לactive שיגיע לאפס, אבל הlease ישתחרר רק אחרי שהcallback יחזור. זהו מעגל המתנה בלי שני mutexים בכלל.</p>
-<p>הפתרון הוא לפצל בקשת עצירה מהמתנה לסיום. הcallback רשאי לסמן בקשה או לתזמן עבודה מתאימה, וההמתנה מתבצעת בהקשר שאינו אחד המשתמשים שהסיום שלהם נדרש. בקרנל מוסיפים גם את מגבלות הIRQL והאפשרות לגשת לזיכרון pageable.</p>
+<p>ה-callback מחזיק lease, ואז קורא ל-<code>stop_and_wait</code>. הפונקציה ממתינה ל-active שיגיע לאפס, אבל ה-lease ישתחרר רק אחרי שה-callback יחזור. זהו מעגל המתנה בלי שני mutexes בכלל.</p>
+<p>הפתרון הוא לפצל בקשת עצירה מהמתנה לסיום. ה-callback רשאי לסמן בקשה או לתזמן עבודה מתאימה, וההמתנה מתבצעת בהקשר שאינו אחד המשתמשים שהסיום שלהם נדרש. בקרנל מוסיפים גם את מגבלות ה-IRQL והאפשרות לגשת לזיכרון pageable.</p>
 <h2 id="_4">מה שונה בין מסנן קבצים למסנן רשת<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>המשפחות של Filter Manager ושל WFP מציעות נקודות הרחבה שונות. בWFP יש layers, arbitration וcallouts, וההחלטה יכולה להשתתף במדיניות של תעבורה. יש להבחין בין רישום callback בזמן ריצה לבין אובייקטי המדיניות שמפנים אליו. גם ההתנהגות כשיש filter שמפנה לcallout שטרם נרשם תלויה בסוג הפעולה, כפי שמוגדר ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister0">חוזה רישום callout</a>.</p>
-<p>הכלל שלנו הוא לכתוב ליד כל callback את context הביצוע, המשאבים שמותר לשאול, המשאבים שהועברו אליו והפעולה שמסיימת את האחריות. לא מעתיקים הנחה מpreoperation של קובץ אל classify של packet רק מפני שבשניהם קיבלנו pointer.</p>
-<p>הפריקה של minifilter משתמשת ב<code>FltUnregisterFilter</code> ומפעילה את מסלולי teardown המתאימים. היא אינה מתירה לשכוח worker פרטי ששמר pointer מחוץ לחוזה. את העבודה הפרטית שלנו צריך להפסיק ולהשלים לפי הבעלות שלה. אפשר לקרוא את גבול הפעולה ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltunregisterfilter">חוזה FltUnregisterFilter</a>.</p>
+<p>המשפחות של Filter Manager ושל WFP מציעות נקודות הרחבה שונות. ב-WFP יש layers, arbitration ו-callouts, וההחלטה יכולה להשתתף במדיניות של תעבורה. יש להבחין בין רישום callback בזמן ריצה לבין אובייקטי המדיניות שמפנים אליו. גם ההתנהגות כשיש filter שמפנה ל-callout שטרם נרשם תלויה בסוג הפעולה, כפי שמוגדר ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister0">חוזה רישום callout</a>.</p>
+<p>הכלל שלנו הוא לכתוב ליד כל callback את context הביצוע, המשאבים שמותר לשאול, המשאבים שהועברו אליו והפעולה שמסיימת את האחריות. לא מעתיקים הנחה מ-preoperation של קובץ אל classify של packet רק בגלל שבשניהם קיבלנו pointer.</p>
+<p>הפריקה של minifilter משתמשת ב-<code>FltUnregisterFilter</code> ומפעילה את מסלולי teardown המתאימים. היא לא מתירה לשכוח worker פרטי ששמר pointer מחוץ לחוזה. את העבודה הפרטית שלנו צריך להפסיק ולהשלים לפי הבעלות שלה. אפשר לקרוא את גבול הפעולה ב<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltunregisterfilter">חוזה FltUnregisterFilter</a>.</p>
 <h2 id="_5">המעבדה שנבחר<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>המסלול הראשי משתמש בminifilter של תצפית בלבד בתוך VM. מתחילים מדוגמה רשמית בגרסה נעולה, מוציאים metadata מוגבל לתור ומעבירים אותו לuser mode. לא מבצעים כתיבה סינכרונית לקובץ היומן מתוך כל callback.</p>
-<p>השלב הבא הוא עומס ופריקה חוזרת בזמן פעילות. מחפשים אירוע שנשמט, תור שהתמלא וcontext ששרד אחרי הinstance. שלושת המקרים דורשים טיפול שונה. אובדן רשומת תצפית אינו סיבה להחזיק מסלול I/O בלי גבול, ובוודאי שאינו הוכחה שהפעולה המקורית לא קרתה.</p>
+<p>המסלול הראשי משתמש ב-minifilter של תצפית בלבד בתוך VM. מתחילים מדוגמה רשמית בגרסה נעולה, מוציאים metadata מוגבל לתור ומעבירים אותו ל-user mode. לא מבצעים כתיבה סינכרונית לקובץ היומן מתוך כל callback.</p>
+<p>השלב הבא הוא עומס ופריקה חוזרת בזמן פעילות. מחפשים אירוע שנשמט, תור שהתמלא ו-context ששרד אחרי ה-instance. שלושת המקרים דורשים טיפול שונה. אובדן רשומת תצפית הוא לא סיבה להחזיק מסלול I/O בלי גבול, ובוודאי שלא מוכיח שהפעולה המקורית לא קרתה.</p>
 
 
 
@@ -3917,7 +3917,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

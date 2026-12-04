@@ -3670,7 +3670,7 @@
 
 <h1 id="_1">באפרים של משתמש ודפים נעולים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>אפליקציה מוסרת לדרייבר pointer ואורך. גם אם הכתובת היתה חוקית בזמן הקריאה, היא יכולה להשתנות, להשתחרר או להצביע לנתון אחר כאשר thread נוסף של האפליקציה פועל. נפריד בין בדיקת נגישות, לכידת תוכן, נעילת דפים ומיפוי לכתובת שהדרייבר יכול להשתמש בה בהקשר אחר.</p>
-<p>האפשרות הפשוטה ביותר לנתון קטן היא להעתיק אותו לאחסון של הדרייבר ולפרש רק את העותק. הקטע הבא הוא helper מלא לשילוב בדרייבר WDK. הוא מיועד ל־buffer של בקשת UserMode כאשר אנחנו עדיין בהקשר התהליך המתאים, ומוגבל ל־64 KiB. הוא אינו מוצג כתחליף ל־buffering method של I/O manager.</p>
+<p>האפשרות הפשוטה ביותר לנתון קטן היא להעתיק אותו לאחסון של הדרייבר ולפרש רק את העותק. הקטע הבא הוא helper מלא לשילוב בדרייבר WDK. הוא מיועד ל-buffer של בקשת UserMode כאשר אנחנו עדיין בהקשר התהליך המתאים, ומוגבל ל-64 KiB. הוא לא מוצג כתחליף ל-buffering method של I/O manager.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ntddk.h&gt;</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">_IRQL_requires_max_</span><span class="p">(</span><span class="n">APC_LEVEL</span><span class="p">)</span>
@@ -3700,12 +3700,12 @@
 <a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">STATUS_SUCCESS</span><span class="p">;</span>
 <a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="p">}</span>
 </code></pre></div>
-<p>ה־ProbeForRead בודק את התנאים המתועדים של טווח משתמש ויישור, אבל אינו מקפיא את הטווח. לכן גם ההעתקה עצמה נמצאת בתוך __try. תהליכון אחר עדיין יכול לשנות הרשאות או mapping אחרי probe. ה־SEH הוא מנגנון הטיפול של הקוד הזה בגישה שעלולה לזרוק חריגה, ואינו C++ exception שחוצה שכבות לפי מודל של תוכנת משתמש.</p>
-<p>העותק אינו בהכרח snapshot אטומי של כל ה־buffer בזמן יחיד. אם המשתמש משנה byte-ים בזמן ההעתקה, נקבל תערובת אפשרית של מצבים. היתרון הוא שאחרי שההעתקה הסתיימה, הקלט שבבעלות הדרייבר יציב עבור validation ועיבוד. לכן נבדוק lengths, offsets, flags ויחסים בין שדות מתוך העותק, ולא נבדוק header אחד אצל המשתמש ואז נקרא אותו שוב בהמשך כדי להחליט כמה להעתיק.</p>
-<p>בכותרת שמכילה length ו־pointer נוסף קיימת בעיית double fetch. הקריאה הראשונה יכולה לראות אורך קטן שעובר בדיקה, והקריאה השנייה יכולה לראות אורך גדול יותר. נלכוד את הכותרת פעם אחת, נבדוק את האורך שנלכד, ונשתמש בו כגבול לכל הפעולות הבאות. מצביע מקונן דורש לכידה או probing נפרד לפי החוזה; העתקת struct שמכיל מספרי כתובות אינה מאמתת את האזורים שאליהם הם מצביעים.</p>
-<p>ה־MDL מתאר דפים פיזיים של טווח זיכרון. נעילת הדפים באמצעות המנגנון המתאים יכולה להבטיח שהם נשארים resident, אבל אינה מבטיחה שכתובת המשתמש המקורית תהיה תקפה בכל process context ואינה מונעת מן המשתמש לשנות את התוכן. ה־MmGetSystemAddressForMdlSafe יכול לספק mapping לכתובת מערכת, והוא עלול להיכשל. גם במקרה הצלחה נשמור את ה־mapping ואת הדפים לפי חיי ה־MDL, ולא נשתמש בהם אחרי unlock או completion שסיים את הבעלות.</p>
-<p>נבדיל מי יצר את ה־MDL. בבקשת direct I/O ה־I/O manager מנהל חלק מן המחזור; אין לשחרר באופן ידני משאב שהמסגרת עדיין מצפה לנהל. כאשר הדרייבר יוצר MDL ונועל דפים בעצמו, הוא חייב לתאם unlock ו־free בכל מסלול. קריאה ל־MmProbeAndLockPages דורשת __try/__except בהתאם לחוזה שלה. ה־MDL אינו רשימת כתובות DMA שניתן לתת לחומרה בלי לעבור דרך API ה־DMA המתאים.</p>
-<p>התיעוד על <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-probeforread">ProbeForRead</a> ועל <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-mdls">שימוש ב־MDL</a> מגדיר את המנגנונים. בביקורת קוד נשאל ארבע שאלות נפרדות: האם הטווח נגיש, האם התוכן יציב, האם הכתובת מתאימה להקשר, ומי מחזיק את הדפים עד סוף השימוש.</p>
+<p>ה-ProbeForRead בודק את התנאים המתועדים של טווח משתמש ויישור, אבל לא מקפיא את הטווח. לכן גם ההעתקה עצמה נמצאת בתוך __try. תהליכון אחר עדיין יכול לשנות הרשאות או mapping אחרי probe. ה-SEH הוא מנגנון הטיפול של הקוד הזה בגישה שעלולה לזרוק חריגה, והוא לא C++ exception שחוצה שכבות לפי מודל של תוכנת משתמש.</p>
+<p>העותק הוא לא בהכרח snapshot אטומי של כל ה-buffer בזמן יחיד. אם המשתמש משנה byte-ים בזמן ההעתקה, נקבל תערובת אפשרית של מצבים. היתרון הוא שאחרי שההעתקה הסתיימה, הקלט שבבעלות הדרייבר יציב עבור validation ועיבוד. לכן נבדוק lengths, offsets, flags ויחסים בין שדות מתוך העותק, ולא נבדוק header אחד אצל המשתמש ואז נקרא אותו שוב בהמשך כדי להחליט כמה להעתיק.</p>
+<p>בכותרת שמכילה length ו-pointer נוסף קיימת בעיית double fetch. הקריאה הראשונה יכולה לראות אורך קטן שעובר בדיקה, והקריאה השנייה יכולה לראות אורך גדול יותר. נלכוד את הכותרת פעם אחת, נבדוק את האורך שנלכד, ונשתמש בו כגבול לכל הפעולות הבאות. מצביע מקונן דורש לכידה או probing נפרד לפי החוזה; העתקת struct שמכיל מספרי כתובות לא מאמתת את האזורים שאליהם הם מצביעים.</p>
+<p>ה-MDL מתאר דפים פיזיים של טווח זיכרון. נעילת הדפים באמצעות המנגנון המתאים יכולה להבטיח שהם נשארים resident, אבל לא מבטיחה שכתובת המשתמש המקורית תהיה תקפה בכל process context ולא מונעת מן המשתמש לשנות את התוכן. ה-MmGetSystemAddressForMdlSafe יכול לספק mapping לכתובת מערכת, והוא עלול להיכשל. גם במקרה הצלחה נשמור את ה-mapping ואת הדפים לפי חיי ה-MDL, ולא נשתמש בהם אחרי unlock או completion שסיים את הבעלות.</p>
+<p>נבדיל מי יצר את ה-MDL. בבקשת direct I/O ה-I/O manager מנהל חלק מן המחזור; אין לשחרר באופן ידני משאב שהמסגרת עדיין מצפה לנהל. כאשר הדרייבר יוצר MDL ונועל דפים בעצמו, הוא חייב לתאם unlock ו-free בכל מסלול. קריאה ל-MmProbeAndLockPages דורשת __try/__except בהתאם לחוזה שלה. ה-MDL הוא לא רשימת כתובות DMA שניתן לתת לחומרה בלי לעבור דרך API ה-DMA המתאים.</p>
+<p>התיעוד על <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-probeforread">ProbeForRead</a> ועל <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-mdls">שימוש ב-MDL</a> מגדיר את המנגנונים. בביקורת קוד נשאל ארבע שאלות נפרדות: האם הטווח נגיש, האם התוכן יציב, האם הכתובת מתאימה להקשר, ומי מחזיק את הדפים עד סוף השימוש.</p>
 
 
 
@@ -3726,7 +3726,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

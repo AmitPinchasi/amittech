@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה נבנה reduction (צמצום) של מערך במספר גרסאות, ונרגיש בידיים את ההבדל בין תיאום ברמת block לתיאום ברמת warp. נתחיל בגרסה הקלאסית מבוססת shared...">
+        <meta name="description" content="בתרגול הזה נממש reduction (צמצום) של מערך בכמה גרסאות ונמדוד בפועל את ההבדל בין סנכרון ברמת block לסנכרון ברמת warp. נתחיל במימוש קלאסי ב-shared memory עם...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="2.4 - סנכרון, cooperative groups ו-warpgroups - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה נבנה reduction (צמצום) של מערך במספר גרסאות, ונרגיש בידיים את ההבדל בין תיאום ברמת block לתיאום ברמת warp. נתחיל בגרסה הקלאסית מבוססת shared..." />
+<meta property="og:description" content="בתרגול הזה נממש reduction (צמצום) של מערך בכמה גרסאות ונמדוד בפועל את ההבדל בין סנכרון ברמת block לסנכרון ברמת warp. נתחיל במימוש קלאסי ב-shared memory עם..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="2.4 - סנכרון, cooperative groups ו-warpgroups - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה נבנה reduction (צמצום) של מערך במספר גרסאות, ונרגיש בידיים את ההבדל בין תיאום ברמת block לתיאום ברמת warp. נתחיל בגרסה הקלאסית מבוססת shared..." />
+<meta property="twitter:description" content="בתרגול הזה נממש reduction (צמצום) של מערך בכמה גרסאות ונמדוד בפועל את ההבדל בין סנכרון ברמת block לסנכרון ברמת warp. נתחיל במימוש קלאסי ב-shared memory עם..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups/2.4%20-%20%D7%A1%D7%A0%D7%9B%D7%A8%D7%95%D7%9F%2C%20cooperative%20groups%20%D7%95-warpgroups%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2942,9 +2942,10 @@
   <h1>2.4 - סנכרון, cooperative groups ו-warpgroups - תרגול</h1>
 
 <h2 id="-cooperative-groups-warpgroups">תרגול - סנכרון, cooperative groups ו-warpgroups<a class="headerlink" href="#-cooperative-groups-warpgroups" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה נבנה reduction (צמצום) של מערך במספר גרסאות, ונרגיש בידיים את ההבדל בין תיאום ברמת block לתיאום ברמת warp. נתחיל בגרסה הקלאסית מבוססת shared memory + <code>__syncthreads</code>, נעבור לגרסת warp shuffles, ננקה אותה עם Cooperative Groups, נסגור עם atomic חוצה-blocks, ולבסוף ננתח למה מחסום מפוצל גורם ל-deadlock ולמה אין מחסום חוצה-blocks. עבדו לפי הסדר - כל גרסה בונה על הקודמת. אפשר לעבוד על כרטיס NVIDIA מקומי או ב-Google Colab (T4 חינם). אם אתם ב-Colab, החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code> והוסיפו <code>!</code> לפני כל פקודת shell. שימו לב שכמה מהמספרים (למשל תקרת 64 warps ל-SM, ו-<code>__reduce_*_sync</code> שדורש CC 8.0+) הם של Ampere/Hopper; ל-Turing (T4, CC 7.5) אין <code>__reduce_*_sync</code> חומרתי, אבל כל שאר התרגילים עובדים.</p>
+<p>בתרגול הזה נממש reduction (צמצום) של מערך בכמה גרסאות ונמדוד בפועל את ההבדל בין סנכרון ברמת block לסנכרון ברמת warp. נתחיל במימוש קלאסי ב-shared memory עם <code>__syncthreads()</code>, נשפר אותו עם warp shuffles, נעביר אותו ל-Cooperative Groups עם <code>atomicAdd</code> חוצה-בלוקים, ונבדוק במעשי איך מחסום מפוצל תוקע kernel ב-deadlock.</p>
+<p>אפשר לעבוד על כרטיס NVIDIA מקומי או ב-Google Colab (T4 חינם; ב-Colab החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code> והוסיפו <code>!</code> לפני פקודות shell). שימו לב של-T4 (CC 7.5) אין <code>__reduce_*_sync</code> חומרתי (דורש CC 8.0+), אבל כל שאר התרגילים רצים עליו בלי בעיה.</p>
 <h3 id="-reduction">הכנה - שלד ה-reduction<a class="headerlink" href="#-reduction" title="Permanent link">&para;</a></h3>
-<p>צרו את <code>reduce.cu</code>. הוא כולל את מאקרו בדיקת השגיאות, יצירת קלט אקראי, חישוב הסכום הנכון על ה-CPU להשוואה, ומקום לארבעה kernels שנמלא לאורך התרגילים.</p>
+<p>צרו קובץ <code>reduce.cu</code> עם השלד הבא (מקרו <code>CUDA_CHECK</code>, קלט לבדיקה, סכום ייחוס ב-CPU, ו-<code>warpReduceSum</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// reduce.cu</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdlib&gt;</span>
@@ -3006,70 +3007,58 @@
 <a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="p">}</span>
 </code></pre></div>
-<p>הcompilation: <code>nvcc -arch=sm_90 reduce.cu -o reduce</code> והרצה <code>./reduce</code>.</p>
+<p>קומפילציה והרצה: <code>nvcc -arch=sm_90 reduce.cu -o reduce &amp;&amp; ./reduce</code>.</p>
 <h3 id="1-reduction-shared-memory">תרגיל 1 - reduction קלאסית עם shared memory<a class="headerlink" href="#1-reduction-shared-memory" title="Permanent link">&para;</a></h3>
-<p>נממש את הגרסה הבסיסית.</p>
 <ol>
-<li>הוסיפו kernel בשם <code>reduceShared</code> שמבצע: טעינת <code>global -&gt; shared</code>, <code>__syncthreads</code>, ואז לולאת צמצום עץ שבה בכל שלב <code>s</code> (החל מ-<code>blockDim.x/2</code>, מתחלק ב-2) חצי מה-threads מסכמים זוג, עם <code>__syncthreads</code> אחרי כל שלב. ה-thread מספר 0 כותב את <code>sdata[0]</code> אל <code>out[blockIdx.x]</code>.</li>
-<li>ודאו ש-<code>__syncthreads</code> נמצא <strong>מחוץ</strong> ל-<code>if (tid &lt; s)</code> - כל thread חייב להגיע אליו.</li>
-<li>קמפלו והריצו. ודאו שהפלט <code>OK</code> (הסכום שווה ל-n).</li>
-<li>ספרו: לכמה <code>__syncthreads</code> מגיעים ב-block של 256 threads (אחד אחרי הטעינה + אחד לכל שלב צמצום)?</li>
+<li>הוסיפו kernel בשם <code>reduceShared</code> שמקבל shared memory דינמי (<code>extern __shared__ float sdata[]</code>), טוען מ-global ל-shared, קורא ל-<code>__syncthreads()</code>, ומבצע לולאת צמצום בעץ (<code>s</code> מתחיל ב-<code>blockDim.x / 2</code> ומתחלק ב-2 בכל איטרציה) עם <code>__syncthreads()</code> אחרי כל שלב. בסוף <code>threadIdx.x == 0</code> כותב את <code>sdata[0]</code> אל <code>out[blockIdx.x]</code>.</li>
+<li>ודאו ש-<code>__syncthreads()</code> נמצא מחוץ ל-<code>if (tid &lt; s)</code> כך שכל ה-threads מגיעים אליו.</li>
+<li>קמפלו והריצו וודאו שמתקבל <code>OK</code>.</li>
+<li>ספרו כמה קריאות <code>__syncthreads()</code> מתבצעות בסך הכל ב-block של 256 threads (כולל זו שאחרי הטעינה).</li>
 </ol>
-<p>רמז: לולאת הצמצום היא <code>for (int s = blockDim.x/2; s &gt; 0; s &gt;&gt;= 1)</code>, והגוף הוא <code>if (tid &lt; s) sdata[tid] += sdata[tid + s];</code> ואחריו <code>__syncthreads();</code>. גודל ה-shared memory הדינמי מועבר כארגומנט השלישי ב-<code>&lt;&lt;&lt;grid, block, block*sizeof(float)&gt;&gt;&gt;</code>.</p>
 <h3 id="2-reduction-warp-shuffles">תרגיל 2 - reduction עם warp shuffles<a class="headerlink" href="#2-reduction-warp-shuffles" title="Permanent link">&para;</a></h3>
-<p>עכשיו נחליף את רוב ה-shared memory וה-מחסומים בפרימיטיבי warp.</p>
 <ol>
-<li>הוסיפו kernel בשם <code>reduceShfl</code> שמשתמש ב-<code>warpReduceSum</code> (כבר בשלד) כדי לצמצם קודם כל warp, ואז כותב את סכום כל warp אל <code>__shared__ float warpSums[32]</code>, מסנכרן פעם אחת עם <code>__syncthreads</code>, וה-warp הראשון מצמצם את הסכומים החלקיים.</li>
-<li>חשבו <code>lane = threadIdx.x % warpSize</code> ו-<code>wid = threadIdx.x / warpSize</code>. רק <code>lane == 0</code> כותב ל-<code>warpSums[wid]</code>.</li>
+<li>הוסיפו kernel בשם <code>reduceShfl</code> שקורא ל-<code>warpReduceSum</code>, כותב את התוצאה של כל warp (<code>lane == 0</code>) למערך <code>__shared__ float warpSums[32]</code>, מסנכרן פעם אחת עם <code>__syncthreads()</code>, ונותן ל-warp הראשון (<code>wid == 0</code>) לסכם את הסכומים החלקיים עם <code>warpReduceSum</code>.</li>
+<li>חשבו <code>lane = threadIdx.x % warpSize</code> ו-<code>wid = threadIdx.x / warpSize</code> וטענו <code>0.0f</code> עבור נתיבים מעבר ל-<code>numWarps = blockDim.x / warpSize</code>.</li>
 <li>הריצו וודאו <code>OK</code>.</li>
-<li>ספרו כמה <code>__syncthreads</code> יש עכשיו ב-kernel. השוו למספר מתרגיל 1. כמה תאי shared memory משמשים כאן לעומת שם?</li>
+<li>השוו מול תרגיל 1: כמה קריאות <code>__syncthreads()</code> וכמה תאי shared memory נדרשים עכשיו?</li>
 </ol>
-<p>רמז: מספר ה-warps ל-block הוא <code>blockDim.x / warpSize</code> (עבור 256 -&gt; 8). בצעד השני, רק <code>wid == 0</code> פעיל, וטוענים <code>val = (threadIdx.x &lt; numWarps) ? warpSums[lane] : 0.0f</code> לפני קריאה שנייה ל-<code>warpReduceSum</code>.</p>
 <h3 id="3-">תרגיל 3 - השוואת נכונות וביצועים<a class="headerlink" href="#3-" title="Permanent link">&para;</a></h3>
-<p>נמדוד את ההבדל בין שתי הגרסאות.</p>
 <ol>
-<li>עטפו כל launch של kernel ב-<code>cudaEvent</code> (<code>cudaEventRecord</code> לפני ואחרי, <code>cudaEventElapsedTime</code>) והדפיסו זמן ריצה במילישניות. הריצו כל kernel 100 פעמים בלולאה וקחו ממוצע (אחרי warmup של launch אחת).</li>
-<li>הריצו את שתי הגרסאות על אותו קלט. ודאו ששתיהן נותנות <code>OK</code> (אותה נכונות).</li>
-<li>רשמו את הזמנים. איזו גרסה מהירה יותר על ה-GPU שלכם, ובכמה אחוזים?</li>
-<li>הסבירו את ההפרש במונחי הסעיפים מההרצאה: כמה <code>__syncthreads</code>, כמה גישות shared, וכמה bank conflicts פוטנציאליים בכל גרסה.</li>
+<li>עטפו את הקריאה לכל kernel ב-<code>cudaEvent</code> (<code>cudaEventRecord</code> לפני ואחרי, <code>cudaEventSynchronize</code> על ה-event השני, ו-<code>cudaEventElapsedTime</code>), הריצו חימום אחד ואז ממוצע על 100 הרצות.</li>
+<li>ודאו ששתי הגרסאות מחזירות <code>OK</code> על אותו קלט.</li>
+<li>רשמו את הזמנים. איזו גרסה מהירה יותר אצלכם ובכמה אחוזים?</li>
+<li>הסבירו את הפער לפי מספר המחסומים, מספר הגישות ל-shared memory והפוטנציאל ל-bank conflicts.</li>
 </ol>
-<p>רמז: לתזמון מדויק, סנכרנו עם <code>cudaEventSynchronize</code> על ה-event השני לפני <code>cudaEventElapsedTime</code>. ההפרש נובע מכך שגרסת ה-shuffle מתאמת באוגרים (זול), ולולאת ה-shared מצמצמת דרך ה-L1 עם מחסום בכל שלב (יקר). על קלט גדול ההפרש בולט יותר.</p>
 <h3 id="4-cooperative-groups-atomic-blocks">תרגיל 4 - Cooperative Groups + atomic חוצה-blocks<a class="headerlink" href="#4-cooperative-groups-atomic-blocks" title="Permanent link">&para;</a></h3>
-<p>ננקה את הקוד ונסגור את הצעד החוצה-blocks בלי מעבר דרך ה-CPU.</p>
 <ol>
-<li>הוסיפו kernel <code>reduceCG</code> שמשתמש ב-<code>cg::this_thread_block()</code>, ב-<code>cg::tiled_partition&lt;32&gt;(block)</code>, וב-<code>cg::reduce(warp, val, cg::plus&lt;float&gt;())</code> במקום <code>warpReduceSum</code> הידני. השתמשו ב-<code>warp.meta_group_rank()</code> לאינדקס ה-warp וב-<code>block.sync()</code> במקום <code>__syncthreads</code>.</li>
-<li>במקום שכל block יכתוב לתא <code>out[blockIdx.x]</code> ואז נסכם על ה-CPU, תנו ל-thread מספר 0 של כל block לבצע <code>atomicAdd(out, blockSum)</code> אל <strong>תא גלובלי יחיד</strong>. אתחלו את התא ל-0 עם <code>cudaMemset</code> לפני הlaunch.</li>
-<li>הריצו וודאו שהתא הגלובלי היחיד מכיל את הסכום המלא (<code>OK</code>), בלי לולאת סיכום על ה-CPU.</li>
-<li>הסבירו: למה השתמשנו ב-<code>atomicAdd</code> ולא במחסום כדי לצרף את תוצאות ה-blocks? מה היה קורה אילו ניסינו לתאם את ה-blocks עם <code>__syncthreads</code>?</li>
+<li>הוסיפו kernel בשם <code>reduceCG</code> שמשתמש ב-<code>cg::this_thread_block()</code>, ב-<code>cg::tiled_partition&lt;32&gt;(block)</code> וב-<code>cg::reduce(warp, val, cg::plus&lt;float&gt;())</code>. השתמשו ב-<code>warp.meta_group_rank()</code> לאינדקס ה-warp וב-<code>block.sync()</code> במקום <code>__syncthreads()</code>.</li>
+<li>במקום לכתוב ל-<code>out[blockIdx.x]</code> ולסכם על ה-CPU, הקצו <code>float</code> גלובלי אחד מאופס ב-<code>cudaMemset</code>, ותנו ל-thread הראשון בכל block לבצע אליו <code>atomicAdd(out, val)</code>.</li>
+<li>הריצו וודאו שהסכום המלא (<code>OK</code>) מתקבל ישירות מה-GPU בלי לולאת סיכום ב-CPU.</li>
+<li>הסבירו למה השתמשנו ב-<code>atomicAdd</code> במקום מחסום לחיבור בין הבלוקים, ומה היה קורה אילו ניסינו להשתמש ב-<code>__syncthreads()</code>.</li>
 </ol>
-<p>רמז: <code>cg::reduce</code> דורש את הכותרת <code>&lt;cooperative_groups/reduce.h&gt;</code>. ה-<code>atomicAdd(float*, float)</code> נתמך על כל כרטיס מ-CC 2.0 ומעלה. זכרו שאין דרך לגרום ל-block אחד לחכות ל-block אחר - ולכן atomic ל-global memory הוא הערוץ היחיד; הסדר בין ה-atomics אינו מובטח, אבל החיבור קומוטטיבי אז התוצאה נכונה.</p>
-<h3 id="5-warp-tiled_partition">תרגיל 5 - צמצום ברמת warp עם tiled_partition<a class="headerlink" href="#5-warp-tiled_partition" title="Permanent link">&para;</a></h3>
-<p>נשתמש ב-Cooperative Groups כדי לכתוב צמצום נקי ברמת tile בגודל כלשהו.</p>
+<h3 id="5-warp-tiled_partition">תרגיל 5 - צמצום ברמת warp עם <code>tiled_partition</code><a class="headerlink" href="#5-warp-tiled_partition" title="Permanent link">&para;</a></h3>
 <ol>
-<li>כתבו פונקציית <code>__device__</code> גנרית <code>template&lt;int TILE&gt; __device__ float tileReduce(cg::thread_block_tile&lt;TILE&gt; g, float v)</code> שמבצעת <code>return cg::reduce(g, v, cg::plus&lt;float&gt;());</code>.</li>
-<li>ב-kernel, צרו tile בגודל 32 עם <code>tiled_partition&lt;32&gt;</code> וקראו לפונקציה. ואז נסו tile בגודל <strong>16</strong> (<code>tiled_partition&lt;16&gt;</code>) והשוו את התוצאה - כל tile של 16 מצטמצם בנפרד.</li>
-<li>הדפיסו מ-thread אחד לכל tile את <code>g.thread_rank()</code>, <code>g.size()</code>, ו-<code>g.meta_group_rank()</code> כדי לראות איך ה-block מתחלק.</li>
-<li>הסבירו: מה היתרון של <code>tiled_partition</code> על פני שימוש ישיר ב-<code>__shfl_down_sync</code> עם מסכה ידנית? מתי tile קטן מ-32 שימושי?</li>
+<li>כתבו פונקציית <code>__device__</code> גנרית: <code>template&lt;int TILE&gt; __device__ float tileReduce(cg::thread_block_tile&lt;TILE&gt; g, float v)</code> שמחזירה <code>cg::reduce(g, v, cg::plus&lt;float&gt;())</code>.</li>
+<li>צרו בתוך kernel גם <code>tiled_partition&lt;32&gt;</code> וגם <code>tiled_partition&lt;16&gt;</code> (גודל ה-tile חייב להיות חזקה של 2 עד 32), והשוו את התוצאות של <code>tileReduce</code> על שניהם.</li>
+<li>הדפיסו מ-thread אחד בכל tile של 16 את <code>g.thread_rank()</code>, את <code>g.size()</code> ואת <code>g.meta_group_rank()</code>.</li>
+<li>מה היתרון של <code>tiled_partition</code> מול <code>__shfl_down_sync</code> עם מסכה ידנית, ובאילו בעיות tile קטן מ-32 שימושי?</li>
 </ol>
-<p>רמז: <code>tiled_partition&lt;N&gt;</code> דורש ש-<code>N</code> יהיה חזקה של 2 עד 32. הקבוצה נושאת את המסכה בתוכה, אז אין סכנה לטעות במסכה כשעובדים עם tiles חלקיים. ה-tiles הקטנים שימושיים כשכל קבוצה קטנה של threads מעבדת יחידת עבודה נפרדת (למשל 16 threads לכל שורה של מטריצה קטנה).</p>
 <h3 id="6-deadlock">תרגיל 6 - למה מחסום מפוצל גורם ל-deadlock<a class="headerlink" href="#6-deadlock" title="Permanent link">&para;</a></h3>
-<p>תרגיל ניתוח והדגמה. <strong>אזהרה:</strong> תרגיל זה יוצר deadlock מכוון - ה-kernel יתקע. הריצו עם timeout או היו מוכנים להרוג את התהליך.</p>
+<p>אזהרה: התרגיל הזה יוצר deadlock מכוון וה-kernel ייתקע. הריצו עם <code>timeout</code> או היו מוכנים לעצור עם <code>Ctrl+C</code>.</p>
 <ol>
-<li>כתבו kernel <code>badSync</code> שבו <code>__syncthreads()</code> נמצא בתוך <code>if (threadIdx.x &lt; 100) { ... __syncthreads(); }</code> על block של 256 threads.</li>
-<li>הריצו אותו (עם <code>timeout 10 ./reduce</code> או מוכנים ל-Ctrl+C). תארו מה קורה - האם ה-kernel חוזר? מה מחזיר <code>cudaDeviceSynchronize</code>?</li>
-<li>הסבירו במדויק, במונחי ספירת ה-threads שהגיעו למחסום: מדוע ה-block קופא. כמה threads הגיעו למחסום וכמה חסרים?</li>
-<li>תקנו את ה-kernel כך שכל ה-threads מגיעים ל-<code>__syncthreads</code>, וההבחנה בין ה-threads נעשית בערך ולא בזרימת הבקרה.</li>
+<li>כתבו kernel בשם <code>badSync</code> שבו <code>__syncthreads()</code> נמצא בתוך <code>if (threadIdx.x &lt; 100) { ... __syncthreads(); }</code> עבור block של 256 threads.</li>
+<li>הריצו עם <code>timeout 10 ./reduce</code> (או עצרו ידנית). האם ה-kernel חוזר? מה קורה ל-<code>cudaDeviceSynchronize()</code>?</li>
+<li>הסבירו במדויק לפי ספירת ה-threads במחסום למה ה-block קופא: כמה threads הגיעו וכמה לעולם לא יגיעו?</li>
+<li>תקנו את ה-kernel כך שכל 256 ה-threads עוברים ב-<code>__syncthreads()</code>, וההתניה מבוצעת רק על הערך שנכתב ל-shared memory.</li>
 </ol>
-<p>רמז: המחסום ממתין ש<strong>כל</strong> 256 ה-threads יגיעו, אבל רק 100 נכנסו לענף. 156 ה-threads האחרים לעולם לא יגיעו, וה-100 שהגיעו ממתינים להם לנצח. התיקון: הוציאו את <code>__syncthreads</code> מחוץ ל-<code>if</code>, ותנו לתנאי לשלוט רק בערך (למשל <code>float x = (threadIdx.x &lt; 100) ? a : 0.0f;</code>) ולא בהגעה למחסום.</p>
 <h3 id="7-warpgroup-tensor-cores">תרגיל 7 (בונוס) - warpgroup ו-Tensor Cores<a class="headerlink" href="#7-warpgroup-tensor-cores" title="Permanent link">&para;</a></h3>
-<p>תרגיל מחקר, בלי בהכרח קוד רץ (דורש H100/sm_90a).</p>
+<p>תרגיל ניתוח (מימוש קוד דורש H100 עם <code>sm_90a</code>).</p>
 <ol>
-<li>הריצו <code>nvcc --list-gpu-arch</code> וודאו אם <code>sm_90a</code> מופיע (התמיכה ב-<code>wgmma</code> דורשת את ה-<code>a</code>-suffix). אם אתם ב-Colab על T4, ציינו שהמושג לא רלוונטי שם ולמה.</li>
-<li>הסבירו במילים שלכם, מהמבנה של ה-SM (פרק 1): מדוע warpgroup הוא בדיוק 4 warps ולא 3 או 8, וכיצד הוא ממופה על ארבע תת-המחיצות של ה-SM.</li>
-<li>חשבו: block של 256 threads = כמה warps = כמה warpgroups? מהם ה-warp-ranks של כל warpgroup?</li>
-<li>הסבירו את שלושת היתרונות של <code>wgmma.mma_async</code> על פני כפל מטריצות מבוסס warp בודד: ריווי Tensor Cores, ביטול סנכרון בין-warp מפורש, ואסינכרוניות. קשרו ל-FlashAttention.</li>
+<li>הריצו <code>nvcc --list-gpu-arch</code> ובדקו אם <code>compute_90a</code> / <code>sm_90a</code> מופיעים (נדרשים עבור <code>wgmma</code>). אם אתם על T4 ב-Colab, הסבירו למה <code>warpgroup</code> לא רלוונטי שם.</li>
+<li>לפי מבנה ה-SM מפרק 1, למה warpgroup מוגדר דווקא כ-4 warps (ולא 3 או 8), ואיך הוא ממופה לארבע תת-המחיצות?</li>
+<li>בבלוק של 256 threads, כמה warps וכמה warpgroups יש, ומה ה-warp-ranks של כל warpgroup?</li>
+<li>הסבירו את שלושת היתרונות של <code>wgmma.mma_async</code> מול כפל מטריצות ברמת warp בודד, ואיך זה קשור לביצועים של FlashAttention.</li>
 </ol>
-<p>רמז: warpgroup ממפה warp אחד לכל תת-מחיצה, ולכל תת-מחיצה Tensor Core משלה - לכן 4. block של 256 = 8 warps = 2 warpgroups (warp-ranks 0-3 ו-4-7). ה-wgmma אסינכרוני, ולכן ה-warpgroup יכול לטעון את הtile הבא בזמן שכפל המטריצה הנוכחי רץ ברקע - חפיפה שהיא לב הביצועים של kernels כמו FlashAttention.</p>
 
 
 
@@ -3090,7 +3079,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

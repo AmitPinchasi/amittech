@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תפגשו את ליבות הטנזור מכמה כיוונים: קודם תפעילו כפל מטריצות מואץ דרך cuBLAS ותוודאו שהוא רץ, אחר כך תקמפלו kernel של WMMA ותצודו במו עיניכם את...">
+        <meta name="description" content="בתרגול הזה תריצו כפל מטריצות על Tensor Cores דרך cuBLAS, תפרקו kernel של WMMA ב-SASS כדי לראות את הוראות ה-HMMA במו עיניכם, תחשבו MAC-ים ו-FLOP-ים של...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="1.5 - Tensor Cores והאצת מטריצות - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תפגשו את ליבות הטנזור מכמה כיוונים: קודם תפעילו כפל מטריצות מואץ דרך cuBLAS ותוודאו שהוא רץ, אחר כך תקמפלו kernel של WMMA ותצודו במו עיניכם את..." />
+<meta property="og:description" content="בתרגול הזה תריצו כפל מטריצות על Tensor Cores דרך cuBLAS, תפרקו kernel של WMMA ב-SASS כדי לראות את הוראות ה-HMMA במו עיניכם, תחשבו MAC-ים ו-FLOP-ים של..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="1.5 - Tensor Cores והאצת מטריצות - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תפגשו את ליבות הטנזור מכמה כיוונים: קודם תפעילו כפל מטריצות מואץ דרך cuBLAS ותוודאו שהוא רץ, אחר כך תקמפלו kernel של WMMA ותצודו במו עיניכם את..." />
+<meta property="twitter:description" content="בתרגול הזה תריצו כפל מטריצות על Tensor Cores דרך cuBLAS, תפרקו kernel של WMMA ב-SASS כדי לראות את הוראות ה-HMMA במו עיניכם, תחשבו MAC-ים ו-FLOP-ים של..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA/1.5%20-%20Tensor%20Cores%20%D7%95%D7%94%D7%90%D7%A6%D7%AA%20%D7%9E%D7%98%D7%A8%D7%99%D7%A6%D7%95%D7%AA%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -1829,10 +1829,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-" class="md-nav__link">
+  <a href="#4-tensor-cores" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - הוכחה שליבות הטנזור באמת עבדו
+        תרגיל 4 - הוכחה שה-Tensor Cores באמת עבדו
       
     </span>
   </a>
@@ -1840,10 +1840,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#5-tma" class="md-nav__link">
+  <a href="#5-tma-tensor-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 5 - TMA מול זיכרון טנזור: הסבר מושגי
+        תרגיל 5 - TMA מול Tensor Memory
       
     </span>
   </a>
@@ -2809,10 +2809,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-" class="md-nav__link">
+  <a href="#4-tensor-cores" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 4 - הוכחה שליבות הטנזור באמת עבדו
+        תרגיל 4 - הוכחה שה-Tensor Cores באמת עבדו
       
     </span>
   </a>
@@ -2820,10 +2820,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#5-tma" class="md-nav__link">
+  <a href="#5-tma-tensor-memory" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 5 - TMA מול זיכרון טנזור: הסבר מושגי
+        תרגיל 5 - TMA מול Tensor Memory
       
     </span>
   </a>
@@ -2984,28 +2984,26 @@
   <h1>1.5 - Tensor Cores והאצת מטריצות - תרגול</h1>
 
 <h2 id="-tensor-cores">תרגול - Tensor Cores והאצת מטריצות<a class="headerlink" href="#-tensor-cores" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תפגשו את ליבות הטנזור מכמה כיוונים: קודם תפעילו כפל מטריצות מואץ דרך cuBLAS ותוודאו שהוא רץ, אחר כך תקמפלו kernel של WMMA ותצודו במו עיניכם את הוראות ה-<code>HMMA</code> בתוך ה-SASS, אז תפרקו הוראת ליבת טנזור בחישוב ידני של MAC-ים ותחשבו את יחס התפוקה מול CUDA Cores, ולבסוף תסבירו במילים שלכם את המלכוד המושגי בין ה-TMA לזיכרון הטנזור. עבדו לפי הסדר - כל תרגיל בונה על הקודם. הריצו על GPU אמיתי; ה-H100 הוא כרטיס הייחוס שלנו, אבל הכל ירוץ על כל כרטיס עם ליבות טנזור (מ-Volta והלאה, כולל T4 חינמי ב-Google Colab). כרטיסים ישנים ללא ליבות טנזור לא יריצו את תרגילים 1 ו-2.</p>
+<p>בתרגול הזה תריצו כפל מטריצות על Tensor Cores דרך cuBLAS, תפרקו kernel של WMMA ב-SASS כדי לראות את הוראות ה-<code>HMMA</code> במו עיניכם, תחשבו MAC-ים ו-FLOP-ים של הוראת מטריצה ביד, ותאמתו ב-<code>ncu</code> שה-Tensor Cores אכן הופעלו. כל התרגילים המעשיים עובדים על כל GPU של NVIDIA מדור Volta ומעלה (כולל T4 ב-Google Colab).</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>ודאו שיש לכם CUDA Toolkit מותקן (<code>nvcc --version</code>) ו-GPU עם ליבות טנזור. בררו את ה-compute capability:</p>
+<p>ודאו ש-<code>nvcc</code> זמין ובדקו את ה-compute capability של הכרטיס שלכם:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>nvidia-smi<span class="w"> </span>--query-gpu<span class="o">=</span>name,compute_cap<span class="w"> </span>--format<span class="o">=</span>csv
 </code></pre></div>
-<p>לאורך התרגול נקמפל ל-<code>sm_90a</code> (H100). החליפו בארכיטקטורה שלכם - למשל <code>sm_75</code> ל-T4, <code>sm_80</code> ל-A100, <code>sm_89</code> ל-RTX 4090. ה-WMMA API מוגדר בכותרת <code>&lt;mma.h&gt;</code> ונמצא במרחב השמות <code>nvcuda::wmma</code>.</p>
+<p>בדוגמאות למטה מופיע <code>-arch=sm_90a</code> (ל-H100). החליפו אותו לפי הכרטיס שלכם (<code>sm_75</code> ל-T4, <code>sm_80</code> ל-A100, <code>sm_89</code> ל-RTX 4090). ה-WMMA API מוגדר ב-<code>&lt;mma.h&gt;</code> תחת <code>nvcuda::wmma</code>.</p>
 <h3 id="1-gemm-cublas">תרגיל 1 - GEMM מואץ דרך cuBLAS<a class="headerlink" href="#1-gemm-cublas" title="Permanent link">&para;</a></h3>
-<p>צרו קובץ <code>gemm_tc.cu</code> המבצע <code>C = A * B</code> על מטריצות מרובעות בגודל <code>M = N = K = 1024</code>, עם קלט FP16 וצבירה FP32, דרך <code>cublasGemmEx</code>.</p>
+<p>כתבו תוכנית <code>gemm_tc.cu</code> שמחשבת <code>C = A * B</code> למטריצות מרובעות בגודל <code>M = N = K = 1024</code>, עם קלט FP16 וצבירה FP32, דרך <code>cublasGemmEx</code>.</p>
 <ol>
-<li>הקצו על ה-device שלוש מטריצות: <code>A</code> ו-<code>B</code> מסוג <code>half</code> (FP16), ו-<code>C</code> מסוג <code>float</code> (FP32). מלאו את <code>A</code> ו-<code>B</code> בערכים פשוטים (למשל כולם <code>1.0</code>).</li>
+<li>הקצו על ה-device את <code>A</code> ו-<code>B</code> מסוג <code>half</code> (FP16) ואת <code>C</code> מסוג <code>float</code> (FP32), ואתחלו את כל איברי <code>A</code> ו-<code>B</code> ל-<code>1.0</code> (ועטפו גם את קריאות cuBLAS בבדיקת <code>CUBLAS_STATUS_SUCCESS</code>).</li>
 <li>קראו ל-<code>cublasGemmEx</code> עם <code>computeType = CUBLAS_COMPUTE_32F</code> ו-<code>algo = CUBLAS_GEMM_DEFAULT_TENSOR_OP</code>.</li>
-<li>העתיקו את <code>C</code> חזרה לhost ובדקו איבר אחד. אם <code>A</code> ו-<code>B</code> מלאים ב-<code>1.0</code>, כל איבר של <code>C</code> צריך לצאת <code>K = 1024</code> (סכום של 1024 מכפלות <code>1*1</code>).</li>
+<li>העתיקו את <code>C</code> חזרה ל-host וודאו שהתוצאה יוצאת <code>1024.0</code> (כשכל האיברים הם <code>1.0</code> והמטריצות מרובעות, סדר column-major של cuBLAS לא משנה את התוצאה).</li>
 <li>קמפלו עם קישור ל-cuBLAS והריצו:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-o<span class="w"> </span>gemm_tc<span class="w"> </span>gemm_tc.cu<span class="w"> </span>-lcublas
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>./gemm_tc
 </code></pre></div>
-<p>רמז: cuBLAS היא column-major, אבל כשכל האיברים שווים ל-<code>1.0</code> והמטריצות מרובעות, סדר השורות/עמודות לא משפיע על התוצאה - כל איבר יוצא <code>K</code>. עטפו כל קריאת cuBLAS ב-בדיקת שגיאה (הסטטוס <code>cublasStatus_t</code> צריך להיות <code>CUBLAS_STATUS_SUCCESS</code>). אל תשכחו <code>cudaMalloc</code> נפרד לכל מטריצה ו-<code>cudaMemcpy</code> להזנת הקלט.</p>
 <h3 id="2-hmma-sass">תרגיל 2 - ציד הוראות HMMA ב-SASS<a class="headerlink" href="#2-hmma-sass" title="Permanent link">&para;</a></h3>
-<p>כתבו kernel מינימלי שמשתמש ב-WMMA API ישירות, קמפלו אותו, ומצאו את הוראות ליבת הטנזור בקוד המכונה.</p>
 <ol>
-<li>צרו <code>wmma_min.cu</code> עם kernel שמבצע <code>wmma::mma_sync</code> בודד על tile <code>16x16x16</code>, קלט <code>half</code> וצבירה <code>float</code>. השיקו block אחד עם 32 threads (warp אחד):</li>
+<li>צרו קובץ <code>wmma_min.cu</code> עם kernel שמבצע <code>wmma::mma_sync</code> בודד על tile בגודל <code>16x16x16</code> (קלט <code>half</code>, צבירה <code>float</code>) ושומר את התוצאה לזיכרון כדי שהקומפיילר לא ימחק את החישוב כ-dead code:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mma.h&gt;</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">nvcuda</span><span class="p">;</span>
@@ -3022,53 +3020,51 @@
 <a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="p">}</span>
 </code></pre></div>
 <ol>
-<li>קמפלו: <code>nvcc -arch=sm_90a -c wmma_min.cu -o wmma_min.o</code>.</li>
-<li>שלפו את ה-SASS וסננו את הוראות ליבת הטנזור:</li>
+<li>קמפלו לאובייקט (לארכיטקטורה עם Tensor Cores, למשל <code>sm_90a</code> או <code>sm_75</code>):</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>cuobjdump<span class="w"> </span>-sass<span class="w"> </span>wmma_min.o<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>hmma
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-c<span class="w"> </span>wmma_min.cu<span class="w"> </span>-o<span class="w"> </span>wmma_min.o
 </code></pre></div>
 <ol>
-<li>ספרו: כמה הוראות <code>HMMA</code> יש? מה השם המדויק שלהן (איזה קידוד tile)?</li>
+<li>פרקו את ה-SASS וסננו הוראות <code>HMMA</code>:</li>
 </ol>
-<p>רמז: השתמשו ב-<code>grep -i</code> כי הרישיות משתנה. הוראת <code>wmma::mma_sync</code> אחת ב-<code>m16n16k16</code> מתפרקת לכמה הוראות <code>HMMA</code> קטנות - זה בדיוק מה שראינו בהרצאה. אם <code>grep hmma</code> לא מחזיר כלום, ודאו שקימפלתם לארכיטקטורה עם ליבות טנזור (לא, למשל, <code>sm_52</code>) ושהשארתם את התוצאה של ה-<code>fragment</code> נכתבת לזיכרון (אחרת הcompiler עלול לחסל את החישוב כ-dead code).</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>cuobjdump<span class="w"> </span>-sass<span class="w"> </span>wmma_min.o<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-i<span class="w"> </span>hmma
+</code></pre></div>
+<ol>
+<li>כמה הוראות <code>HMMA</code> הופיעו, ואיזה קידוד tile מופיע בשמן?</li>
+</ol>
 <h3 id="3-mac">תרגיל 3 - חשבונאות MAC ויחס התפוקה<a class="headerlink" href="#3-mac" title="Permanent link">&para;</a></h3>
-<p>כאן אין קוד - רק עיפרון, נייר ומחשבון. עבדו על ההוראה <code>HMMA16.16816.F32</code> מההרצאה (tile <code>m=16, n=8, k=16</code>, קלט FP16, צבירה FP32).</p>
+<p>עבדו ביד על ההוראה <code>HMMA16.16816.F32</code> (tile בגודל <code>m=16, n=8, k=16</code>, קלט FP16 וצבירה FP32):</p>
 <ol>
-<li>חשבו כמה פעולות כפל-וצבירה (MAC) מבצעת ההוראה הזו: <code>m * n * k</code>.</li>
-<li>חשבו כמה MAC-ים נופלים על כל thread ב-warp (חלקו ב-32).</li>
-<li>תרגמו את מספר ה-MAC-ים למספר FLOP-ים (רמז: MAC אחד = כפל + חיבור).</li>
-<li>כתבו את יחס התפוקה בין ליבת טנזור ל-CUDA Core לפי כלל האצבע של ה-glossary, והשוו: הוראת <code>FFMA</code> בודדת של CUDA Core מבצעת כמה MAC לכל thread? כמה פעמים יותר אריתמטיקה-לכל-הוראה יש בליבת הטנזור?</li>
+<li>כמה פעולות כפל-וצבירה (MAC) מבצעת ההוראה (<code>m * n * k</code>)?</li>
+<li>כמה MAC-ים נופלים על כל thread ב-warp של 32 threads?</li>
+<li>כמה FLOP-ים זה בסך הכול להוראה וכמה לכל thread (כל MAC הוא כפל + חיבור)?</li>
+<li>כמה MAC-ים ל-thread מבצעת הוראת <code>FFMA</code> בודדת של CUDA Core, ומה היחס בין כמות האריתמטיקה לכל הוראה ב-Tensor Core לעומת CUDA Core?</li>
 </ol>
-<p>רמז: <code>16 * 8 * 16</code> - חשבו את זה בשלבים (<code>16 * 8 = 128</code>, ואז <code>128 * 16</code>). לכל thread: חלקו את התוצאה ב-32. הוראת <code>FFMA</code> של CUDA Core היא MAC אחד לכל thread, אז היחס לכל-הוראה-לכל-thread הוא בדיוק מספר ה-MAC-לכל-thread שקיבלתם. כלל האצבע הכולל בתפוקה (FLOPS) הוא פי ~100.</p>
-<h3 id="4-">תרגיל 4 - הוכחה שליבות הטנזור באמת עבדו<a class="headerlink" href="#4-" title="Permanent link">&para;</a></h3>
-<p>הריצו את <code>gemm_tc</code> מתרגיל 1 תחת הפרופיילר ואַמתו שהמנוע שרץ בפועל הוא ליבת הטנזור ולא ה-CUDA Cores.</p>
+<h3 id="4-tensor-cores">תרגיל 4 - הוכחה שה-Tensor Cores באמת עבדו<a class="headerlink" href="#4-tensor-cores" title="Permanent link">&para;</a></h3>
+<p>הערה לסביבות עבודה: על מכונה מקומית <code>ncu</code> עשוי לדרוש הרשאות מוני חומרה (<code>sudo</code> או <code>NVreg_RestrictProfilingToAdminUsers=0</code>). ב-Google Colab החינמי <code>ncu</code> חסום (<code>ERR_NVGPUCTRPERM</code>) - במקרה כזה אפשר לוודא שהבינארי מכיל הוראות Tensor Core עם <code>cuobjdump --dump-sass ./gemm_tc | grep -i HMMA</code>.</p>
 <ol>
-<li>הריצו את ה-GEMM תחת <code>ncu</code> (Nsight Compute) ובקשו את מטריקת מונה הוראות ליבת הטנזור:</li>
+<li>הריצו את <code>gemm_tc</code> מתרגיל 1 תחת <code>ncu</code> ובדקו את מונה ההוראות של pipe ה-Tensor Core:</li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span>sm__inst_executed_pipe_tensor.sum<span class="w"> </span>./gemm_tc
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span>sm__inst_executed_pipe_tensor.sum<span class="w"> </span>./gemm_tc
 </code></pre></div>
 <ol>
-<li>קִראו את הערך: אם הוא גדול מאפס, הוראות עברו דרך pipe ליבת הטנזור.</li>
-<li>לשם השוואה, הריצו kernel של כפל מטריצות רגיל שכתבתם (למשל מפרק קודם, על CUDA Cores בלבד) תחת אותה מטריקה, וראו שהערך שם הוא אפס.</li>
+<li>בדקו שהערך גדול מאפס (אם שם המטריקה שונה בגרסת ה-<code>ncu</code> שלכם, הריצו <code>ncu --set full ./gemm_tc</code> וחפשו את שורת <code>Tensor</code> ב-Pipe Utilization).</li>
+<li>השוו מול kernel כפל מטריצות רגיל שכתבתם על CUDA Cores בלבד וראו ששם המונה הוא <code>0</code>.</li>
 </ol>
-<p>רמז: אם <code>ncu</code> דורש הרשאות על מכונה מקומית, הריצו עם <code>sudo</code> או הגדירו בדרייבר <code>NVreg_RestrictProfilingToAdminUsers=0</code>. ב-Google Colab החינמי <code>ncu</code> חסום (<code>ERR_NVGPUCTRPERM</code>) - במקרה כזה תוכלו לאמת שנוצרו הוראות Tensor Core בבינארי באמצעות <code>cuobjdump --dump-sass ./gemm_tc | grep -i HMMA</code> (במקום <code>ncu</code>). אם המטריקה לא קיימת בגרסת ה-<code>ncu</code> שלכם, נסו <code>ncu --set full ./gemm_tc</code> וחפשו בפלט את שורת ה-"Tensor" תחת ניצול הpipes (Pipe Utilization).</p>
-<h3 id="5-tma">תרגיל 5 - TMA מול זיכרון טנזור: הסבר מושגי<a class="headerlink" href="#5-tma" title="Permanent link">&para;</a></h3>
-<p>בלי קוד. כתבו תשובה קצרה וברורה (כמה משפטים לכל סעיף) שמראה שהבנתם את ההבחנה שההרצאה הזהירה מפניה.</p>
+<h3 id="5-tma-tensor-memory">תרגיל 5 - TMA מול Tensor Memory<a class="headerlink" href="#5-tma-tensor-memory" title="Permanent link">&para;</a></h3>
+<p>ענו בקצרה (בלי קוד):</p>
 <ol>
-<li>מהו ה-Tensor Memory Accelerator (TMA)? לאן הוא מעביר נתונים, ומאיפה?</li>
-<li>מהו זיכרון הטנזור (Tensor Memory / TMEM)? באיזה דור הוא קיים, ומה הוא מחזיק בעיקר?</li>
-<li>הסבירו את המלכוד: מדוע המשפט "ה-TMA מאיץ את זיכרון הטנזור" שגוי? איך הנתונים באמת מגיעים לזיכרון הטנזור?</li>
-<li>שרטטו (בטקסט) את מסלול הנתונים מ-HBM ועד זיכרון הטנזור, וסמנו איזה חץ ה-TMA "קופץ".</li>
+<li>מהו ה-Tensor Memory Accelerator (TMA), מאיפה הוא קורא ולאן הוא כותב?</li>
+<li>מהו זיכרון הטנזור (Tensor Memory / TMEM), באיזה דור הוא קיים, ומה בעיקר נשמר בו?</li>
+<li>למה המשפט "ה-TMA מאיץ את זיכרון הטנזור" שגוי, ואיך הנתונים כן נכנסים ל-TMEM?</li>
+<li>ציירו בטקסט את מסלול הנתונים מ-HBM ועד TMEM וסמנו איזה שלב ה-TMA מבצע.</li>
 </ol>
-<p>רמז: ה-TMA מעביר מ-global memory / זיכרון ה-GPU אל ה-shared memory / cache L1, תוך עקיפת האוגרים. זיכרון הטנזור הוא מאגר על-SM נפרד (Blackwell / B200) שמחזיק בעיקר מצברים. השם משותף אבל הדברים שונים: ה-TMA לעולם אינו כותב ישירות ל-TMEM - הנתונים מגיעים לשם רק דרך ליבות הטנזור / הוראות MMA.</p>
 <h3 id="6-wmma-wgmma">תרגיל 6 (בונוס) - מ-wmma ל-wgmma<a class="headerlink" href="#6-wmma-wgmma" title="Permanent link">&para;</a></h3>
-<p>חקרו את ההבדל בין הוראת ליבת הטנזור ברמת ה-warp לבין זו שברמת ה-warpgroup.</p>
 <ol>
-<li>הסבירו במילים שלכם: מדוע Hopper הוסיפה את ה-<code>wgmma.mma_async</code> על גבי ה-<code>wmma</code> הקיים? מהם שני היתרונות (גודל tile, אסינכרוניות)?</li>
-<li>warp אחד הוא 32 threads. כמה threads יש ב-warpgroup, וכמה warps הוא מכיל?</li>
-<li>חשבו: אם הוראת <code>wgmma</code> מבצעת tile בגודל <code>m64 n256 k16</code> (דוגמה טיפוסית ל-Hopper), כמה MAC-ים זה בהוראה אחת? השוו למספר ה-MAC-ים של ה-<code>HMMA16.16816</code> מתרגיל 3.</li>
+<li>למה Hopper הוסיפה את <code>wgmma.mma_async</code> מעבר ל-<code>wmma</code> הקיים? פרטו את שני היתרונות (גודל tile ואסינכרוניות).</li>
+<li>כמה warps וכמה threads יש ב-warpgroup אחד?</li>
+<li>אם הוראת <code>wgmma</code> מבצעת tile בגודל <code>m64 n256 k16</code>, כמה MAC-ים היא עושה בהוראה אחת, ופי כמה זה מ-<code>HMMA16.16816</code> שבתרגיל 3?</li>
 </ol>
-<p>רמז: warpgroup = ארבעה warps = <code>4 * 32 = 128</code> threads. עבור <code>m64 n256 k16</code> חשבו <code>64 * 256 * 16</code>. תגלו שהtile של ה-warpgroup גדול בסדרי גודל, וזה בדיוק העניין: tiles גדולים יותר רווים את ליבות הטנזור. את השימוש המעשי בכל זה (Flash Attention, CUTLASS) נראה בפרקים 6 עד 8.</p>
 
 
 
@@ -3089,7 +3085,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:16:23 UTC">2026-12-04 16:16:23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

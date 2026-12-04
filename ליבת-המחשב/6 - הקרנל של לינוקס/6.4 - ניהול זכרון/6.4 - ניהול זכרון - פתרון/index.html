@@ -3659,15 +3659,15 @@
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>SwapTotal:       4096000 kB
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>SwapFree:        4096000 kB
 </code></pre></div></p>
-<p>ב. MemFree מראה רק pages שלא בשימוש כלל. MemAvailable כולל גם את MemFree וגם זכרון שניתן לשחרר בקלות - בעיקר page cache (קבצים שנקראו ונשמרו בזכרון כcache) וחלק מה-slab cache (SReclaimable). הקרנל יכול לשחרר את ה-cache הזה מיידית אם process צריך זכרון, ולכן הוא נחשב "זמין".</p>
-<p>ג. לא, זו לא בעיה. Cached גבוה זה דבר טוב! זה אומר שהקרנל משתמש בRAM הפנוי כדי לשמור קבצים שנקראו, מה שמאיץ גישה חוזרת לקבצים. ברגע שprocess צריך זכרון, הקרנל פשוט מפנה pages מה-cache. "RAM פנוי הוא RAM מבוזבז" - יותר טוב להשתמש בו ל-cache מאשר לא לעשות איתו כלום.</p>
+<p>ב. MemFree מראה רק pages שלא בשימוש כלל. MemAvailable כולל גם את MemFree וגם זכרון שניתן לשחרר בקלות - בעיקר page cache (קבצים שנקראו ונשמרו בזכרון כ-cache) וחלק מה-slab cache (SReclaimable). הקרנל יכול לשחרר את ה-cache הזה מיידית אם process צריך זכרון, ולכן הוא נחשב "זמין".</p>
+<p>ג. לא, זו לא בעיה. Cached גבוה זה דבר טוב! זה אומר שהקרנל משתמש ב-RAM הפנוי כדי לשמור קבצים שנקראו, מה שמאיץ גישה חוזרת לקבצים. ברגע ש-process צריך זכרון, הקרנל פשוט מפנה pages מה-cache. "RAM פנוי הוא RAM מבוזבז" - יותר טוב להשתמש בו ל-cache מאשר לא לעשות איתו כלום.</p>
 <h3 id="3-procpidmaps">פתרון 3 - ניתוח /proc/[pid]/maps<a class="headerlink" href="#3-procpidmaps" title="Permanent link">&para;</a></h3>
 <p>א. הנה הדרך לזהות את האזורים:</p>
 <ul>
-<li><strong>heap_mem</strong> (שהוקצה עם malloc) - malloc לallocation של 1MB בדרך כלל משתמש ב-mmap (כי זה מעל 128KB). מחפשים אזור אנונימי (ללא שם קובץ) עם הרשאות <code>rw-p</code> שהכתובת שלו מתאימה לפוינטר שהודפס.</li>
+<li><strong>heap_mem</strong> (שהוקצה עם malloc) - malloc ל-allocation של 1MB בדרך כלל משתמש ב-mmap (כי זה מעל 128KB). מחפשים אזור אנונימי (ללא שם קובץ) עם הרשאות <code>rw-p</code> שהכתובת שלו מתאימה לפוינטר שהודפס.</li>
 <li><strong>anon_mem</strong> (שהוקצה עם mmap ישירות) - גם אזור אנונימי <code>rw-p</code>. הכתובת מתאימה לפוינטר שהודפס.</li>
 </ul>
-<p>שניהם ייראו דומה ב-maps כי שניהם מיפויים אנונימיים. ההבדל הוא שmalloc מנהל את הזכרון דרך libc, ו-mmap ישיר נותן לנו שליטה מלאה.</p>
+<p>שניהם ייראו דומה ב-maps כי שניהם מיפויים אנונימיים. ההבדל הוא ש-malloc מנהל את הזכרון דרך libc, ו-mmap ישיר נותן לנו שליטה מלאה.</p>
 <p>ב. ה-stack נמצא בכתובות גבוהות (ב-64 ביט מתחיל ב-7ff...) ומסומן כ-<code>[stack]</code>. ההרשאות שלו הן <code>rw-p</code> (קריאה, כתיבה, פרטי). אין הרשאת execute - זה חלק מהגנת NX/DEP שמונעת הרצת קוד מה-stack.</p>
 <p>ג. ל-libc.so יש לפחות 3-4 VMAs:<br />
 - <code>r--p</code> - אזור read-only (ELF headers ו-metadata)<br />
@@ -3679,8 +3679,8 @@
 <p><strong>לפני fork</strong> - יש רק process אחד. ב-<code>/proc/&lt;parent_pid&gt;/status</code> השדה RssAnon מראה בערך 100MB (ה-buffer שהקצנו).</p>
 <p><strong>אחרי fork, לפני כתיבה</strong> - עכשיו יש שני processes. אם נבדוק את <code>/proc/&lt;child_pid&gt;/status</code>:<br />
 - RssAnon של הבן יהיה קטן מאוד (רק pages stack ומעט metadata).<br />
-- למרות שה-maps של הבן מראה את אותם אזורים כמו האב, הpages הפיזיים משותפים. הקרנל לא העתיק שום דבר.</p>
-<p><strong>אחרי שהבן כותב</strong> - הבן שינה בית אחד ב-buffer. זה גורם ל-COW fault על page אחד (4KB). הקרנל מעתיק את הpage הזה בלבד. RssAnon של הבן יגדל ב-4KB. שאר 99.99MB+ עדיין משותפים.</p>
+- למרות שה-maps של הבן מראה את אותם אזורים כמו האב, ה-pages הפיזיים משותפים. הקרנל לא העתיק שום דבר.</p>
+<p><strong>אחרי שהבן כותב</strong> - הבן שינה בית אחד ב-buffer. זה גורם ל-COW fault על page אחד (4KB). הקרנל מעתיק את ה-page הזה בלבד. RssAnon של הבן יגדל ב-4KB. שאר 99.99MB+ עדיין משותפים.</p>
 <p>אפשר לראות את זה גם עם:<br />
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>cat<span class="w"> </span>/proc/&lt;pid&gt;/smaps<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-A<span class="w"> </span><span class="m">20</span><span class="w"> </span><span class="s2">"&lt;address of buffer&gt;"</span>
 </code></pre></div></p>
@@ -3689,16 +3689,16 @@
 <p>הזרימה המלאה עבור גישה ראשונה לכתובת של mmap אנונימי:</p>
 <ol>
 <li>
-<p><strong>הCPU מנסה לגשת לכתובת הוירטואלית</strong> - למשל, הprocess כותב ערך לכתובת שחזרה מ-mmap.</p>
+<p><strong>ה-CPU מנסה לגשת לכתובת הוירטואלית</strong> - למשל, ה-process כותב ערך לכתובת שחזרה מ-mmap.</p>
 </li>
 <li>
-<p><strong>הMMU עובר על page table</strong> - הוא מחפש את הערך (PTE - Page Table Entry) עבור הכתובת. הוא מוצא שהPTE ריק (present bit = 0) - אין מיפוי.</p>
+<p><strong>ה-MMU עובר על page table</strong> - הוא מחפש את הערך (PTE - Page Table Entry) עבור הכתובת. הוא מוצא שה-PTE ריק (present bit = 0) - אין מיפוי.</p>
 </li>
 <li>
-<p><strong>הMMU מפעיל חריגת page fault</strong> (#PF, exception 14). הCPU שומר את ה-RIP (כתובת הפקודה שנכשלה) ואת הכתובת שגרמה לfault (ברגיסטר CR2), ועובר לhandler של הקרנל.</p>
+<p><strong>ה-MMU מפעיל חריגת page fault</strong> (#PF, exception 14). ה-CPU שומר את ה-RIP (כתובת הפקודה שנכשלה) ואת הכתובת שגרמה ל-fault (ברגיסטר CR2), ועובר ל-handler של הקרנל.</p>
 </li>
 <li>
-<p><strong>הקרנל מריץ את do_page_fault</strong> - הפונקציה מקבלת את הכתובת (מCR2) ואת סיבת הfault.</p>
+<p><strong>הקרנל מריץ את do_page_fault</strong> - הפונקציה מקבלת את הכתובת (מ-CR2) ואת סיבת ה-fault.</p>
 </li>
 <li>
 <p><strong>חיפוש VMA</strong> - הקרנל קורא ל-find_vma כדי למצוא את ה-vm_area_struct שמכיל את הכתובת. הוא מחפש בעץ ה-maple של ה-mm_struct.</p>
@@ -3710,19 +3710,19 @@
 <p><strong>הקרנל קורא ל-handle_mm_fault</strong> - שקובע את סוג ה-fault. במקרה שלנו זה מיפוי אנונימי ללא page - minor fault.</p>
 </li>
 <li>
-<p><strong>הallocation page פיזי</strong> - הקרנל קורא ל-alloc_pages (buddy allocator) כדי להקצות page פיזי אחד (4KB). הpage מאותחל לאפסים (עבור מיפוי אנונימי).</p>
+<p><strong>הקצאת page פיזי</strong> - הקרנל קורא ל-alloc_pages (buddy allocator) כדי להקצות page פיזי אחד (4KB). ה-page מאותחל לאפסים (עבור מיפוי אנונימי).</p>
 </li>
 <li>
-<p><strong>עדכון page table</strong> - הקרנל כותב PTE חדש בטבלת הpages של הprocess. ה-PTE מכיל את הכתובת הפיזית של הpage החדש, עם ההרשאות המתאימות (read/write).</p>
+<p><strong>עדכון page table</strong> - הקרנל כותב PTE חדש בטבלת ה-pages של ה-process. ה-PTE מכיל את הכתובת הפיזית של ה-page החדש, עם ההרשאות המתאימות (read/write).</p>
 </li>
 <li>
-<p><strong>חזרה לuser space</strong> - הקרנל חוזר מהexception handler. הCPU חוזר לפקודה שנכשלה ומריץ אותה שוב. הפעם ה-MMU מוצא PTE תקף, מתרגם את הכתובת, והגישה מצליחה.</p>
+<p><strong>חזרה ל-user space</strong> - הקרנל חוזר מה-exception handler. ה-CPU חוזר לפקודה שנכשלה ומריץ אותה שוב. הפעם ה-MMU מוצא PTE תקף, מתרגם את הכתובת, והגישה מצליחה.</p>
 </li>
 </ol>
 <p><strong>ההבדל עבור file-backed mmap</strong>: בשלב 8, במקום להקצות page ריק, הקרנל:<br />
-- בודק אם הpage כבר ב-page cache (אולי process אחר כבר קרא את אותו חלק מהקובץ).<br />
-- אם כן - ממפה את הpage מה-page cache ישירות (minor fault).<br />
-- אם לא - קורא את הpage מהדיסק, שומר אותו ב-page cache, וממפה אותו (major fault). זה הרבה יותר איטי כי כולל I/O לדיסק.</p>
+- בודק אם ה-page כבר ב-page cache (אולי process אחר כבר קרא את אותו חלק מהקובץ).<br />
+- אם כן - ממפה את ה-page מה-page cache ישירות (minor fault).<br />
+- אם לא - קורא את ה-page מהדיסק, שומר אותו ב-page cache, וממפה אותו (major fault). זה הרבה יותר איטי כי כולל I/O לדיסק.</p>
 
 
 
@@ -3743,7 +3743,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

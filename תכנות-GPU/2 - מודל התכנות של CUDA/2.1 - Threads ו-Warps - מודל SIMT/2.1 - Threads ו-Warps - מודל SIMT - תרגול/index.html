@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה נהפוך את ה-warp מרעיון מופשט לדבר שרואים ומודדים. נחשב ידנית כמה warps יש ב-block בגדלים שונים ומה ה-warp rank של thread נתון, ואז נאמת את...">
+        <meta name="description" content="בתרגול הזה נראה ונמדוד warps על GPU אמיתי. נתחיל בחישוב ידני של מספר ה-warps ב-block ושל ה-warp rank, ונאמת את התוצאות בקוד; אחר כך נשתמש ב-activemask()...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="2.1 - Threads ו-Warps - מודל SIMT - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה נהפוך את ה-warp מרעיון מופשט לדבר שרואים ומודדים. נחשב ידנית כמה warps יש ב-block בגדלים שונים ומה ה-warp rank של thread נתון, ואז נאמת את..." />
+<meta property="og:description" content="בתרגול הזה נראה ונמדוד warps על GPU אמיתי. נתחיל בחישוב ידני של מספר ה-warps ב-block ושל ה-warp rank, ונאמת את התוצאות בקוד; אחר כך נשתמש ב-activemask()..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="2.1 - Threads ו-Warps - מודל SIMT - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה נהפוך את ה-warp מרעיון מופשט לדבר שרואים ומודדים. נחשב ידנית כמה warps יש ב-block בגדלים שונים ומה ה-warp rank של thread נתון, ואז נאמת את..." />
+<meta property="twitter:description" content="בתרגול הזה נראה ונמדוד warps על GPU אמיתי. נתחיל בחישוב ידני של מספר ה-warps ב-block ושל ה-warp rank, ונאמת את התוצאות בקוד; אחר כך נשתמש ב-activemask()..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/2%20-%20%D7%9E%D7%95%D7%93%D7%9C%20%D7%94%D7%AA%D7%9B%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20CUDA/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT/2.1%20-%20Threads%20%D7%95-Warps%20-%20%D7%9E%D7%95%D7%93%D7%9C%20SIMT%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -2920,9 +2920,10 @@
   <h1>2.1 - Threads ו-Warps - מודל SIMT - תרגול</h1>
 
 <h2 id="-threads-warps-simt">תרגול - Threads ו-Warps - מודל SIMT<a class="headerlink" href="#-threads-warps-simt" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה נהפוך את ה-warp מרעיון מופשט לדבר שרואים ומודדים. נחשב ידנית כמה warps יש ב-block בגדלים שונים ומה ה-warp rank של thread נתון, ואז נאמת את החישוב על GPU אמיתי; נשתמש ב-<code>__activemask()</code> וב-<code>__ballot_sync()</code> כדי "לראות" את 32 הנתיבים של warp; נבנה reduction ברמת warp עם <code>__shfl_down_sync()</code>; ולבסוף נראה את הנקודה החשובה ביותר של השיעור בעיניים - kernel שהתוצאה שלו נכונה ללא תלות ב-warps, אבל המהירות שלו תלויה בהם לחלוטין (coalescing מול גישה מפוזרת). עבדו לפי הסדר. אפשר לעבוד על כרטיס NVIDIA מקומי או ב-Google Colab (T4 חינם). אם אתם ב-Colab, החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code> והוסיפו <code>!</code> לפני כל פקודת shell. גודל ה-warp הוא 32 בכל הכרטיסים האלה, כך שכל החישובים תקפים; רק תקרת ה-warps ל-SM ומספר ה-SM שונים (ל-T4: 40 SM, 32 warps ל-SM).</p>
+<p>בתרגול הזה נראה ונמדוד warps על GPU אמיתי. נתחיל בחישוב ידני של מספר ה-warps ב-block ושל ה-warp rank, ונאמת את התוצאות בקוד; אחר כך נשתמש ב-<code>__activemask()</code> וב-<code>__ballot_sync()</code> כדי להסתכל ישירות על מסכת 32 הנתיבים; נממש reduction ברמת warp עם <code>__shfl_down_sync()</code>; ובסוף נשווה גישת זיכרון מאוחדת מול גישה מפוזרת כדי לראות בפועל איך warps משפיעים על מהירות גם כשהתוצאה נכונה בשני המקרים.</p>
+<p>אפשר לעבוד על כרטיס NVIDIA מקומי או ב-Google Colab (T4 חינם). ב-Colab החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code> והוסיפו <code>!</code> לפני פקודות ה-shell. גודל ה-warp הוא 32 בכל הכרטיסים האלה, כך שכל החישובים זהים (ב-T4 יש 40 SM ועד 32 warps ל-SM).</p>
 <h3 id="-warps">הכנה - קובץ מקור לחקירת warps<a class="headerlink" href="#-warps" title="Permanent link">&para;</a></h3>
-<p>צרו את <code>warps.cu</code>. הוא יכיל כמה kernels שנפעיל בתרגילים השונים, ומקרו לבדיקת שגיאות שנשתמש בו לכל אורך הקורס:</p>
+<p>צרו את הקובץ <code>warps.cu</code>. הוא כולל כמה kernels שנריץ לאורך התרגילים ומקרו לבדיקת שגיאות CUDA:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// warps.cu</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdint&gt;</span>
@@ -2980,37 +2981,31 @@
 </code></pre></div>
 <p>קמפלו עם: <code>nvcc -arch=sm_90 warps.cu -o warps</code></p>
 <h3 id="1-warpsperblock-warp-rank">תרגיל 1 - warpsPerBlock ו-warp rank ביד ובקוד<a class="headerlink" href="#1-warpsperblock-warp-rank" title="Permanent link">&para;</a></h3>
-<p>נתרגל את הנוסחאות מהשיעור, ואז נאמת אותן.</p>
 <ol>
-<li>בלי מחשב, מלאו טבלה: עבור גודלי block של 32, 64, 128, 256, 512, 1024, 96, 100, 33 - חשבו <code>warpsPerBlock = ceil(size/32)</code>, כמה threads פעילים יש ב-warp האחרון, וכמה נתיבים מבוזבזים.</li>
-<li>עבור block דו-ממדי בגודל <code>(16, 16)</code>, חשבו ביד את ה-<code>linearIdx</code>, ה-<code>warpRank</code> וה-<code>lane</code> של ה-thread בקואורדינטות <code>(threadIdx.x=8, threadIdx.y=2)</code> ושל <code>(threadIdx.x=0, threadIdx.y=1)</code>.</li>
-<li>הריצו <code>./warps 1</code> (ה-block הוא 100 threads). ספרו כמה שורות הודפסו - זה בדיוק מספר ה-warps ב-block. האם הוא תואם ל-<code>ceil(100/32)</code> שחישבתם?</li>
-<li>שנו את גודל ה-block ב-<code>main</code> מ-<code>dim3 block(100)</code> ל-<code>dim3 block(16,16)</code>, קמפלו והריצו שוב. אתרו בפלט את ה-warp שאליו שייך ה-thread <code>(8,2)</code> ואשרו מול החישוב הידני שלכם.</li>
+<li>בלי מחשב, מלאו טבלה עבור גודלי block של 32, 64, 128, 256, 512, 1024, 96, 100 ו-33: חשבו <code>warpsPerBlock = ceil(size/32)</code>, כמה threads פעילים יש ב-warp האחרון, וכמה נתיבים מתבזבזים.</li>
+<li>עבור block דו-ממדי בגודל <code>(16, 16)</code>, חשבו ביד את <code>linearIdx</code>, את <code>warpRank</code> ואת <code>lane</code> עבור <code>(threadIdx.x=8, threadIdx.y=2)</code> ועבור <code>(threadIdx.x=0, threadIdx.y=1)</code>.</li>
+<li>הריצו <code>./warps 1</code> (ה-block הוא 100 threads). ספרו כמה שורות הודפסו ובדקו אם המספר תואם ל-<code>ceil(100/32)</code>.</li>
+<li>שנו ב-<code>main</code> את <code>dim3 block(100)</code> ל-<code>dim3 block(16, 16)</code>, קמפלו והריצו שוב. מצאו בפלט את ה-warp שאליו שייך ה-thread <code>(8, 2)</code> וודאו שהוא תואם לחישוב הידני שלכם.</li>
 </ol>
-<p>רמז: מספר ה-warps ל-block הוא תמיד עיגול כלפי מעלה, לא כלפי מטה - block של 100 הוא 4 warps, לא 3. ב-block דו-ממדי המיפוי הוא row-major: <code>linearIdx = threadIdx.x + threadIdx.y * blockDim.x</code>, ולכן ב-block ברוחב 16, כל warp מכסה שתי שורות שלמות (16 + 16 = 32).</p>
 <h3 id="2-32-activemask-ballot">תרגיל 2 - לראות את 32 הנתיבים עם activemask ו-ballot<a class="headerlink" href="#2-32-activemask-ballot" title="Permanent link">&para;</a></h3>
-<p>עכשיו נסתכל ישירות על ה-warp כמסכת ביטים.</p>
 <ol>
-<li>הריצו <code>./warps 2</code>. רשמו את הערכים של <code>activemask</code> ושל <code>evens</code>. כמה ביטים דלוקים ב-<code>activemask</code> (השתמשו במחשבון או ב-<code>__popc</code> מנטלית)? למה בדיוק כך?</li>
-<li>הסבירו את הערך של <code>evens</code>: אילו נתיבים תרמו 1? כתבו את ה-16 הביטים הנכונים בבינארי וודאו שהם תואמים לפלט ההקסה.</li>
-<li>שנו את ה-launch ב-<code>main</code> מ-<code>showMask&lt;&lt;&lt;1, 32&gt;&gt;&gt;()</code> ל-<code>showMask&lt;&lt;&lt;1, 20&gt;&gt;&gt;()</code> (block קטן מ-warp). הריצו שוב. כמה ביטים דלוקים כעת ב-<code>activemask</code>? מה זה מלמד על "warp חלקי"?</li>
-<li>הוסיפו ל-<code>showMask</code> שורה שמדפיסה גם את <code>__popc(active)</code> (ספירת הביטים הדלוקים) ואת <code>__popc(evens)</code>. הריצו שוב עם block של 32 ושל 20 ואשרו את הספירות.</li>
+<li>הריצו <code>./warps 2</code>. רשמו את הערכים של <code>activemask</code> ושל <code>evens</code>. כמה ביטים דלוקים ב-<code>activemask</code> ולמה?</li>
+<li>הסבירו את הערך ההקסדצימלי של <code>evens</code>: אילו נתיבים תרמו 1, ומה תבנית הביטים המתקבלת?</li>
+<li>שנו ב-<code>main</code> את הקריאה מ-<code>showMask&lt;&lt;&lt;1, 32&gt;&gt;&gt;()</code> ל-<code>showMask&lt;&lt;&lt;1, 20&gt;&gt;&gt;()</code> (block קטן מ-warp שלם) והריצו שוב. כמה ביטים דלוקים עכשיו ב-<code>activemask</code>, ומה זה מראה על warp חלקי?</li>
+<li>הוסיפו ל-<code>showMask</code> הדפסה של <code>__popc(active)</code> (מספר הביטים הדלוקים) ושל <code>__popc(evens)</code>. הריצו עם block של 32 ועם block של 20 ואמתו את הספירות.</li>
 </ol>
-<p>רמז: <code>__activemask()</code> מחזיר ביט לכל נתיב פעיל בזמן הקריאה. עבור warp מלא של 32 זה <code>0xffffffff</code> (32 ביטים). <code>__ballot_sync(mask, pred)</code> בונה מספר שבו הביט ב-lane i דלוק אם ה-predicate של lane i אמת - כאן, הנתיבים הזוגיים, כלומר התבנית <code>...01010101</code> = <code>0x55555555</code>. עם 20 נתיבים בלבד, רק 20 הביטים הנמוכים יכולים להידלק.</p>
 <h3 id="3-reduction-warp-shfl_down_sync">תרגיל 3 - reduction ברמת warp עם shfl_down_sync<a class="headerlink" href="#3-reduction-warp-shfl_down_sync" title="Permanent link">&para;</a></h3>
-<p>נבנה את הצמצום ברמת ה-warp מהשיעור ונאמת שהוא נכון.</p>
 <ol>
-<li>הוסיפו ל-<code>warps.cu</code> את הפונקציה <code>warpReduceSum</code> מהשיעור (עם הלולאה <code>for (int offset = warpSize/2; offset &gt; 0; offset &gt;&gt;= 1)</code>).</li>
-<li>כתבו kernel <code>reduceKernel</code> שבו כל thread מאתחל <code>float v = threadIdx.x;</code> (כלומר הערכים 0,1,2,...,31), קורא ל-<code>warpReduceSum(v)</code>, ונתיב 0 מדפיס את התוצאה.</li>
-<li>הריצו עם block של 32. התוצאה הצפויה היא סכום 0+1+...+31. חשבו אותו ביד ((31*32)/2) ואשרו.</li>
-<li>שנו כך שכל thread מאתחל <code>v = 1.0f</code> והריצו שוב - כמה אתם מצפים לקבל, ולמה? זה סופר בעצם את מספר הנתיבים הפעילים.</li>
-<li>(אתגר) הריצו את <code>reduceKernel</code> עם block של 64. עכשיו יש שני warps. מה מדפיס נתיב 0 של כל warp? הסבירו למה כל warp מצטמצם בנפרד, ומה תצטרכו להוסיף כדי לקבל סכום של כל ה-block (רמז: shared memory, נלמד בפרק 3).</li>
+<li>הוסיפו ל-<code>warps.cu</code> את <code>warpReduceSum</code> מהשיעור (עם הלולאה <code>for (int offset = warpSize/2; offset &gt; 0; offset &gt;&gt;= 1)</code>).</li>
+<li>כתבו kernel בשם <code>reduceKernel</code> שבו כל thread מאתחל <code>float v = threadIdx.x;</code>, קורא ל-<code>warpReduceSum(v)</code>, ונתיב 0 מדפיס את התוצאה.</li>
+<li>הריצו עם block של 32. חשבו ביד את הסכום <code>0 + 1 + ... + 31</code> (<code>31 * 32 / 2</code>) וודאו שהפלט זהה.</li>
+<li>שנו את האתחול ל-<code>v = 1.0f</code> והריצו שוב. מה התוצאה ולמה?</li>
+<li>(אתגר) הריצו את <code>reduceKernel</code> עם block של 64 (שני warps). מה מדפיס נתיב 0 של כל warp? הסבירו למה כל warp מסתכם בנפרד, ומה צריך להוסיף כדי לקבל סכום אחד לכל ה-block.</li>
 </ol>
-<p>רמז: <code>__shfl_down_sync(0xffffffff, val, offset)</code> מחזיר את ה-<code>val</code> של הנתיב <code>lane + offset</code> (ואם הוא מחוץ ל-warp, ערך לא-מוגדר שלא נשתמש בו). חמשת השלבים 16,8,4,2,1 מקפלים את ה-warp לחצי בכל פעם, וה-log2(32)=5 שלבים מספיקים. שימו לב ש-<code>__shfl_down_sync</code> פועל בגבולות warp בלבד; הוא לעולם לא חוצה ל-warp אחר, ולכן block של 64 נותן שני סכומים נפרדים.</p>
 <h3 id="4-coalescing">תרגיל 4 - נכון תמיד, מהיר לפעמים (coalescing מול גישה מפוזרת)<a class="headerlink" href="#4-coalescing" title="Permanent link">&para;</a></h3>
-<p>זה התרגיל המרכזי: kernel שהתוצאה שלו נכונה ללא קשר ל-warps, אבל המהירות שלו תלויה בהם. נעתיק וקטור בשתי דרכים.</p>
+<p>נעתיק מערך <code>float</code> בשתי צורות ששתיהן תקינות לוגית, ונמדוד את ההבדל במהירות.</p>
 <ol>
-<li>הוסיפו ל-<code>warps.cu</code> שני kernels שמעתיקים מערך <code>float</code> באורך n מ-<code>in</code> ל-<code>out</code>:</li>
+<li>הוסיפו ל-<code>warps.cu</code> את שני ה-kernels הבאים:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1">// coalesced access: thread i reads element i -&gt; 32 lanes = 32 contiguous elements</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">copyCoalesced</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
@@ -3026,16 +3021,14 @@
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
 </code></pre></div>
 <ol>
-<li>שכתבו את <code>main</code> כך שיקצה <code>n = 1&lt;&lt;24</code> floats על ה-device (השתמשו ב-<code>CUDA_CHECK</code> סביב <code>cudaMalloc</code>), יאתחל את הקלט, ויריץ כל kernel עם <code>block=256</code>. מדדו זמן עם <code>cudaEvent</code> (או פשוט הריצו תחת <code>nsys</code>/<code>ncu</code>).</li>
-<li>הריצו את שני ה-kernels וודאו ששניהם מייצרים את אותה תוצאה נכונה (לגישה המאוחדת, <code>out</code> שווה ל-<code>in</code>; לגישה המפוזרת, <code>out[t] = in[t*stride % n]</code> - ודאו נקודתית). הנקודה: <strong>התוצאה של כל אחד נכונה כשלעצמה, ללא תלות ב-warps</strong>.</li>
-<li>השוו את הזמנים של <code>copyCoalesced</code> מול <code>copyStrided</code> עם <code>stride</code> גדול (למשל 1024). איזה מהיר יותר, ובכמה בערך?</li>
-<li>הסבירו במונחי warp: מה קורה כש-32 הנתיבים של warp ניגשים ל-32 כתובות <strong>רצופות</strong> (coalesced) לעומת 32 כתובות <strong>מפוזרות</strong>? כמה עסקאות זיכרון החומרה צריכה בכל מקרה?</li>
+<li>הרחיבו את <code>main</code> כך שיקצה <code>n = 1&lt;&lt;24</code> floats על ה-device (עטוף ב-<code>CUDA_CHECK</code>), יאתחל את <code>in</code>, ויריץ כל kernel עם <code>block = 256</code>. מדדו את זמן הריצה של כל אחד עם <code>cudaEvent</code> (או דרך <code>nsys</code>/<code>ncu</code>).</li>
+<li>ודאו ששני ה-kernels מחזירים תוצאה נכונה (<code>out[i] == in[i]</code> בראשון, ו-<code>out[t] == in[(long long)t * stride % n]</code> בשני).</li>
+<li>השוו את זמני הריצה של <code>copyCoalesced</code> מול <code>copyStrided</code> עם <code>stride = 1024</code>. בכמה בערך הגישה המפוזרת איטית יותר?</li>
+<li>הסבירו את הפער במונחי warp: מה החומרה עושה כש-32 נתיבים ניגשים לכתובות רצופות, לעומת מצב שבו הכתובות מפוזרות בזיכרון?</li>
 </ol>
-<p>רמז: זו ההדגמה החיה של "warps לא רלוונטיים לנכונות, חיוניים לביצועים". שתי הפונקציות מחזירות ערכים נכונים. אבל כשה-warp ניגש ל-32 אלמנטים רצופים, החומרה מאחדת (coalesces) אותם לעסקה אחת רחבה של 128 בתים; כשהם מפוזרים, היא נאלצת להנפיק עד 32 עסקאות נפרדות - פי כמה יותר תעבורת זיכרון עבור אותה עבודה. נלמד את המנגנון במלואו בפרק 3; כאן רק מודדים את ההשפעה.</p>
 <h3 id="5-warp-warp-divergence">תרגיל 5 - התפצלות ה-warp במספרים (warp divergence)<a class="headerlink" href="#5-warp-warp-divergence" title="Permanent link">&para;</a></h3>
-<p>נראה את ההשפעה של divergence, ההצצה מהשיעור.</p>
 <ol>
-<li>כתבו kernel <code>divergent</code> שבו כל thread מבצע לולאה שאורכה תלוי ב-lane שלו, למשל:</li>
+<li>כתבו את ה-kernel הבא שבו אורך הלולאה של כל thread תלוי ב-<code>lane</code> שלו:</li>
 </ol>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">divergent</span><span class="p">(</span><span class="kt">float</span><span class="o">*</span><span class="w"> </span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">mode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">lane</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="n">warpSize</span><span class="p">;</span>
@@ -3048,20 +3041,17 @@
 <a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">}</span>
 </code></pre></div>
 <ol>
-<li>הריצו את שני המצבים (mode 0 ו-mode 1) ומדדו זמן. ב-mode 0 כל ה-warp מריץ 100 איטרציות; ב-mode 1 חצי מריץ 10 וחצי 200.</li>
-<li>שאלה: ב-mode 1, כמה איטרציות בפועל ה-warp "משלם" עליהן - 200 או 105 (הממוצע)? הסבירו למה, לאור העובדה של-warp יש PC אחד וההוראות של שני הענפים רצות בזה אחר זה.</li>
-<li>שנו את התנאי ל-<code>(lane % 2 == 0)</code> במקום <code>(lane &lt; 16)</code>. האם ה-divergence גרוע יותר, פחות, או אותו דבר? הסבירו.</li>
+<li>הריצו את <code>mode = 0</code> (כולם עושים 100 איטרציות) ואת <code>mode = 1</code> (חצי עושים 10 וחצי 200) ומדדו את הזמנים.</li>
+<li>ב-<code>mode = 1</code>, על כמה איטרציות ה-warp משלם בפועל - 200 או 105 (הממוצע)? הסבירו למה.</li>
+<li>החליפו את התנאי <code>(lane &lt; 16)</code> ב-<code>(lane % 2 == 0)</code> ומדדו שוב. האם ה-divergence החמיר, השתפר, או נשאר זהה?</li>
 </ol>
-<p>רמז: ל-warp יש זרם הוראות אחד. כשחצי מהנתיבים רוצים 200 איטרציות והחצי 10, החומרה מריצה את שני המסלולים ברצף כשהנתיבים הלא-רלוונטיים מכובים (predicated off), ולכן ה-warp מתעכב עד שגם הנתיב האיטי ביותר סיים - כלומר משלם על ~200 איטרציות, לא על הממוצע. חלוקה <code>lane &lt; 16</code> לעומת <code>lane % 2</code> נותנת אותו יחס עבודה, אבל שתיהן מפצלות את אותו warp - מה שקובע הוא אם ה-32 הנתיבים באותו warp מסכימים, לא איך הם מסודרים.</p>
 <h3 id="6-warp-sass">תרגיל 6 (בונוס) - אימות ה-warp דרך SASS<a class="headerlink" href="#6-warp-sass" title="Permanent link">&para;</a></h3>
-<p>נסתכל מתחת למכסה המנוע ונראה את ה-warp בקוד המכונה.</p>
 <ol>
-<li>קמפלו את <code>copyCoalesced</code> ל-SASS: <code>cuobjdump -sass warps | less</code> (או <code>nvcc -arch=sm_90 -cubin warps.cu -o warps.cubin &amp;&amp; nvdisasm -c warps.cubin</code>).</li>
-<li>אתרו את ההוראה שקוראת את <code>%tid.x</code> (מופיעה כ-<code>S2R Rx, SR_TID.X</code>) ואת ההוראה שקוראת את מזהה ה-block (<code>SR_CTAID.X</code>). זהו את הוראת הטעינה (<code>LDG</code>) ואת האחסון (<code>STG</code>).</li>
-<li>הריצו את שני ה-kernels (<code>copyCoalesced</code> ו-<code>copyStrided</code>) תחת ncu עם מדד ה-coalescing: <code>ncu --metrics l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum ./warps</code>. השוו כמה sectors (מקטעי 32 בתים) כל kernel קרא. הגישה המפוזרת אמורה לקרוא הרבה יותר sectors עבור אותו מספר threads.</li>
-<li>הסבירו כיצד המספר הזה מכמת בדיוק את מה שראיתם בתרגיל 4: אותה עבודה לוגית, פי כמה תעבורת זיכרון בגלל סידור ה-warp.</li>
+<li>פרקו את <code>copyCoalesced</code> לקוד SASS עם <code>cuobjdump -sass warps | less</code> (או <code>nvcc -arch=sm_90 -cubin warps.cu -o warps.cubin &amp;&amp; nvdisasm -c warps.cubin</code>).</li>
+<li>אתרו את הוראת הקריאה ל-<code>%tid.x</code> (<code>S2R Rx, SR_TID.X</code>), את קריאת מזהה ה-block (<code>SR_CTAID.X</code>), ואת הוראות הטעינה והכתיבה לזיכרון (<code>LDG</code> ו-<code>STG</code>).</li>
+<li>הריצו את <code>copyCoalesced</code> ו-<code>copyStrided</code> תחת <code>ncu</code> עם מדד ה-sectors: <code>ncu --metrics l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum ./warps</code>. השוו כמה מקטעי 32 בתים (sectors) נקראו בכל kernel.</li>
+<li>הסבירו איך המספרים שקיבלתם מ-<code>ncu</code> משקפים ישירות את פער הזמנים שמדדתם בתרגיל 4.</li>
 </ol>
-<p>רמז: ב-SASS, ההוראה <code>S2R</code> (Special-register to Register) היא איך ה-thread קורא את <code>threadIdx</code>/<code>blockIdx</code> שלו - זו הנקודה שבה מודל התכנות הסקלרי פוגש את ה-warp החומרתי. מדד ה-sectors ב-ncu מודד כמה מקטעי 32 בתים נמשכו מ-L2; גישה מאוחדת של warp מושכת 4 sectors (128 בתים) לכל 32 threads, וגישה מפוזרת יכולה למשוך עד 32 sectors - פי 8 תעבורה. זו אותה תובנה של תרגיל 4, עכשיו כמדד חומרה קשיח.</p>
 
 
 
@@ -3082,7 +3072,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

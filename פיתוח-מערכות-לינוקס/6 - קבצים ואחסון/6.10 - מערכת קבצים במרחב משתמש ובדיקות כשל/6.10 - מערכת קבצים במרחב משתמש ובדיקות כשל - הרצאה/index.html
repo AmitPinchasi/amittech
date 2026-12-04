@@ -3636,7 +3636,7 @@
 
 <h1 id="_1">מערכת קבצים במרחב משתמש ובדיקות כשל<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>נניח שפקודת <code>cat</code> קוראת קובץ, אבל הנתונים נוצרים בתהליך ראסט שלנו במקום להיקרא ממערכת קבצים על דיסק. המנגנון FUSE מאפשר לקרנל להעביר בקשות לתהליך במרחב משתמש ולהחזיר את התשובה דרך ממשק הקבצים הרגיל. כך אפשר לחקור את הגבול בין lookup, metadata, קריאה ומטמון בלי להתחיל מכתיבת מודול קרנל.</p>
-<p>נבנה filesystem לקריאה בלבד עם קובץ קבוע אחד. הדוגמה מקובעת ל־<code>fuser</code> בגרסה <code>0.16.0</code>, כדי שהחתימות יהיו ניתנות לבדיקה מול תיעוד מסוים. צרו פרויקט Cargo והשתמשו בתלויות הבאות, לצד שם החבילה ומהדורת 2024 הרגילים.</p>
+<p>נבנה filesystem לקריאה בלבד עם קובץ קבוע אחד. הדוגמה מקובעת ל-<code>fuser</code> בגרסה <code>0.16.0</code>, כדי שהחתימות יהיו ניתנות לבדיקה מול תיעוד מסוים. צרו פרויקט Cargo והשתמשו בתלויות הבאות, לצד שם החבילה ומהדורת 2024 הרגילים.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[dependencies]</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">fuser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">version</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"=0.16.0"</span><span class="p">,</span><span class="w"> </span><span class="n">default-features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="n">features</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"abi-7-31"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">libc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.2"</span>
@@ -3706,12 +3706,12 @@
 <a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a><span class="w">        </span><span class="o">&amp;</span><span class="p">[</span><span class="n">MountOption</span><span class="p">::</span><span class="n">RO</span><span class="p">,</span><span class="w"> </span><span class="n">MountOption</span><span class="p">::</span><span class="n">DefaultPermissions</span><span class="p">,</span><span class="w"> </span><span class="n">MountOption</span><span class="p">::</span><span class="n">FSName</span><span class="p">(</span><span class="s">"course-demo"</span><span class="p">.</span><span class="n">into</span><span class="p">())])</span>
 <a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a><span class="p">}</span>
 </code></pre></div>
-<p>צרו תיקיית mount ריקה בשם <code>fuse-lab</code> בתוך תיקיית התרגיל, והריצו <code>cargo run -- fuse-lab</code> במסוף אחד. במסוף אחר קראו את <code>fuse-lab/hello</code> ורשמו את תוכן הספרייה. ההרצה דורשת תמיכת FUSE, גישה ל־<code>/dev/fuse</code> וכלי mount מתאים בסביבה. בסיום נתקו רק את נקודת התרגיל באמצעות כלי <code>fusermount</code> או <code>fusermount3</code> המתאים להתקנה.</p>
-<p>ה־inode שמופיע בפרוטוקול הוא זהות שהמימוש שלנו מנהל. בדוגמה הזהויות קבועות, אבל filesystem שמשנה אובייקטים צריך לטפל גם ב־lookup references, שכחה ומחזור זהות. אי אפשר למחזר מספר רק כי השם נמחק אם הקרנל עדיין מחזיק הפניות לאובייקט הישן.</p>
-<p>המטמון משנה את מה שנראה בלוג. קריאה נוספת של אותו קובץ יכולה להיענות מתוך cache בלי להפעיל שוב את callback הקריאה שלנו. ה־TTL של attributes והמדיניות של נתוני קובץ הם חוזים נפרדים. הוסיפו לוג אבחוני לכל callback ובדקו אילו בקשות מגיעות בפועל, בלי להניח שכל <code>cat</code> חייב ליצור אותו רצף.</p>
-<p>ה־reply הוא משאב פרוטוקול שצריך להסתיים בתשובה אחת. מימוש שמתחיל עבודה ואז שוכח להחזיר תשובה יכול להשאיר לקוח ממתין, גם אם אין דליפת heap. בפרק האסינכרוני נחקור תגובות מאוחרות וביטול, אבל כבר כאן נגדיר לכל branch איזו תשובה נשלחת.</p>
-<p>לבדיקת כשל עצרו את daemon הניסוי בזמן שלקוח קורא, וצפו בשגיאת הלקוח ובמצב נקודת ה־mount. זהו כשל של ספק filesystem במרחב משתמש, ולא סימולציה מלאה של אובדן חשמל להתקן. אתחול VM, כשל כתיבה והפסקת daemon בודקים גבולות שונים, ולכן נרשום כל אחד בנפרד.</p>
-<p>הארכיטקטורה מוסברת ב<a href="https://docs.kernel.org/filesystems/fuse/fuse.html">תיעוד FUSE של הקרנל</a>, והחתימות בדוגמה ב<a href="https://docs.rs/fuser/0.16.0/fuser/trait.Filesystem.html">תיעוד Filesystem בגרסה שנבחרה</a>. כאשר משדרגים גרסה, נבדוק את ה־API ואת הפרוטוקול מחדש במקום להניח שהדוגמה היא חוזה בלתי משתנה של כל ספרייה.</p>
+<p>צרו תיקיית mount ריקה בשם <code>fuse-lab</code> בתוך תיקיית התרגיל, והריצו <code>cargo run -- fuse-lab</code> במסוף אחד. במסוף אחר קראו את <code>fuse-lab/hello</code> ורשמו את תוכן הספרייה. ההרצה דורשת תמיכת FUSE, גישה ל-<code>/dev/fuse</code> וכלי mount מתאים בסביבה. בסיום נתקו רק את נקודת התרגיל באמצעות כלי <code>fusermount</code> או <code>fusermount3</code> המתאים להתקנה.</p>
+<p>ה-inode שמופיע בפרוטוקול הוא זהות שהמימוש שלנו מנהל. בדוגמה הזהויות קבועות, אבל filesystem שמשנה אובייקטים צריך לטפל גם ב-lookup references, שכחה ומחזור זהות. אי אפשר למחזר מספר רק כי השם נמחק אם הקרנל עדיין מחזיק הפניות לאובייקט הישן.</p>
+<p>המטמון משנה את מה שנראה בלוג. קריאה נוספת של אותו קובץ יכולה להיענות מתוך cache בלי להפעיל שוב את callback הקריאה שלנו. ה-TTL של attributes והמדיניות של נתוני קובץ הם חוזים נפרדים. הוסיפו לוג אבחוני לכל callback ובדקו אילו בקשות מגיעות בפועל, בלי להניח שכל <code>cat</code> חייב ליצור אותו רצף.</p>
+<p>ה-reply הוא משאב פרוטוקול שצריך להסתיים בתשובה אחת. מימוש שמתחיל עבודה ואז שוכח להחזיר תשובה יכול להשאיר לקוח ממתין, גם אם אין דליפת heap. בפרק האסינכרוני נחקור תגובות מאוחרות וביטול, אבל כבר כאן נגדיר לכל branch איזו תשובה נשלחת.</p>
+<p>לבדיקת כשל עצרו את daemon הניסוי בזמן שלקוח קורא, וצפו בשגיאת הלקוח ובמצב נקודת ה-mount. זהו כשל של ספק filesystem במרחב משתמש, ולא סימולציה מלאה של אובדן חשמל להתקן. אתחול VM, כשל כתיבה והפסקת daemon בודקים גבולות שונים, ולכן נרשום כל אחד בנפרד.</p>
+<p>הארכיטקטורה מוסברת ב<a href="https://docs.kernel.org/filesystems/fuse/fuse.html">תיעוד FUSE של הקרנל</a>, והחתימות בדוגמה ב<a href="https://docs.rs/fuser/0.16.0/fuser/trait.Filesystem.html">תיעוד Filesystem בגרסה שנבחרה</a>. כאשר משדרגים גרסה, נבדוק את ה-API ואת הפרוטוקול מחדש במקום להניח שהדוגמה היא חוזה בלתי משתנה של כל ספרייה.</p>
 
 
 
@@ -3732,7 +3732,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="29 באוקטובר 2026 05:13:01 UTC">2026-10-29 05:13:01</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

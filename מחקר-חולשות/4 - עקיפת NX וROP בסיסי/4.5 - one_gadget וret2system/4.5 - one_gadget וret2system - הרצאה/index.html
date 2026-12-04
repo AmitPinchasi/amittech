@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="עד עכשיו בפרק הזה בנינו ROP chains שלמות: ב-4.2 ראינו ret2libc קלאסי, ב-4.3 שרשרנו גאדג'טים ידנית, וב-4.4 דלפנו כתובת מ-libc וחישבנו את בסיס הספרייה כדי...">
+        <meta name="description" content="אחרי שיש לנו את כתובת הבסיס של libc (4.4), לא תמיד חייבים לבנות שרשרת ROP של שלושה או ארבעה גאדג'טים כדי לקרוא ל-system("/bin/sh"). לפעמים מספיקה כתובת...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="4.5 - one_gadget וret2system - הרצאה - עמית טק" />
-<meta property="og:description" content="עד עכשיו בפרק הזה בנינו ROP chains שלמות: ב-4.2 ראינו ret2libc קלאסי, ב-4.3 שרשרנו גאדג'טים ידנית, וב-4.4 דלפנו כתובת מ-libc וחישבנו את בסיס הספרייה כדי..." />
+<meta property="og:description" content="אחרי שיש לנו את כתובת הבסיס של libc (4.4), לא תמיד חייבים לבנות שרשרת ROP של שלושה או ארבעה גאדג'טים כדי לקרוא ל-system("/bin/sh"). לפעמים מספיקה כתובת..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.5%20-%20one_gadget%20%D7%95ret2system/4.5%20-%20one_gadget%20%D7%95ret2system%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.5%20-%20one_gadget%20%D7%95ret2system/4.5%20-%20one_gadget%20%D7%95ret2system%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="4.5 - one_gadget וret2system - הרצאה - עמית טק" />
-<meta property="twitter:description" content="עד עכשיו בפרק הזה בנינו ROP chains שלמות: ב-4.2 ראינו ret2libc קלאסי, ב-4.3 שרשרנו גאדג'טים ידנית, וב-4.4 דלפנו כתובת מ-libc וחישבנו את בסיס הספרייה כדי..." />
+<meta property="twitter:description" content="אחרי שיש לנו את כתובת הבסיס של libc (4.4), לא תמיד חייבים לבנות שרשרת ROP של שלושה או ארבעה גאדג'טים כדי לקרוא ל-system("/bin/sh"). לפעמים מספיקה כתובת..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/4%20-%20%D7%A2%D7%A7%D7%99%D7%A4%D7%AA%20NX%20%D7%95ROP%20%D7%91%D7%A1%D7%99%D7%A1%D7%99/4.5%20-%20one_gadget%20%D7%95ret2system/4.5%20-%20one_gadget%20%D7%95ret2system%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94.png" />
 </head>
   
@@ -1900,10 +1900,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-constraints" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הבנת האילוצים - constraints
+        הבנת האילוצים
       
     </span>
   </a>
@@ -1944,21 +1944,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-_1" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מתי לבחור מה - סיכום שיקולים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        מתי לבחור מה
       
     </span>
   </a>
@@ -1988,7 +1977,7 @@
   <span class="md-ellipsis">
     
   
-    תרגול - שימוש ב-libc ו-one_gadget
+    תרגול - בדיקת גרסת libc ותנאי סף של one_gadget
   
 
     
@@ -2837,10 +2826,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-constraints" class="md-nav__link">
+  <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הבנת האילוצים - constraints
+        הבנת האילוצים
       
     </span>
   </a>
@@ -2881,21 +2870,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#-_1" class="md-nav__link">
+  <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        מתי לבחור מה - סיכום שיקולים
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        סיכום
+        מתי לבחור מה
       
     </span>
   </a>
@@ -3039,7 +3017,7 @@
 
   <h1>4.5 - one_gadget וret2system - הרצאה</h1>
 
-<p>עד עכשיו בפרק הזה בנינו ROP chains שלמות: ב-4.2 ראינו <code>ret2libc</code> קלאסי, ב-4.3 שרשרנו גאדג'טים ידנית, וב-4.4 דלפנו כתובת מ-libc וחישבנו את בסיס הספרייה כדי לעקוף ASLR. עכשיו, כשאנחנו כבר יודעים את הכתובת של libc בזיכרון, מגיע קיצור דרך יפהפה: במקום לבנות chain של שלושה או ארבעה גאדג'טים שקוראת ל-<code>system("/bin/sh")</code>, לפעמים מספיקה <strong>כתובת אחת</strong> בתוך libc שפותחת shell לבד. הכתובת הזו נקראת one_gadget, או "גאדג'ט הקסם". בהרצאה הזו נבין מה זה, איך מוצאים אותם, מהם האילוצים שחייבים להתקיים כדי שיעבדו, ומה עושים כשהם לא מתקיימים - אז נופלים בחזרה ל-<code>ret2system</code> המלא והאמין.</p>
+<p>אחרי שיש לנו את כתובת הבסיס של libc (4.4), לא תמיד חייבים לבנות שרשרת ROP של שלושה או ארבעה גאדג'טים כדי לקרוא ל-<code>system("/bin/sh")</code>. לפעמים מספיקה <strong>כתובת אחת</strong> בתוך libc שמפעילה <code>execve("/bin/sh", ...)</code> ישירות - מה שנקרא <code>one_gadget</code>. נראה איך מוצאים כתובות כאלה, אילו אילוצים חייבים להתקיים על האוגרים והמחסנית כדי שיעבדו, ומתי עדיף לחזור ל-<code>ret2system</code> מלא.</p>
 <h2 id="-one_gadget">הרעיון - one_gadget<a class="headerlink" href="#-one_gadget" title="Permanent link">&para;</a></h2>
 <p>בתוך <code>libc.so.6</code> יש קוד שקורא ל-<code>execve("/bin/sh", ...)</code>. הקוד הזה קיים כי <code>system</code> בעצמה, בסופו של דבר, מגיעה לנקודה שבה היא טוענת את המחרוזת <code>"/bin/sh"</code> ל-<code>rdi</code> ומריצה <code>execve</code>. הרעיון של one_gadget הוא פשוט: במקום להגיע לנקודה הזו דרך <code>system</code>, נקפוץ <strong>ישר</strong> לתוך אמצע הקוד של libc, בדיוק לכתובת שבה <code>execve("/bin/sh", ...)</code> כבר מוכן לרוץ.</p>
 <p>הגאדג'ט הזה הוא רצף הוראות בתוך libc שמסתיים בקריאת <code>execve</code> עם <code>"/bin/sh"</code> בארגומנט הראשון. אם נצליח להעביר את זרימת ההרצה לכתובת הזו, נקבל shell מבלי לשרשר כלום. זו כתובת אחת בלבד על המחסנית המזויפת שלנו:</p>
@@ -3051,10 +3029,10 @@
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>+----------------------------+
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>high addresses
 </code></pre></div>
-<p>לשם השוואה, ret2libc מלא היה נראה כך: <code>pop rdi ; ret</code> -&gt; כתובת <code>"/bin/sh"</code> -&gt; גאדג'ט <code>ret</code> לalignment -&gt; <code>system</code>. ארבעה סלוטים ולפחות שני גאדג'טים. one_gadget מכווץ את הכל לסלוט אחד. הבעיה, כמו תמיד, היא שאין ארוחות חינם: הקיצור עובד רק אם מצב האוגרים והמחסנית עומד בכמה תנאים.</p>
+<p>לשם השוואה, ret2libc מלא היה נראה כך: <code>pop rdi ; ret</code> -&gt; כתובת <code>"/bin/sh"</code> -&gt; גאדג'ט <code>ret</code> ליישור -&gt; <code>system</code>. ארבעה סלוטים ולפחות שני גאדג'טים. one_gadget מכווץ את הכל לסלוט אחד. הבעיה, כמו תמיד, היא שאין ארוחות חינם: הקיצור עובד רק אם מצב האוגרים והמחסנית עומד בכמה תנאים.</p>
 <h2 id="_1">למה הגאדג'טים האלה קיימים<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>בואו נבין מאיפה גאדג'ט הקסם צומח, כי זה מסביר גם את האילוצים. הפונקציה <code>system("/bin/sh")</code> עוברת בפנים דרך <code>do_system</code>, שבסופו של דבר קוראת ל-<code>execve</code> עם שלושה ארגומנטים: הנתיב (<code>"/bin/sh"</code>), מערך ה-<code>argv</code>, ומערך ה-<code>envp</code>. בקוד של libc יש נקודה שבה <code>rdi</code> כבר מצביע על <code>"/bin/sh"</code>, וה-<code>argv</code> וה-<code>envp</code> נלקחים מאוגרים או מסלוטים על המחסנית.</p>
-<p>גאדג'ט הקסם הוא בדיוק אותה נקודה. אבל מכיוון שאנחנו קופצים לשם "מהצד" ולא דרך הזרימה הרגילה של <code>system</code>, האוגרים והמחסנית לא בהכרח מכילים את מה ש-<code>execve</code> מצפה לו. ספציפית, <code>execve</code> דורש ש-<code>argv</code> ו-<code>envp</code> יהיו מצביעים חוקיים - והכי פשוט, שיהיו <code>NULL</code>. אם הם מכילים זבל, ה-<code>execve</code> ייכשל (יחזיר שגיאה) או שהתוכנית תקרוס עוד קודם. <strong>זה בדיוק מקור האילוצים</strong>: הם דורשים שאיזשהו אוגר או סלוט על המחסנית יהיה אפס, כדי שהארגומנט השני או השלישי של <code>execve</code> יהיה <code>NULL</code>.</p>
+<p>הבנת המקור של <code>one_gadget</code> בתוך libc מסבירה מיד גם מאיפה מגיעים האילוצים שלו. הפונקציה <code>system("/bin/sh")</code> עוברת בפנים דרך <code>do_system</code>, שבסופו של דבר קוראת ל-<code>execve</code> עם שלושה ארגומנטים: הנתיב (<code>"/bin/sh"</code>), מערך ה-<code>argv</code>, ומערך ה-<code>envp</code>. בקוד של libc יש נקודה שבה <code>rdi</code> כבר מצביע על <code>"/bin/sh"</code>, וה-<code>argv</code> וה-<code>envp</code> נלקחים מאוגרים או מסלוטים על המחסנית.</p>
+<p>ה-<code>one_gadget</code> הוא בדיוק אותה נקודה. אבל מכיוון שאנחנו קופצים לשם "מהצד" ולא דרך הזרימה הרגילה של <code>system</code>, האוגרים והמחסנית לא בהכרח מכילים את מה ש-<code>execve</code> מצפה לו. ספציפית, <code>execve</code> דורש ש-<code>argv</code> ו-<code>envp</code> יהיו מצביעים חוקיים - והכי פשוט, שיהיו <code>NULL</code>. אם הם מכילים זבל, ה-<code>execve</code> ייכשל (יחזיר שגיאה) או שהתוכנית תקרוס עוד קודם. <strong>זה בדיוק מקור האילוצים</strong>: הם דורשים שאיזשהו אוגר או סלוט על המחסנית יהיה אפס, כדי שהארגומנט השני או השלישי של <code>execve</code> יהיה <code>NULL</code>.</p>
 <h2 id="one_gadget-">הרצת one_gadget - מוצאים את המועמדים<a class="headerlink" href="#one_gadget-" title="Permanent link">&para;</a></h2>
 <p>הכלי one_gadget הוא כלי Ruby שסורק קובץ libc ומוציא את כל כתובות הקסם עם האילוצים שלהן. מתקינים אותו כך:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gem<span class="w"> </span>install<span class="w"> </span>one_gadget
@@ -3080,7 +3058,7 @@
 <p>איך יודעים איזו גרסת libc יש לכם? אפשר לשלוף מהקובץ:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>strings<span class="w"> </span>./libc.so.6<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"GNU C Library"</span>
 </code></pre></div>
-<h2 id="-constraints">הבנת האילוצים - constraints<a class="headerlink" href="#-constraints" title="Permanent link">&para;</a></h2>
+<h2 id="_2">הבנת האילוצים<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>זה החלק הכי חשוב בהרצאה. כל one_gadget עובד <strong>רק אם</strong> האילוץ שלו מתקיים ברגע הקפיצה. בואו נפרק את השלושה מלמעלה:</p>
 <ul>
 <li><code>rcx == NULL</code> - האוגר <code>rcx</code> חייב להיות אפס ברגע שקופצים לגאדג'ט. במקרים רבים אחרי חזרה מפונקציית libc כמו <code>puts</code> דווקא כן יש שם אפס, אבל לא תמיד - חייבים לבדוק.</li>
@@ -3088,8 +3066,8 @@
 <li><code>[rsp+0x70] == NULL</code> - אותו רעיון, אבל בהיסט אחר על המחסנית.</li>
 </ul>
 <p>למה אלה האילוצים? כי בגאדג'ט הזה <code>execve</code> לוקח את ה-<code>argv</code> שלו מ-<code>rsp+0x40</code> (או מ-<code>rcx</code>, תלוי בגאדג'ט). כדי ש-<code>execve("/bin/sh", argv, envp)</code> יעבוד, ה-<code>argv</code> צריך להיות <code>NULL</code> (או מצביע חוקי למערך שמסתיים ב-<code>NULL</code>). הכי פשוט: שהמקום שממנו נלקח ה-<code>argv</code> יכיל אפס.</p>
-<p>הנה התובנה המעשית: <strong>אילוץ על אוגר</strong> (<code>rcx == NULL</code>) קשה יותר לשלוט בו, כי הוא תלוי במה שקרה קודם בתוכנית. לעומת זאת, <strong>אילוץ על המחסנית</strong> (<code>[rsp+0x40] == NULL</code>) לרוב <strong>בשליטתנו</strong> - אנחנו כותבים את המחסנית! אם אנחנו יודעים איפה <code>rsp</code> יצביע ברגע הקפיצה, אנחנו יכולים לדאוג שהסלוט המתאים יכיל אפס פשוט על ידי הוספת בתי אפס לpayload.</p>
-<p>בואו נראה את זה קונקרטית. אחרי overflow פשוטה, הpayload שלנו הוא <code>padding + p64(one_gadget)</code>. ה-<code>ret</code> של הפונקציה הvulnerable שולף את כתובת ה-one_gadget, וברגע הזה <code>rsp</code> מצביע על הסלוט <strong>הבא</strong> בpayload שלנו - כלומר על מה שכתבנו מיד אחרי כתובת הגאדג'ט:</p>
+<p>הנה התובנה המעשית: <strong>אילוץ על אוגר</strong> (<code>rcx == NULL</code>) קשה יותר לשלוט בו, כי הוא תלוי במה שקרה קודם בתוכנית. לעומת זאת, <strong>אילוץ על המחסנית</strong> (<code>[rsp+0x40] == NULL</code>) לרוב <strong>בשליטתנו</strong> - אנחנו כותבים את המחסנית! אם אנחנו יודעים איפה <code>rsp</code> יצביע ברגע הקפיצה, אנחנו יכולים לדאוג שהסלוט המתאים יכיל אפס פשוט על ידי הוספת בתי אפס ל-payload.</p>
+<p>בואו נראה את זה קונקרטית. אחרי overflow פשוטה, ה-payload שלנו הוא <code>padding + p64(one_gadget)</code>. ה-<code>ret</code> של הפונקציה הפגיעה שולף את כתובת ה-one_gadget, וברגע הזה <code>rsp</code> מצביע על הסלוט <strong>הבא</strong> ב-payload שלנו - כלומר על מה שכתבנו מיד אחרי כתובת הגאדג'ט:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>the moment of the jump to one_gadget:
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                                 &lt;-- rsp points here after the ret
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>+----------------------------+
@@ -3102,9 +3080,9 @@
 <a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>| this slot must be 0        |  rsp+0x40  &lt;-- the constraint
 <a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>+----------------------------+
 </code></pre></div>
-<p>מכיוון ש-<code>rsp+0x40</code> הוא בדיוק 8 מילים (64 בתים) אחרי ראש המחסנית החדש, כל מה שצריך זה למלא את הpayload שלנו בבתי אפס אחרי כתובת הגאדג'ט. אם הכל אפס - האילוץ <code>[rsp+0x40] == NULL</code> מתקיים בוודאות.</p>
+<p>מכיוון ש-<code>rsp+0x40</code> הוא בדיוק 8 מילים (64 בתים) אחרי ראש המחסנית החדש, כל מה שצריך זה למלא את ה-payload שלנו בבתי אפס אחרי כתובת הגאדג'ט. אם הכל אפס - האילוץ <code>[rsp+0x40] == NULL</code> מתקיים בוודאות.</p>
 <h2 id="-one_gadget-exploit">שימוש ב-one_gadget ב-exploit<a class="headerlink" href="#-one_gadget-exploit" title="Permanent link">&para;</a></h2>
-<p>נניח שיש לנו את הפרימיטיב מ-4.4: overflow על המחסנית, ו-offset של 72 עד הreturn address, וגם דלף שנתן לנו את הכתובת של <code>puts</code> ב-libc. ההגנות: NX פעיל, ASLR פעיל (אבל עקפנו אותו עם הדלף), בלי canary, הבינארי <code>no-pie</code> (לא משנה לנו כי אנחנו קופצים ל-libc). ככה נראה שלד שמשתמש ב-one_gadget:</p>
+<p>נניח שיש לנו את הפרימיטיב מ-4.4: overflow על המחסנית, ו-offset של 72 עד כתובת החזרה, וגם דלף שנתן לנו את הכתובת של <code>puts</code> ב-libc. ההגנות: NX פעיל, ASLR פעיל (אבל עקפנו אותו עם הדלף), בלי canary, הבינארי <code>no-pie</code> (לא משנה לנו כי אנחנו קופצים ל-libc). ככה נראה שלד שמשתמש ב-one_gadget:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="ch">#!/usr/bin/env python3</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">pwn</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>
@@ -3128,7 +3106,7 @@
 <a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a><span class="n">p</span><span class="o">.</span><span class="n">sendline</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
 <a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a><span class="n">p</span><span class="o">.</span><span class="n">interactive</span><span class="p">()</span>
 </code></pre></div>
-<p>שימו לב לתשע ה-<code>0</code> שאחרי <code>og</code>: הן דואגות שהזיכרון מ-<code>rsp</code> והלאה יהיה אפס, כולל <code>rsp+0x40</code>. זה מספק את האילוץ. אם היינו שולחים רק <code>flat({offset: og})</code> בלי הpadding, <code>rsp+0x40</code> היה מצביע על זבל ישן מהמחסנית - ואז ה-<code>execve</code> היה מקבל <code>argv</code> לא חוקי ונכשל.</p>
+<p>שימו לב לתשע ה-<code>0</code> שאחרי <code>og</code>: הן דואגות שהזיכרון מ-<code>rsp</code> והלאה יהיה אפס, כולל <code>rsp+0x40</code>. זה מספק את האילוץ. אם היינו שולחים רק <code>flat({offset: og})</code> בלי הריפוד, <code>rsp+0x40</code> היה מצביע על זבל ישן מהמחסנית - ואז ה-<code>execve</code> היה מקבל <code>argv</code> לא חוקי ונכשל.</p>
 <p>איך מוודאים ב-gdb שהגאדג'ט באמת נבחר נכון? מציבים breakpoint על כתובת הגאדג'ט ובודקים את האילוץ ברגע הקפיצה:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>pwndbg&gt; b *0x00007ffff7a?????? + 0x4f322   (the computed address)
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>pwndbg&gt; run
@@ -3142,7 +3120,7 @@
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">pop_r12</span> <span class="o">=</span> <span class="n">libc</span><span class="o">.</span><span class="n">address</span> <span class="o">+</span> <span class="mi">0</span><span class="n">x</span><span class="o">...</span>      <span class="c1"># from ROPgadget on the libc</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="n">payload</span> <span class="o">=</span> <span class="n">flat</span><span class="p">({</span><span class="n">offset</span><span class="p">:</span> <span class="p">[</span><span class="n">pop_r12</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">og</span><span class="p">]})</span>   <span class="c1"># zeroes r12, then jumps to the gadget</span>
 </code></pre></div>
-<p><strong>מצב שני: האילוץ הוא על המחסנית</strong> אבל <code>rsp</code> לא מצביע לאן שחשבנו (למשל הchain שלנו ארוכה, או שהגענו ל-one_gadget דרך <code>system</code> שהזיז את המחסנית). אם אי אפשר לשלוט בסלוט הנדרש, פשוט <strong>מנסים מועמד אחר</strong>. לרוב יש שלושה או ארבעה one_gadget-ים, ולפחות אחד מהם עם אילוץ שנוח לספק במצב הנוכחי. זה שווה זהב: אם <code>[rsp+0x40] == NULL</code> לא מסתדר, אולי <code>[rsp+0x70] == NULL</code> דווקא כן, או להפך.</p>
+<p><strong>מצב שני: האילוץ הוא על המחסנית</strong> אבל <code>rsp</code> לא מצביע לאן שחשבנו (למשל השרשרת שלנו ארוכה, או שהגענו ל-one_gadget דרך <code>system</code> שהזיז את המחסנית). אם אי אפשר לשלוט בסלוט הנדרש, פשוט <strong>מנסים מועמד אחר</strong>. לרוב יש שלושה או ארבעה one_gadget-ים, ולפחות אחד מהם עם אילוץ שנוח לספק במצב הנוכחי. זה שווה זהב: אם <code>[rsp+0x40] == NULL</code> לא מסתדר, אולי <code>[rsp+0x70] == NULL</code> דווקא כן, או להפך.</p>
 <p>הנה דפוס "תנסה את כולם" - עוברים על רשימת המועמדים עד שאחד פותח shell:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">one_gadgets</span> <span class="o">=</span> <span class="p">[</span><span class="mh">0x4f2c5</span><span class="p">,</span> <span class="mh">0x4f322</span><span class="p">,</span> <span class="mh">0x10a38c</span><span class="p">]</span>   <span class="c1"># from one_gadget's output</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
@@ -3164,7 +3142,7 @@
 </code></pre></div>
 <h2 id="-ret2system">נפילה חזרה ל-ret2system מלא<a class="headerlink" href="#-ret2system" title="Permanent link">&para;</a></h2>
 <p>לפעמים אף one_gadget לא עובד: האילוצים על אוגרים שאי אפשר לשלוט בהם, או שהמחסנית לא בשליטתנו ברגע הקפיצה. במקרה כזה נופלים בחזרה לשיטה האמינה ביותר - <strong>ret2system מלא</strong>, בדיוק כמו שראינו ב-4.2, אבל עכשיו עם הכתובות המחושבות מהדלף. השיטה הזו כמעט תמיד עובדת כי היא לא מסתמכת על מצב אקראי של אוגרים; אנחנו בונים את המצב הנכון בעצמנו.</p>
-<p>הchain הקלאסית ב-64 ביט: מכניסים ל-<code>rdi</code> את הכתובת של <code>"/bin/sh"</code> (המחרוזת קיימת בתוך libc עצמה!), מיישרים את המחסנית עם גאדג'ט <code>ret</code>, וקוראים ל-<code>system</code>:</p>
+<p>השרשרת הקלאסית ב-64 ביט: מכניסים ל-<code>rdi</code> את הכתובת של <code>"/bin/sh"</code> (המחרוזת קיימת בתוך libc עצמה!), מיישרים את המחסנית עם גאדג'ט <code>ret</code>, וקוראים ל-<code>system</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>low addresses (top of stack)
 <a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>+----------------------------+
 <a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>| padding up to the return address |
@@ -3208,8 +3186,8 @@
 <a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a><span class="n">p</span><span class="o">.</span><span class="n">sendline</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
 <a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a><span class="n">p</span><span class="o">.</span><span class="n">interactive</span><span class="p">()</span>
 </code></pre></div>
-<p>שני דברים קריטיים כאן. ראשית, <code>next(libc.search(b'/bin/sh\x00'))</code> - אנחנו לא צריכים שהמחרוזת <code>"/bin/sh"</code> תהיה בבינארי שלנו, כי היא <strong>תמיד קיימת בתוך libc</strong> (<code>system</code> צריכה אותה). מכיוון שאנחנו יודעים את בסיס libc, אנחנו יודעים את הכתובת המדויקת שלה. שנית, גאדג'ט ה-<code>ret</code> הבודד לalignment - בדיוק כמו שלמדנו ב-2.3, <code>system</code> ב-64 ביט קורסת ב-<code>movaps</code> אם <code>rsp</code> לא aligned ל-16 בתים. אם ה-shell לא נפתח למרות שהכל נראה נכון, כמעט תמיד זה הalignment.</p>
-<h2 id="-_1">מתי לבחור מה - סיכום שיקולים<a class="headerlink" href="#-_1" title="Permanent link">&para;</a></h2>
+<p>שני דברים קריטיים כאן. ראשית, <code>next(libc.search(b'/bin/sh\x00'))</code> - אנחנו לא צריכים שהמחרוזת <code>"/bin/sh"</code> תהיה בבינארי שלנו, כי היא <strong>תמיד קיימת בתוך libc</strong> (<code>system</code> צריכה אותה). מכיוון שאנחנו יודעים את בסיס libc, אנחנו יודעים את הכתובת המדויקת שלה. שנית, גאדג'ט ה-<code>ret</code> הבודד ליישור - בדיוק כמו שלמדנו ב-2.3, <code>system</code> ב-64 ביט קורסת ב-<code>movaps</code> אם <code>rsp</code> לא aligned ל-16 בתים. אם ה-shell לא נפתח למרות שהכל נראה נכון, כמעט תמיד זה היישור.</p>
+<h2 id="_3">מתי לבחור מה<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -3224,7 +3202,7 @@
 <td>one_gadget</td>
 <td>1 (לפעמים 2-3 עם padding/אוגר)</td>
 <td>תלוי באילוצים</td>
-<td>כשיש מעט מקום לpayload, או לקיצור מהיר</td>
+<td>כשיש מעט מקום ל-payload, או לקיצור מהיר</td>
 </tr>
 <tr>
 <td>ret2system מלא</td>
@@ -3236,17 +3214,7 @@
 </table>
 <p>כלל אצבע מעשי: <strong>קודם תנסו one_gadget</strong> כי הוא הכי קצר וקל. אם אף מועמד לא עובד תוך דקה-שתיים של ניסיונות, אל תילחמו בזה - <strong>תעברו ל-ret2system מלא</strong>. הוא קצת יותר ארוך אבל כמעט תמיד עובד, כי אתם שולטים בכל הפרמטרים במקום להסתמך על מצב מקרי. one_gadget הוא כלי לחיסכון, לא מטרה בפני עצמה.</p>
 <p><img alt="איור השוואה בין שרשרת ret2system מלאה בת ארבעה תאים לבין one_gadget שהוא תא בודד הקופץ ישירות לכתובת בתוך libc שכבר מריצה execve, בתנאי שאוגר או תא במחסנית שווים אפס" src="../../../../images/illustrations/vuln-4-5-onegadget-vs-full.svg" /></p>
-<p>מגבלה שכדאי לזכור: כשיש מעט מאוד מקום לpayload (למשל overflow שמאפשרת לדרוס רק את הreturn address ועוד סלוט או שניים), one_gadget הוא לפעמים <strong>הדרך היחידה</strong> - אין מקום לchain של ארבעה סלוטים. במקרים כאלה שווה להשקיע בלמצוא one_gadget שהאילוץ שלו מתקיים באופן טבעי, אפילו אם זה דורש קצת מזל או ניסוי.</p>
-<h2 id="_2">סיכום<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<ul>
-<li>הכלי one_gadget מוצא כתובת אחת בתוך libc שמריצה <code>execve("/bin/sh", ...)</code>, ומכווץ chain ret2libc שלמה לקפיצה בודדת.</li>
-<li>הגאדג'טים האלה נובעים מקוד קיים בתוך <code>do_system</code> שכבר טוען <code>"/bin/sh"</code> ל-<code>rdi</code>. מכיוון שקופצים לשם מהצד, יש אילוצים.</li>
-<li>כל one_gadget מגיע עם אילוץ: אוגר או סלוט על המחסנית שחייב להיות <code>NULL</code>, כדי שה-<code>argv</code> של <code>execve</code> יהיה חוקי.</li>
-<li>אילוץ על המחסנית (<code>[rsp+0x40] == NULL</code>) לרוב בשליטתנו - מוסיפים בתי אפס לpayload. אילוץ על אוגר קשה יותר.</li>
-<li>מתקינים עם <code>gem install one_gadget</code> ומריצים על ה-libc <strong>המדויק</strong> של המטרה. הכתובות משתנות בין גרסאות - לעולם אל תעתיקו offset.</li>
-<li>כשאף one_gadget לא עובד, נופלים חזרה ל-ret2system מלא: <code>pop rdi</code> -&gt; כתובת <code>"/bin/sh"</code> מתוך libc -&gt; <code>ret</code> לalignment -&gt; <code>system</code>. אמין כמעט תמיד.</li>
-<li>כלל אצבע: קודם one_gadget (קצר), אם לא הולך - ret2system (בטוח).</li>
-</ul>
+<p>מגבלה שכדאי לזכור: כשיש מעט מאוד מקום ל-payload (למשל overflow שמאפשרת לדרוס רק את כתובת החזרה ועוד סלוט או שניים), one_gadget הוא לפעמים <strong>הדרך היחידה</strong> - אין מקום לשרשרת של ארבעה סלוטים. במקרים כאלה שווה להשקיע בלמצוא one_gadget שהאילוץ שלו מתקיים באופן טבעי, אפילו אם זה דורש קצת מזל או ניסוי.</p>
 
 
 
@@ -3267,7 +3235,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="20 ביולי 2026 09:14:39 UTC">2026-07-20 09:14:39</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     

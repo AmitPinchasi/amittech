@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה נהפוך את עקרונות ה-warp scheduler למספרים ולניסויים מדידים. נחשב את קצב ההנפקה של ה-SM, ננסח במילים שלנו למה החלפת warp זולה פי אלף מהחלפת...">
+        <meta name="description" content="בתרגול הזה תתרגמו את המנגנון של ה-warp scheduler למספרים ולמדידות אמיתיות: תחשבו קצב הנפקה, תשוו החלפת הקשר מול CPU, תפעילו את חוק Little להסתרת latency,...">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -216,7 +216,7 @@
   
 <meta property="og:type" content="website" />
 <meta property="og:title" content="1.4 - ה-Warp Scheduler ומנוע ההרצה - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה נהפוך את עקרונות ה-warp scheduler למספרים ולניסויים מדידים. נחשב את קצב ההנפקה של ה-SM, ננסח במילים שלנו למה החלפת warp זולה פי אלף מהחלפת..." />
+<meta property="og:description" content="בתרגול הזה תתרגמו את המנגנון של ה-warp scheduler למספרים ולמדידות אמיתיות: תחשבו קצב הנפקה, תשוו החלפת הקשר מול CPU, תפעילו את חוק Little להסתרת latency,..." />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -224,7 +224,7 @@
 <meta property="og:url" content="https://amittech.dev/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="1.4 - ה-Warp Scheduler ומנוע ההרצה - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה נהפוך את עקרונות ה-warp scheduler למספרים ולניסויים מדידים. נחשב את קצב ההנפקה של ה-SM, ננסח במילים שלנו למה החלפת warp זולה פי אלף מהחלפת..." />
+<meta property="twitter:description" content="בתרגול הזה תתרגמו את המנגנון של ה-warp scheduler למספרים ולמדידות אמיתיות: תחשבו קצב הנפקה, תשוו החלפת הקשר מול CPU, תפעילו את חוק Little להסתרת latency,..." />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%AA%D7%9B%D7%A0%D7%95%D7%AA-GPU/1%20-%20%D7%90%D7%A8%D7%9B%D7%99%D7%98%D7%A7%D7%98%D7%95%D7%A8%D7%AA%20%D7%94%D7%97%D7%95%D7%9E%D7%A8%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94/1.4%20-%20%D7%94-Warp%20Scheduler%20%D7%95%D7%9E%D7%A0%D7%95%D7%A2%20%D7%94%D7%94%D7%A8%D7%A6%D7%94%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -3006,9 +3006,9 @@
   <h1>1.4 - ה-Warp Scheduler ומנוע ההרצה - תרגול</h1>
 
 <h2 id="-warp-scheduler">תרגול - ה-Warp Scheduler ומנוע ההרצה<a class="headerlink" href="#-warp-scheduler" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה נהפוך את עקרונות ה-warp scheduler למספרים ולניסויים מדידים. נחשב את קצב ההנפקה של ה-SM, ננסח במילים שלנו למה החלפת warp זולה פי אלף מהחלפת thread ב-CPU, נבצע אומדן חוק Little להסתרת latency, ואז נראה בעיניים - עם הcompiler ועם profiler - איך register pressure (לחץ אוגרים) מוריד את מספר ה-warps התושבים ואת ה-occupancy. עבדו לפי הסדר; חלק מהתרגילים חישוביים בלבד וחלק דורשים GPU. אפשר לעבוד על כרטיס NVIDIA מקומי או ב-Google Colab (T4 חינם). אם אתם ב-Colab, החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code> והוסיפו <code>!</code> לפני כל פקודת shell. שימו לב שכמה מהמספרים (למשל 128 ליבות FP32 ל-SM, ותקרת 64 warps ל-SM) הם של Ampere/Hopper; ל-Turing (T4) יש 64 ליבות FP32 ל-SM ותקרה של 32 warps ל-SM, אז התאימו את החישובים.</p>
+<p>בתרגול הזה תתרגמו את המנגנון של ה-warp scheduler למספרים ולמדידות אמיתיות: תחשבו קצב הנפקה, תשוו החלפת הקשר מול CPU, תפעילו את חוק Little להסתרת latency, ותמדדו דרך <code>ptxas</code>, ה-CUDA API ו-<code>ncu</code> איך לחץ אוגרים משפיע על ה-occupancy ועל spills. כל התרגילים עובדים על כרטיס NVIDIA מקומי או ב-Google Colab (על T4 החליפו <code>-arch=sm_90</code> ב-<code>-arch=sm_75</code>, וזכרו של-T4 יש 64 ליבות FP32 ותקרה של 32 warps ל-SM במקום 128 ו-64 ב-H100).</p>
 <h3 id="-">הכנה - קובץ מקור ללחץ אוגרים<a class="headerlink" href="#-" title="Permanent link">&para;</a></h3>
-<p>לתרגילים 4-7 ניצור kernel שאפשר "לנפח" את צריכת האוגרים שלו. צרו את <code>regpressure.cu</code>:</p>
+<p>לתרגילים 4-7 צרו קובץ בשם <code>regpressure.cu</code> עם kernel שמחזיק הרבה משתנים חיים בו-זמנית כדי לייצר register pressure מכוון:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// regpressure.cu</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdio&gt;</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cstdlib&gt;</span>
@@ -3058,70 +3058,66 @@
 <a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="1-sm">תרגיל 1 - קצב ההנפקה של ה-SM<a class="headerlink" href="#1-sm" title="Permanent link">&para;</a></h3>
-<p>לפני ניסויים, נחשב את התפוקה התאורטית של מנוע ההנפקה.</p>
 <ol>
-<li>הריצו <code>deviceQuery</code> או תוכנית <code>cudaGetDeviceProperties</code> קצרה (מ-0.2) וקראו את מספר ה-SM (<code>multiProcessorCount</code>), את <code>warpSize</code>, ואת תדר ה-boost.</li>
-<li>בהנחה של ארבעה warp schedulers ל-SM שכל אחד מנפיק warp אחד למחזור, חשבו כמה threads מונפקים ל-SM בכל מחזור.</li>
-<li>הכפילו במספר ה-SM כדי לקבל את מספר ה-threads המונפקים בכל מחזור בכל ה-GPU. השוו את המספר הזה למספר ליבות ה-FP32 של הכרטיס (SM_count x 128 ל-Hopper). מה אתם רואים ולמה?</li>
-<li>הכפילו בתדר ה-boost (ב-Hz) כדי לקבל את קצב ההנפקה בהוראות-thread לשנייה. השוו את סדר הגודל לשיא ה-FP32 (66.9 TFLOPS ל-H100).</li>
+<li>שלפו מהכרטיס שלכם (דרך <code>deviceQuery</code> או <code>cudaGetDeviceProperties</code>) את <code>multiProcessorCount</code>, את <code>warpSize</code> ואת תדר ה-boost.</li>
+<li>בהנחה של 4 warp schedulers ל-SM שכל אחד מנפיק warp אחד למחזור, חשבו כמה threads מונפקים ל-SM בכל מחזור.</li>
+<li>הכפילו במספר ה-SM-ים והשוו למספר ליבות ה-FP32 של הכרטיס (<code>SM_count x 128</code> ב-Hopper). מה הקשר בין שני המספרים?</li>
+<li>הכפילו בתדר ה-boost (ב-Hz) כדי לקבל קצב הנפקה בהוראות-thread לשנייה, והשוו לשיא ה-FP32 (66.9 TFLOPS ב-H100).</li>
 </ol>
-<p>רמז: מספר ליבות ה-FP32 ל-SM (128 ב-Hopper) מתחלק בדיוק בארבע תת-המחיצות, ולכן כל מתזמן מזין 32 ליבות - בדיוק רוחב warp. המספרים בסעיף 3 אמורים להיות זהים; חשבו למה זו אותה כמות משני כיוונים.</p>
 <h3 id="2-">תרגיל 2 - למה ההחלפה זולה פי אלף<a class="headerlink" href="#2-" title="Permanent link">&para;</a></h3>
-<p>תרגיל ניתוח, בלי קוד. נסחו במדויק את המנגנון.</p>
 <ol>
-<li>תארו בשתי-שלוש שורות מה בדיוק קורה כשמערכת הפעלה מחליפה thread על ליבת CPU: מה נשמר, מה נטען, ומה קורה ל-cache. אמדו את העלות במחזורים.</li>
-<li>תארו מה קורה כשה-warp scheduler מחליף warp על SM. הצביעו על שתי הסיבות שההחלפה אינה מזיזה נתונים ואינה גורמת ל-cache thrash.</li>
-<li>חשבו את היחס: אם החלפת CPU עולה ~1000 מחזורים והחלפת GPU עולה ~1 מחזור, פי כמה זולה החלפת ה-GPU? קשרו למספר ה"warps החמים" שאפשר להחזיק (עד 64 ל-SM) מול threads-על ב-CPU (1-2 לליבה).</li>
-<li>ענו: אם היינו מנסים לשמור ולשחזר את האוגרים בכל החלפת warp (כמו ב-CPU), מה זה היה עושה ליכולת של ה-GPU להחליף warp בכל מחזור?</li>
+<li>תארו בקצרה מה קורה כשמערכת ההפעלה מחליפה thread על ליבת CPU (מה נשמר, מה נטען, מה קורה ל-cache, ומה העלות במחזורים).</li>
+<li>תארו מה קורה כשה-warp scheduler מחליף warp על SM, והצביעו על שתי הסיבות שאין העברת נתונים ואין cache thrash.</li>
+<li>חשבו את היחס בין עלות החלפת CPU (~1,000 מחזורים) להחלפת GPU (~1 מחזור), וקשרו את זה לכמות ה-warps ה"חמים" ל-SM (עד 64) מול threads חומרתיים לליבת CPU (1-2).</li>
+<li>מה היה קורה ליכולת ההחלפה של ה-GPU אילו היינו שומרים ומשחזרים אוגרים בכל החלפת warp?</li>
 </ol>
-<p>רמז: המפתח הוא שכל ה-warps התושבים חולקים את קובץ האוגרים בו-זמנית - האוגרים שלהם כבר שם, מוקצים מראש. שמירה/שחזור היו הופכים את ההחלפה מ"שינוי מצביע" ל"העברת נתונים", והורסים את התכונה של החלפה-כל-מחזור.</p>
 <h3 id="3-little">תרגיל 3 - חוק Little בזעיר אנפין<a class="headerlink" href="#3-little" title="Permanent link">&para;</a></h3>
-<p>נאמוד כמה warps צריך כדי להסתיר latency, ונגלה את גבולות ה-occupancy.</p>
 <ol>
-<li>נניח latency של טעינה מ-global memory = 400 מחזורים, ומתזמן בודד שמנפיק הוראה אחת למחזור. לפי חוק Little (מספר-בטיסה = latency x throughput), כמה הוראות עצמאיות צריכות להיות בטיסה כדי שהמתזמן לא יתבטל אף מחזור?</li>
-<li>אם כל warp תורם הוראה עצמאית אחת בכל רגע (שרשרת תלויה לגמרי), כמה warps צריך למתזמן? השוו למספר ה-warps שמתזמן בודד ב-H100 יכול להחזיק (64 warps ל-SM חלקי 4 מתזמנים).</li>
-<li>הסבירו: אם 16 warps רחוקים מ-400, איך בכל זאת kernels אמיתיים מסתירים את ה-latency? נקבו בשני המנופים.</li>
-<li>חזרו על החישוב עבור latency של פעולת חשבון = 5 מחזורים במקום 400. כמה warps צריך עכשיו למתזמן? הסבירו למה latency של חשבון קל להסתרה ו-latency של זיכרון קשה.</li>
+<li>נניח latency של טעינה מ-global memory של 400 מחזורים, ומתזמן בודד שמנפיק הוראה אחת למחזור. לפי חוק Little (<code>in-flight = latency x throughput</code>), כמה הוראות עצמאיות צריכות להיות בטיסה כדי שהמתזמן לא יתבטל אף מחזור?</li>
+<li>אם כל warp תורם הוראה עצמאית אחת בכל רגע, כמה warps דרושים למתזמן אחד? השוו למקסימום שמתזמן בודד ב-H100 יכול להחזיק (64 warps ל-SM חלקי 4 מתזמנים).</li>
+<li>אם 16 warps רחוקים מ-400, אילו שני מנופים מאפשרים לקרנלים אמיתיים לסגור את הפער?</li>
+<li>חזרו על החישוב עבור latency של פעולת חשבון (5 מחזורים). כמה warps צריך למתזמן, ולמה latency של חישוב הרבה יותר קל להסתרה מ-latency של זיכרון?</li>
 </ol>
-<p>רמז: שני המנופים הם העלאת occupancy (עוד warps תושבים, עד התקרה) והעלאת ILP (לתת לכל warp כמה הוראות עצמאיות ברצף, למשל כמה טעינות עצמאיות לפני שצורכים תוצאה). מספר-בטיסה אפקטיבי = warps x הוראות-עצמאיות-לכל-warp.</p>
 <h3 id="4-">תרגיל 4 - מדידת צריכת האוגרים<a class="headerlink" href="#4-" title="Permanent link">&para;</a></h3>
-<p>עכשיו נראה את הcompiler מדווח על האוגרים.</p>
 <ol>
-<li>קמפלו את <code>regpressure.cu</code> עם דגל הדיווח של ptxas:<br />
-<code>nvcc -arch=sm_90 -Xptxas -v regpressure.cu -o regpressure</code></li>
-<li>מצאו בפלט את השורה <code>Used N registers</code> עבור הפונקציה <code>heavy</code>. רשמו את N.</li>
-<li>חשבו ידנית, מ-N: כמה threads תושבים מקסימלית (min(2048, 65536/N)), כמה warps, ומה ה-occupancy התאורטי ב-H100.</li>
-<li>קמפלו שוב עם הגבלת אוגרים: פעם עם <code>-maxrregcount=32</code>, פעם עם <code>-maxrregcount=64</code>, ופעם עם <code>-maxrregcount=128</code>. לכל אחת רשמו את מספר האוגרים בפועל, את מספר ה-warps התושבים, ואת ה-occupancy. שימו לב בפלט אם הופיעו <code>spill stores</code>/<code>spill loads</code>.</li>
+<li>קמפלו את <code>regpressure.cu</code> עם דגל הדיווח של <code>ptxas</code>:</li>
 </ol>
-<p>רמז: <code>-Xptxas -v</code> מעביר את הדגל <code>-v</code> ל-ptxas (המרכיב ש-nvcc מפעיל כדי להפוך PTX ל-SASS). כש-<code>-maxrregcount</code> נמוך מדי, ה-kernel לא נכנס במגבלה והcompiler "שופך" משתנים ל-local memory (שיושב ב-global) - זה ה-spill, וזה עצמו פוגע בביצועים גם אם ה-occupancy עולה.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-arch<span class="o">=</span>sm_90<span class="w"> </span>-Xptxas<span class="w"> </span>-v<span class="w"> </span>regpressure.cu<span class="w"> </span>-o<span class="w"> </span>regpressure
+</code></pre></div>
+<ol>
+<li>מצאו בפלט את השורה <code>Used N registers</code> עבור <code>heavy</code> ורשמו את <code>N</code>.</li>
+<li>חשבו ידנית לפי <code>N</code> כמה threads ו-warps פעילים נכנסים ל-SM ב-H100 (<code>min(2048, 65536 / N)</code>) ומה ה-occupancy התאורטי.</li>
+<li>קמפלו שוב עם <code>-maxrregcount=32</code>, עם <code>-maxrregcount=64</code> ועם <code>-maxrregcount=128</code>. לכל הרצה רשמו את מספר האוגרים בפועל, את ה-occupancy התאורטי, והאם הופיעו בפלט <code>spill stores</code> ו-<code>spill loads</code> (שפיכת משתנים ל-local memory כשהמגבלה נמוכה מדי).</li>
+</ol>
 <h3 id="5-api">תרגיל 5 - אימות התפוסה עם ה-API<a class="headerlink" href="#5-api" title="Permanent link">&para;</a></h3>
-<p>הבה נבקש מ-CUDA עצמה לחשב לנו את התפוסה, במקום ידנית.</p>
 <ol>
-<li>הוסיפו ל-<code>main</code> (או בתוכנית נפרדת) קריאה ל-<code>cudaOccupancyMaxActiveBlocksPerMultiprocessor</code>, עם ה-kernel <code>heavy</code>, <code>blockSize=256</code>, ו-<code>dynamicSMem=0</code>.</li>
-<li>הדפיסו את מספר ה-blocks הפעילים ל-SM שהוחזר. חשבו ממנו את מספר ה-warps התושבים (blocks x 256/32) ואת ה-occupancy (חלקי 64).</li>
-<li>השוו את התוצאה לחישוב הידני מתרגיל 4 (בלי <code>-maxrregcount</code>). האם הם מסכימים?</li>
-<li>שנו את <code>blockSize</code> ל-128 ואז ל-512 והריצו שוב. האם ה-occupancy משתנה? הסבירו את הקשר בין גודל ה-block לגרנולריות של הקצאת ה-warps.</li>
+<li>הוסיפו ל-<code>main</code> קריאה ל-<code>cudaOccupancyMaxActiveBlocksPerMultiprocessor</code> עבור <code>heavy</code> עם <code>blockSize = 256</code> ו-<code>dynamicSMem = 0</code>.</li>
+<li>הדפיסו את מספר ה-blocks הפעילים ל-SM, וחשבו ממנו את מספר ה-warps הפעילים (<code>blocks * 256 / 32</code>) ואת ה-occupancy (חלקי 64).</li>
+<li>השוו את הפלט לחישוב הידני מתרגיל 4 (בלי <code>-maxrregcount</code>).</li>
+<li>שנו את <code>blockSize</code> ל-128 ואז ל-512 והריצו שוב. האם ה-occupancy השתנה, ואיך גודל ה-block משפיע על הקצאת ה-warps?</li>
 </ol>
-<p>רמז: הפונקציה מקבלת מצביע ל-kernel ומחזירה כמה blocks נכנסים על SM לפי כל האילוצים (אוגרים, shared memory, warp slots) יחד. הכפלת התוצאה ב-warps-per-block ובחלוקה ב-64 נותנת את ה-occupancy התאורטי - בדיוק מה שחישבתם ביד, רק שכאן ה-driver עושה את זה.</p>
 <h3 id="6-12">תרגיל 6 - מקבילות מול מקביליות, חזרה ל-1.2<a class="headerlink" href="#6-12" title="Permanent link">&para;</a></h3>
-<p>תרגיל קישור מושגי, בלי קוד.</p>
 <ol>
-<li>עבור ה-launch של <code>regpressure</code> (grid של 4096 blocks, block של 256), חשבו כמה threads בסך הכל בעבודה (concurrency פוטנציאלי).</li>
-<li>חשבו כמה threads תושבים בו-זמנית על SM בודד (מתרגיל 5), וכמה על כל 132 ה-SM - זהו ה-concurrency הפעיל.</li>
-<li>חשבו כמה threads רצים ממש בכל מחזור נתון (parallelism אמיתי): 128 ל-SM כפול 132.</li>
-<li>סדרו את שלושת המספרים מהגדול לקטן, והסבירו במילים שלכם: מי מהם "מקבילות" (concurrency, מנוהל לסירוגין) ומי "מקביליות" (parallelism, רץ באמת), ואיזה תפקיד ממלא ה-warp scheduler בגשר ביניהם.</li>
+<li>עבור ההרצה של <code>regpressure</code> (grid של 4,096 blocks, כל אחד בן 256 threads), כמה threads בסך הכול נמצאים בעבודה (concurrency פוטנציאלי)?</li>
+<li>כמה threads יושבים בפועל על SM אחד (לפי תרגיל 5), וכמה על פני כל 132 ה-SM-ים (concurrency פעיל)?</li>
+<li>כמה threads מתקדמים פיזית בכל מחזור שעון בכל הכרטיס (parallelism אמיתי: <code>128 x 132</code>)?</li>
+<li>סדרו את שלושת המספרים מהגדול לקטן והסבירו איך ה-warp scheduler מגשר ביניהם.</li>
 </ol>
-<p>רמז: העבודה הכוללת (מיליון threads) גדולה בהרבה מהתושבים בו-זמנית (מאות אלפים), שגדולים בהרבה מהרצים בפועל בכל מחזור (~16,896). ה-warp scheduler הוא מי שממיר את המאגר הגדול לתפוקה רציפה ביחידות ההרצה הצרות.</p>
 <h3 id="7-latency">תרגיל 7 (בונוס) - פרופיילינג של הסתרת latency<a class="headerlink" href="#7-latency" title="Permanent link">&para;</a></h3>
-<p>נמדוד את המושגים בעולם האמיתי עם Nsight Compute.</p>
+<p>הערה לסביבות עבודה: <code>ncu</code> דורש הרשאות למוני חומרה (על מכונה מקומית ייתכן שצריך <code>sudo</code> או <code>NVreg_RestrictProfilingToAdminUsers=0</code>). ב-Google Colab החינמי <code>ncu</code> חסום (<code>ERR_NVGPUCTRPERM</code>) - שם אפשר למדוד את ההבדל בין <code>-maxrregcount=32</code> לברירת המחדל באמצעות <code>cudaEvent</code> ולבדוק אוגרים ו-spills דרך <code>nvcc -Xptxas -v</code>.</p>
 <ol>
-<li>הריצו את ה-kernel תחת ncu ובקשו את מדדי ה-occupancy וה-scheduler:<br />
-<code>ncu --set basic ./regpressure</code> (או <code>ncu --metrics sm__warps_active.avg.pct_of_peak_sustained_active,smsp__issue_active.avg.pct_of_peak_sustained_active ./regpressure</code>).</li>
-<li>אתרו את ה-Achieved Occupancy ואת ה-Issue Efficiency (אחוז המחזורים שבהם מתזמן הנפיק הוראה). רשמו אותם.</li>
-<li>קמפלו את <code>regpressure</code> פעם עם <code>-maxrregcount=32</code> ופעם בלי, והריצו את שניהם תחת ncu. השוו את ה-Achieved Occupancy. האם העלאת ה-occupancy שיפרה את ה-Issue Efficiency, או שה-spill קילקל את הרווח?</li>
-<li>הסתכלו בקטע Warp State Statistics (או במדד <code>smsp__average_warps_active</code>) וזהו את סיבת ה-stall השכיחה. האם היא זיכרון או תלות חשבון? קשרו לתרגיל 3.</li>
+<li>הריצו את <code>regpressure</code> תחת <code>ncu</code> ובדקו את מדדי התפוסה וההנפקה:</li>
 </ol>
-<p>רמז: <code>ncu</code> דורש הרשאות מוני חומרה (על מכונה מקומית עם GPU של NVIDIA ייתכן שתצטרכו <code>sudo</code> או הגדרת <code>NVreg_RestrictProfilingToAdminUsers=0</code>). ב-Google Colab החינמי <code>ncu</code> חסום (<code>ERR_NVGPUCTRPERM</code>) - שם אפשר למדוד את ההבדל בין ההרצות עם <code>-maxrregcount=32</code> ובלי באמצעות <code>cudaEvent</code> ולבדוק את מספר האוגרים ו-spills עם <code>nvcc -Xptxas -v</code>. שימו לב שהעלאת occupancy אינה תמיד משפרת ביצועים - אם היא באה במחיר spills או פחות ILP, ה-Issue Efficiency יכולה דווקא לרדת. זו בדיוק הסיבה שמדידה עדיפה על ניחוש, ונחזור לזה בפרק 8.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ncu<span class="w"> </span>--set<span class="w"> </span>basic<span class="w"> </span>./regpressure
+</code></pre></div>
+<p>או ישירות:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ncu<span class="w"> </span>--metrics<span class="w"> </span>sm__warps_active.avg.pct_of_peak_sustained_active,smsp__issue_active.avg.pct_of_peak_sustained_active<span class="w"> </span>./regpressure
+</code></pre></div>
+<ol>
+<li>רשמו את ה-Achieved Occupancy ואת ה-Issue Efficiency.</li>
+<li>השוו בין קומפילציה עם <code>-maxrregcount=32</code> לבין ברירת המחדל: האם העלייה ב-occupancy שיפרה את זמן הריצה ואת ה-Issue Efficiency, או שה-spills ביטלו את הרווח?</li>
+<li>בדקו ב-Warp State Statistics מה סיבת ה-stall הדומיננטית (זיכרון או תלות חשבון) וקשרו לתוצאה של תרגיל 3.</li>
+</ol>
 
 
 
@@ -3142,7 +3138,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:16:23 UTC">2026-12-04 16:16:23</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 21:32:05 UTC">2026-12-04 21:32:05</span>
   </span>
 
     
