@@ -28,7 +28,7 @@
         <link rel="alternate" type="application/rss+xml" title="הזנת RSS של תוכן מעודכן" href="../../../../feed_rss_updated.xml">
       
       <link rel="icon" href="../../../../favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2073,10 +2073,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#6-cutlass-3x-collectivebuilder" class="md-nav__link">
+  <a href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס) - סקירת CUTLASS 3.x עם CollectiveBuilder
+        תרגיל 6 (בונוס - לכרטיסי Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
       
     </span>
   </a>
@@ -2703,10 +2703,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#6-cutlass-3x-collectivebuilder" class="md-nav__link">
+  <a href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 6 (בונוס) - סקירת CUTLASS 3.x עם CollectiveBuilder
+        תרגיל 6 (בונוס - לכרטיסי Hopper H100 / sm_90a בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder
       
     </span>
   </a>
@@ -2856,14 +2856,15 @@
   <h1>6.3 - CUTLASS - בניית GEMM בתבניות - תרגול</h1>
 
 <h2 id="-cutlass-gemm">תרגול - CUTLASS - בניית GEMM בתבניות<a class="headerlink" href="#-cutlass-gemm" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS). תתחילו מהורדת ה-repo ובניית דוגמה, תאמתו נכונות מול cuBLAS, תכווננו את צורת ה-tile ותמדדו את ההשפעה, תמזגו epilogue של scale ו-ReLU ותאמתו שהמיזוג נכון, ולבסוף תשוו את שלושת העולמות: CUTLASS, cuBLAS, וה-kernel ה-tiled שכתבתם בעצמכם בפרויקט 3.5. עבדו לפי הסדר - כל תרגיל בונה על קודמו. הריצו הכל על GPU אמיתי; ה-H100 הוא כרטיס הייחוס, אבל כל תרגיל כאן ירוץ על כל GPU מ-Ampere ומעלה (Turing עם התאמות קטנות) - רק המספרים המוחלטים ישתנו. אם אין לכם כרטיס, השתמשו במכונת ענן עם GPU, כפי שראינו בשיעור 0.2 (שימו לב ש-T4 החינמי של Colab הוא Turing/sm_75, ותצטרכו להתאים את ה-InstructionShape).</p>
+<p>בתרגול הזה תבנו GEMM אמיתי מתבניות CUTLASS, תריצו אותו על Tensor Cores, ותרגישו על בשרכם את ההבדל בין "לקרוא ל-kernel" (cuBLAS) ל"לבנות kernel" (CUTLASS). תתחילו מהורדת ה-repo ובניית דוגמה, תאמתו נכונות מול cuBLAS, תכווננו את צורת ה-tile ותמדדו את ההשפעה, תמזגו epilogue של scale ו-ReLU ותאמתו שהמיזוג נכון, ולבסוף תשוו את שלושת העולמות: CUTLASS, cuBLAS, וה-kernel ה-tiled שכתבתם בעצמכם בפרויקט 3.5. עבדו לפי הסדר - כל תרגיל בונה על קודמו. הריצו הכל על GPU אמיתי; ה-H100 הוא כרטיס הייחוס, אבל כל תרגיל כאן ירוץ על כל GPU מ-Ampere ומעלה (Turing עם התאמות קטנות) - רק המספרים המוחלטים ישתנו. אם אין לכם כרטיס, השתמשו במכונת ענן עם GPU, כפי שראינו בשיעור 0.2 (שימו לב ש-T4 החינמי של Colab הוא Turing/sm_75, ותצטרכו להתאים את הארכיטקטורה ל-<code>arch::Sm75</code>, את <code>InstructionShape</code> ל-<code>&lt;16,8,8&gt;</code>, ואת מספר ה-stages ל-2).</p>
 <h3 id="_1">הכנה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>הורידו את CUTLASS ובנו את הפרופיילר ואת הדוגמאות. זו הכנה חד-פעמית שתשמש את כל התרגילים:</p>
+<p>הורידו את CUTLASS. מכיוון ש-CUTLASS היא ספריית header-only, לתרגילים 1 עד 5 מספיק רק לבצע <code>git clone</code> (אין חובה לבנות את <code>cutlass_profiler</code> אלא אם עושים את בונוס תרגיל 3.5; בניית הפרופיילר עם <code>-j$(nproc)</code> דורשת הרבה RAM ועלולה לקרוס מחוסר זיכרון ב-Colab, ולכן אם בונים אותה הגבילו ל-<code>-j2</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>git<span class="w"> </span>clone<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>https://github.com/NVIDIA/cutlass<span class="w"> </span>~/cutlass
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">CUTLASS</span><span class="o">=</span>~/cutlass
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">cd</span><span class="w"> </span><span class="nv">$CUTLASS</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>build
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>cmake<span class="w"> </span>..<span class="w"> </span>-DCUTLASS_NVCC_ARCHS<span class="o">=</span>90a<span class="w">          </span><span class="c1"># 90a = H100; use 80 for A100, 75 for T4</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>make<span class="w"> </span>cutlass_profiler<span class="w"> </span>-j<span class="k">$(</span>nproc<span class="k">)</span><span class="w">           </span><span class="c1"># takes a few minutes</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Optional (only needed for Exercise 3.5 bonus / Exercise 6; avoid full -j$(nproc) on low-RAM Colab):</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># cd $CUTLASS &amp;&amp; mkdir -p build &amp;&amp; cd build</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># cmake .. -DCUTLASS_NVCC_ARCHS=90a          # 90a = H100; use 80 for A100, 75 for T4</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># make cutlass_profiler -j2</span>
 </code></pre></div>
 <p>לאורך התרגול נקמפל קבצי <code>.cu</code> משלנו כך (CUTLASS היא header-only, אין לינקוג' אליה; רק ל-cuBLAS צריך ‎-lcublas):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>nvcc<span class="w"> </span>-O3<span class="w"> </span>-std<span class="o">=</span>c++17<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span><span class="se">\</span>
@@ -2897,7 +2898,7 @@
 </code></pre></div>
 <h3 id="1-gemm-device">תרגיל 1 - בניית GEMM ברמת ה-device והרצה<a class="headerlink" href="#1-gemm-device" title="Permanent link">&para;</a></h3>
 <ol>
-<li>צרו קובץ <code>cutlass_gemm.cu</code>. הגדירו טיפוס <code>Gemm</code> עם <code>cutlass::gemm::device::Gemm</code>, בטיפוסי FP16 לקלט (A שורות, B עמודות), פלט FP16 שורות, צבירת FP32, <code>OpClassTensorOp</code>, <code>arch::Sm80</code>, ThreadblockShape <code>&lt;128,128,32&gt;</code>, WarpShape <code>&lt;64,64,32&gt;</code>, InstructionShape <code>&lt;16,8,16&gt;</code>, epilogue <code>LinearCombination</code>, ו-3 stages (בדיוק כמו בהרצאה).</li>
+<li>צרו קובץ <code>cutlass_gemm.cu</code>. הגדירו טיפוס <code>Gemm</code> עם <code>cutlass::gemm::device::Gemm</code>, בטיפוסי FP16 לקלט (A שורות, B עמודות), פלט FP16 שורות, צבירת FP32, <code>OpClassTensorOp</code>, <code>arch::Sm80</code>, ThreadblockShape <code>&lt;128,128,32&gt;</code>, WarpShape <code>&lt;64,64,32&gt;</code>, InstructionShape <code>&lt;16,8,16&gt;</code>, epilogue <code>LinearCombination</code>, ו-3 stages (לכרטיס Colab T4 / Turing יש להחליף ל-<code>arch::Sm75</code>, <code>InstructionShape&lt;16,8,8&gt;</code>, ו-2 stages).</li>
 <li>בhost, הקצו <code>cutlass::HostTensor</code> ל-A, B, C, D בגודל 4096x4096. מלאו את A ו-B בערכים אקראיים קטנים (למשל בעזרת <code>cutlass::reference::host::TensorFillRandomUniform</code> או ידנית), וקראו ל-<code>sync_device()</code>.</li>
 <li>בנו <code>Gemm::Arguments</code> עם גודל הבעיה <code>{M,N,K}</code>, ה-<code>device_ref()</code> של כל טנזור, ו-<code>{alpha=1, beta=0}</code>. הריצו <code>gemm_op(args)</code> ועטפו ב-<code>CUTLASS_CHECK</code>.</li>
 <li>סנכרנו, קראו <code>D.sync_host()</code>, והדפיסו כמה יסודות מ-D כדי לוודא שהם אינם אפס או NaN.</li>
@@ -2939,7 +2940,7 @@
 <li>כתבו פסקה: באיזה מצב הייתם בוחרים בכל אחד מהשלושה בעבודה אמיתית?</li>
 </ol>
 <p>רמז: השוואה הוגנת דורשת אותו טיפוס נתונים ואותה צורה. ה-kernel שלכם מ-3.5 הוא ב-FP32 על CUDA Cores, ולכן השוו אותו ל-cuBLAS/CUTLASS ב-FP32 (שיא FP32 של H100 ≈ 67 TFLOPS, ראו 1.5), ובנפרד הראו כמה Tensor Cores ב-FP16 קופצים (שיא ≈ 990 TFLOPS, פי ~15). הפער בין ה-kernel שלכם ל-cuBLAS ב-FP32 מגלה כמה שווה הpipeline הרב-שלבי וה-double buffering שאין לכם.</p>
-<h3 id="6-cutlass-3x-collectivebuilder">תרגיל 6 (בונוס) - סקירת CUTLASS 3.x עם CollectiveBuilder<a class="headerlink" href="#6-cutlass-3x-collectivebuilder" title="Permanent link">&para;</a></h3>
+<h3 id="6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder">תרגיל 6 (בונוס - לכרטיסי Hopper H100 / <code>sm_90a</code> בלבד) - סקירת CUTLASS 3.x עם CollectiveBuilder<a class="headerlink" href="#6-hopper-h100-sm_90a-cutlass-3x-collectivebuilder" title="Permanent link">&para;</a></h3>
 <ol>
 <li>פתחו את הדוגמה <code>examples/48_hopper_warp_specialized_gemm</code> (או דומה) ב-repo של CUTLASS, וקמפלו אותה מתוך תיקיית ה-build (<code>make 48_hopper_warp_specialized_gemm</code>).</li>
 <li>אתרו בקוד את שלושת המרכיבים מההרצאה: את ה-<code>TileShape</code> וה-<code>ClusterShape</code> (מטיפוסי CuTe <code>Shape&lt;_128,_256,_64&gt;</code>), את ה-<code>CollectiveBuilder</code> שבונה את ה-mainloop, ואת בחירת ה-<code>KernelScheduleAuto</code>.</li>
@@ -2968,7 +2969,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:16:23 UTC">2026-12-04 16:16:23</span>
   </span>
 
     

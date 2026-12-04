@@ -28,7 +28,7 @@
         <link rel="alternate" type="application/rss+xml" title="הזנת RSS של תוכן מעודכן" href="../../../../feed_rss_updated.xml">
       
       <link rel="icon" href="../../../../favicon.ico">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2935,15 +2935,15 @@
 <p>רמז: ב-CFG כל צומת הוא בלוק בסיסי (רצף פקודות בלי קפיצה פנימה או החוצה באמצע), וכל קשת היא קפיצה אפשרית. בדיקת הגבולות <code>if (i &lt; n)</code> יוצרת פיצול: מסלול אחד ל-<code>EXIT</code> (כש-<code>i&gt;=n</code>), מסלול שני להמשך החישוב. ל-<code>saxpy</code> אין לולאות, ולכן ה-CFG שלו פשוט - בלי מעגלים (back-edges). את ה-<code>wgemm</code> וה-<code>activate</code> השוו כדי לראות CFG עשירים יותר.</p>
 <h3 id="5-sass-compute-capabilities">תרגיל 5 - השוואת SASS בין שתי compute capabilities<a class="headerlink" href="#5-sass-compute-capabilities" title="Permanent link">&para;</a></h3>
 <ol>
-<li>קמפלו את <code>saxpy</code> פעמיים - פעם ל-Volta (<code>sm_70</code>) ופעם ל-Hopper (<code>sm_90a</code>):<br />
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_70<span class="w">  </span>-cubin<span class="w"> </span>-o<span class="w"> </span>saxpy_sm70.cubin<span class="w"> </span>kernels.cu
+<li>קמפלו את <code>saxpy</code> פעמיים - פעם ל-Turing (<code>sm_75</code>, הארכיטקטורה המינימלית הנתמכת ב-CUDA 13.0+) ופעם ל-Hopper (<code>sm_90a</code>):<br />
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_75<span class="w">  </span>-cubin<span class="w"> </span>-o<span class="w"> </span>saxpy_sm75.cubin<span class="w"> </span>kernels.cu
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>nvcc<span class="w"> </span>-O2<span class="w"> </span>-arch<span class="o">=</span>sm_90a<span class="w"> </span>-cubin<span class="w"> </span>-o<span class="w"> </span>saxpy_sm90.cubin<span class="w"> </span>kernels.cu
 </code></pre></div></li>
-<li>פרקו את שתיהן (<code>cuobjdump --dump-sass saxpy_sm70.cubin</code> וכן ל-sm90) והעמידו את ה-<code>saxpy</code> זו מול זו.</li>
+<li>פרקו את שתיהן (<code>cuobjdump --dump-sass saxpy_sm75.cubin</code> וכן ל-sm90) והעמידו את ה-<code>saxpy</code> זו מול זו.</li>
 <li>אתרו לפחות שלושה הבדלים. שימו לב במיוחד ל: צורת טעינת ה-global (<code>LDG.E [R.64]</code> מול <code>LDG.E desc[UR..][R.64]</code>), לשימוש באוגרי <code>UR</code> (uniform), ולמספר הפקודות הכולל.</li>
 <li>הסבירו למה ה-SASS שונה בכלל, בעוד קוד ה-CUDA C++ זהה לחלוטין - וקשרו זאת להבחנה PTX מול SASS מ-4.1.</li>
 </ol>
-<p>רמז: מ-Hopper ואילך, טעינות global עוברות דרך <strong>מתאר זיכרון</strong> (memory descriptor) שיושב ב-Uniform Register, ולכן תראו <code>desc[UR4][...]</code> ב-sm_90a אבל לא ב-sm_70. המסלול האחיד (uniform datapath) בשל יותר בדורות החדשים. זה בדיוק העניין ש-SASS צמוד-ארכיטקטורה: אותו PTX (ואותו מקור) עובר JIT/compilation ל-SASS שונה לכל דור. אם רוצים לראות שה-PTX <strong>זהה</strong> בין הדורות, הריצו <code>cuobjdump --dump-ptx</code> על שתיהן והשוו.</p>
+<p>רמז: מ-Hopper ואילך, טעינות global עוברות דרך <strong>מתאר זיכרון</strong> (memory descriptor) שיושב ב-Uniform Register, ולכן תראו <code>desc[UR4][...]</code> ב-sm_90a אבל לא ב-sm_75. המסלול האחיד (uniform datapath) בשל יותר בדורות החדשים. זה בדיוק העניין ש-SASS צמוד-ארכיטקטורה: אותו PTX (ואותו מקור) עובר JIT/compilation ל-SASS שונה לכל דור. אם רוצים לראות שה-PTX <strong>זהה</strong> בין הדורות, הריצו <code>cuobjdump --dump-ptx</code> על שתיהן והשוו.</p>
 <h3 id="6-register-spilling">תרגיל 6 (בונוס) - לזהות register spilling<a class="headerlink" href="#6-register-spilling" title="Permanent link">&para;</a></h3>
 <ol>
 <li>כתבו kernel "רעב לאוגרים": לולאה שמחזיקה הרבה משתנים חיים בו-זמנית, למשל 40 מצברים (<code>float acc0..acc39</code>) שכולם מתעדכנים בכל איטרציה. קמפלו עם <code>nvcc -arch=sm_90a -Xptxas -v -cubin -o spill.cubin spill.cu</code> וקראו את שורות ה-<code>ptxas info</code> - כמה registers ל-thread? האם דווח <code>bytes spill stores/loads</code>?</li>
@@ -2971,7 +2971,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:16:23 UTC">2026-12-04 16:16:23</span>
   </span>
 
     
