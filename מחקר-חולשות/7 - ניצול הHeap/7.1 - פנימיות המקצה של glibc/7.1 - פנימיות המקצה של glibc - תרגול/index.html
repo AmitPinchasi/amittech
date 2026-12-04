@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה לא נתקוף כלום. המטרה היחידה היא לפתח אינטואיציה על מה שקורה בערמה כשמקצים ומשחררים נתחים. אתם תריצו תוכנית קטנה תחת pwndbg ותצפו בעיניים איך...">
+        <meta name="description" content="להיכרות מעשית עם מבנה ה-chunks, רשימות tcache, fastbins ו-unsorted bin במעבדות קיימות:">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
-        <link rel="next" href="../7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/">
+        <link rel="next" href="../../7.2%20-%20%D7%A9%D7%99%D7%9E%D7%95%D7%A9%20%D7%9C%D7%90%D7%97%D7%A8%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8/7.2%20-%20%D7%A9%D7%99%D7%9E%D7%95%D7%A9%20%D7%9C%D7%90%D7%97%D7%A8%20%D7%A9%D7%97%D7%A8%D7%95%D7%A8%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
         
@@ -32,7 +32,7 @@
     
     
       
-        <title>7.1 - פנימיות המקצה של glibc - תרגול - עמית טק</title>
+        <title>תרגול - פנימיות מקצה הזיכרון של glibc - עמית טק</title>
       
     
     
@@ -119,7 +119,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "7.1 - \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05d4\u05de\u05e7\u05e6\u05d4 \u05e9\u05dc glibc - \u05ea\u05e8\u05d2\u05d5\u05dc",
+            "name": "\u05ea\u05e8\u05d2\u05d5\u05dc - \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05de\u05e7\u05e6\u05d4 \u05d4\u05d6\u05d9\u05db\u05e8\u05d5\u05df \u05e9\u05dc glibc",
             "item": "https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/"
           }
         ]
@@ -215,16 +215,16 @@
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="7.1 - פנימיות המקצה של glibc - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה לא נתקוף כלום. המטרה היחידה היא לפתח אינטואיציה על מה שקורה בערמה כשמקצים ומשחררים נתחים. אתם תריצו תוכנית קטנה תחת pwndbg ותצפו בעיניים איך..." />
+<meta property="og:title" content="תרגול - פנימיות מקצה הזיכרון של glibc - עמית טק" />
+<meta property="og:description" content="להיכרות מעשית עם מבנה ה-chunks, רשימות tcache, fastbins ו-unsorted bin במעבדות קיימות:" />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="7.1 - פנימיות המקצה של glibc - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה לא נתקוף כלום. המטרה היחידה היא לפתח אינטואיציה על מה שקורה בערמה כשמקצים ומשחררים נתחים. אתם תריצו תוכנית קטנה תחת pwndbg ותצפו בעיניים איך..." />
+<meta property="twitter:title" content="תרגול - פנימיות מקצה הזיכרון של glibc - עמית טק" />
+<meta property="twitter:description" content="להיכרות מעשית עם מבנה ה-chunks, רשימות tcache, fastbins ו-unsorted bin במעבדות קיימות:" />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/7%20-%20%D7%A0%D7%99%D7%A6%D7%95%D7%9C%20%D7%94Heap/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc/7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -271,7 +271,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              7.1 - פנימיות המקצה של glibc - תרגול
+              תרגול - פנימיות מקצה הזיכרון של glibc
             
           </span>
         </div>
@@ -1739,8 +1739,6 @@
       
         
       
-        
-      
     
     
     
@@ -1827,6 +1825,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -1835,7 +1835,7 @@
   <span class="md-ellipsis">
     
   
-    7.1 - פנימיות המקצה של glibc - תרגול
+    תרגול - פנימיות מקצה הזיכרון של glibc
   
 
     
@@ -1853,7 +1853,7 @@
   <span class="md-ellipsis">
     
   
-    7.1 - פנימיות המקצה של glibc - תרגול
+    תרגול - פנימיות מקצה הזיכרון של glibc
   
 
     
@@ -1869,6 +1869,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -1877,85 +1879,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-glibc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגול - פנימיות המקצה של glibc
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="תרגול - פנימיות המקצה של glibc">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הכנת הסביבה
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#1-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 1 - צילום הערמה אחרי הקצאה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-tcache-fastbin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - מילוי ה-tcache וזליגה ל-fastbin
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-unsorted-bin-leak-libc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - ה-unsorted bin וleak libc
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-top-chunk" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 (אתגר) - איחוד לתוך ה-top chunk
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מה למדתם
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1963,34 +1893,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../7.1%20-%20%D7%A4%D7%A0%D7%99%D7%9E%D7%99%D7%95%D7%AA%20%D7%94%D7%9E%D7%A7%D7%A6%D7%94%20%D7%A9%D7%9C%20glibc%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    7.1 - פנימיות המקצה של glibc - פתרון
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2012,8 +1914,6 @@
   
     
     
-      
-        
       
         
       
@@ -2077,8 +1977,6 @@
       
         
       
-        
-      
     
     
     
@@ -2132,8 +2030,6 @@
   
     
     
-      
-        
       
         
       
@@ -2197,8 +2093,6 @@
       
         
       
-        
-      
     
     
     
@@ -2252,8 +2146,6 @@
   
     
     
-      
-        
       
         
       
@@ -2878,6 +2770,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -2886,85 +2780,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-glibc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגול - פנימיות המקצה של glibc
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="תרגול - פנימיות המקצה של glibc">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        הכנת הסביבה
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#1-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 1 - צילום הערמה אחרי הקצאה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-tcache-fastbin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - מילוי ה-tcache וזליגה ל-fastbin
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-unsorted-bin-leak-libc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - ה-unsorted bin וleak libc
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-top-chunk" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 (אתגר) - איחוד לתוך ה-top chunk
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        מה למדתם
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3103,94 +2925,15 @@
 
 
 
-  <h1>7.1 - פנימיות המקצה של glibc - תרגול</h1>
-
-<h2 id="-glibc">תרגול - פנימיות המקצה של glibc<a class="headerlink" href="#-glibc" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה לא נתקוף כלום. המטרה היחידה היא <strong>לפתח אינטואיציה</strong> על מה שקורה בערמה כשמקצים ומשחררים נתחים. אתם תריצו תוכנית קטנה תחת pwndbg ותצפו בעיניים איך נתחים נוחתים ב-tcache, ב-fastbin, וב-unsorted bin. זה תרגול הכנה - השליטה בו תחסוך לכם שעות של תסכול בשיעורים הבאים.</p>
-<h3 id="_1">הכנת הסביבה<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h3>
-<p>צרו קובץ <code>heap_lab.c</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="cm">/* heap_lab.c */</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">chunks</span><span class="p">[</span><span class="mi">16</span><span class="p">];</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="cm">/* group A: small chunks of tcache/fast size */</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">        </span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mh">0x18</span><span class="p">);</span><span class="w">       </span><span class="cm">/* each one -&gt; chunk 0x20 */</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="cm">/* group B: chunk too big for tcache, with a guard that separates it from top */</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">big</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mh">0x500</span><span class="p">);</span><span class="w">        </span><span class="cm">/* -&gt; chunk 0x510 */</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">guard</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mh">0x18</span><span class="p">);</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="cm">/* mark the chunks so they're easy to identify in memory */</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">        </span><span class="n">memset</span><span class="p">(</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="sc">'A'</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="mh">0x18</span><span class="p">);</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">big</span><span class="p">,</span><span class="w"> </span><span class="sc">'Z'</span><span class="p">,</span><span class="w"> </span><span class="mh">0x18</span><span class="p">);</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="n">puts</span><span class="p">(</span><span class="s">"allocated"</span><span class="p">);</span><span class="w">                  </span><span class="cm">/* breakpoint 1 */</span>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">    </span><span class="cm">/* free the 9 small ones one after another */</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">9</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">        </span><span class="n">free</span><span class="p">(</span><span class="n">chunks</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">big</span><span class="p">);</span><span class="w">                          </span><span class="cm">/* -&gt; unsorted bin */</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">    </span><span class="n">puts</span><span class="p">(</span><span class="s">"freed"</span><span class="p">);</span><span class="w">                      </span><span class="cm">/* breakpoint 2 */</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)(</span><span class="kt">long</span><span class="p">)</span><span class="n">guard</span><span class="p">;</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="p">}</span>
-</code></pre></div>
-<p>הידור והרצה:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gcc<span class="w"> </span>heap_lab.c<span class="w"> </span>-o<span class="w"> </span>heap_lab<span class="w"> </span>-no-pie
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>gdb<span class="w"> </span>./heap_lab
-</code></pre></div>
-<p>ודאו ש-pwndbg מותקן (הפקודות <code>heap</code>, <code>bins</code>, <code>vis_heap_chunks</code> צריכות להיות זמינות). בדקו גם את גרסת ה-glibc שלכם:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>ldd<span class="w"> </span>--version<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-1
-</code></pre></div>
-<p>זכרו: <code>malloc(0x18)</code> נותן נתח <code>0x20</code>, וה-tcache של גודל זה מחזיק לכל היותר <strong>7</strong> נתחים.</p>
-<h3 id="1-">תרגיל 1 - צילום הערמה אחרי הקצאה<a class="headerlink" href="#1-" title="Permanent link">&para;</a></h3>
-<p>שימו breakpoint על <code>puts</code> ורוצו עד ה"allocated". עכשיו הסתכלו על מבנה הערמה <strong>לפני</strong> ששחררנו משהו.</p>
-<ul>
-<li>הריצו <code>heap</code> והביטו ברשימת הנתחים. כמה נתחים אתם רואים? באיזה סדר פיזי הם מסודרים?</li>
-<li>מצאו את הנתח הגדול (<code>big</code>). מה הגודל שלו בשדה ה-<code>size</code>, ומה הערך של הדגל PREV_INUSE שלו?</li>
-<li>הריצו <code>vis_heap_chunks</code> והשוו את מה שאתם רואים ל-<code>heap</code>.</li>
-</ul>
-<p>רמז: הכתובת שהתוכנית מחזיקה (<code>mem</code>) היא 0x10 בתים אחרי תחילת ה-<code>chunk</code>. ב-<code>vis_heap_chunks</code> תחילת כל שורה היא תחילת ה-<code>chunk</code>, לא ה-<code>mem</code>.</p>
-<p>רמז: הגודל שתראו יהיה <code>0x21</code> ולא <code>0x20</code>. למה? חזרו להסבר על שלושת הדגלים.</p>
-<p><strong>שאלה לתשובה בכתב</strong>: כמה בתים בסך הכל תפס <code>malloc(0x18)</code> בערמה, ולמה זה לא 0x18?</p>
-<h3 id="2-tcache-fastbin">תרגיל 2 - מילוי ה-tcache וזליגה ל-fastbin<a class="headerlink" href="#2-tcache-fastbin" title="Permanent link">&para;</a></h3>
-<p>עכשיו המשיכו עד ה-breakpoint השני (אחרי כל ה-free-ים). כאן קורה הדבר המעניין.</p>
-<ul>
-<li>הריצו <code>bins</code>. חלקו את מבטכם לשניים: מה יש ב-<code>tcachebins</code> ומה יש ב-<code>fastbins</code> של גודל <code>0x20</code>?</li>
-<li>ספרו: כמה נתחים בכל אחד מהם? האם המספרים מסתדרים עם מה שאתם יודעים על גבול ה-7 של ה-tcache?</li>
-<li>הסתכלו על <strong>הסדר</strong> של הנתחים בתוך ה-tcache. הנתח הראשון ברשימה - הוא ששוחרר ראשון או אחרון?</li>
-</ul>
-<p>רמז: שחררנו 9 נתחים בגודל <code>0x20</code>. ה-tcache מחזיק 7. חשבו מה קורה לשניים הנוספים.</p>
-<p>רמז: הרשימות האלה מתנהגות LIFO. עקבו אחרי ה-<code>fd</code> של הנתח הראשון בכל רשימה עם <code>malloc_chunk &lt;addr&gt;</code> וראו לאן הוא מצביע.</p>
-<p><strong>שאלה לתשובה בכתב</strong>: איזה מהנתחים המקוריים (<code>chunks[i]</code>) נמצא בראש ה-tcache, ואיזה נמצא ב-fastbin? הסבירו לפי סדר ה-free.</p>
-<h3 id="3-unsorted-bin-leak-libc">תרגיל 3 - ה-unsorted bin וleak libc<a class="headerlink" href="#3-unsorted-bin-leak-libc" title="Permanent link">&para;</a></h3>
-<p>הנתח הגדול (<code>big</code>) לא נכנס ל-tcache כי הוא גדול מ-<code>0x410</code>, וגם לא ל-fastbin. הוא נחת ב-unsorted bin.</p>
-<ul>
-<li>ב-<code>bins</code>, מצאו את שורת ה-<code>unsortedbin</code>. מה הכתובת שאליה מצביע ה-<code>fd</code> של <code>big</code>?</li>
-<li>הריצו <code>malloc_chunk</code> על הכתובת של <code>big</code> והסתכלו על <code>fd</code> ו-<code>bk</code>. מה מיוחד בכתובת הזו לעומת המצביעים ב-tcache?</li>
-<li>ודאו: הכתובת נראית כמו כתובת ב-libc (טווח גבוה, <code>0x7f...</code>), ולא כמו כתובת בערמה (<code>0x55...</code>).</li>
-</ul>
-<p>רמז: נתח יחיד ב-unsorted bin משרשר את עצמו בחזרה ל-<code>main_arena</code>, שיושבת בתוך libc. חפשו את הביטוי <code>main_arena</code> בפלט של pwndbg.</p>
-<p>רמז: כדי לאמת שזו אכן libc, הריצו <code>vmmap</code> וראו לאיזה אזור זיכרון הכתובת שייכת.</p>
-<p><strong>שאלה לתשובה בכתב</strong>: אם הייתם יכולים לקרוא את 8 הבתים האלה מהזיכרון של התוכנית (למשל דרך חולשת use-after-free), איך זה היה עוזר לכם לעקוף ASLR? כתבו את הרעיון בשתי שורות.</p>
-<h3 id="4-top-chunk">תרגיל 4 (אתגר) - איחוד לתוך ה-top chunk<a class="headerlink" href="#4-top-chunk" title="Permanent link">&para;</a></h3>
-<p>שנו את התוכנית: הסירו את השורה של <code>guard</code> (הנתח שהפריד את <code>big</code> מ-top chunk). הדרו מחדש והריצו שוב עד אחרי <code>free(big)</code>.</p>
-<ul>
-<li>הריצו <code>bins</code>. האם <code>big</code> עדיין ב-unsorted bin?</li>
-<li>הסתכלו על ה-top chunk (<code>top_chunk</code> או בסוף פלט <code>heap</code>). מה הגודל שלו עכשיו לעומת קודם?</li>
-</ul>
-<p>רמז: נתח שגובל ב-top chunk לא נכנס לאף פח כשמשחררים אותו.</p>
-<p><strong>שאלה לתשובה בכתב</strong>: הסבירו במשפט אחד למה השומר <code>guard</code> היה נחוץ בתרגילים הקודמים כדי לראות את <code>big</code> ב-unsorted bin.</p>
-<h3 id="_2">מה למדתם<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
-<p>אם עניתם על ארבעת התרגילים, יש לכם עכשיו מודל מנטלי חי של המקצה: אתם יודעים לזהות נתח בזיכרון, לקרוא את הדגלים שלו, ולחזות לאיזה פח הוא ילך כשישוחרר. הפתרון המלא נמצא בקובץ הפתרון - אבל נסו קודם לבד. ההפרש בין "קראתי על tcache" ל"ראיתי נתח נוחת ב-tcache" הוא כל ההבדל.</p>
+<h1 id="-glibc">תרגול - פנימיות מקצה הזיכרון של glibc<a class="headerlink" href="#-glibc" title="Permanent link">&para;</a></h1>
+<p>להיכרות מעשית עם מבנה ה-chunks, רשימות tcache, fastbins ו-unsorted bin במעבדות קיימות:</p>
+<h2 id="_1">אתגרים מומלצים לתרגול<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<ol>
+<li><a href="https://github.com/shellphish/how2heap">how2heap (Shellphish)</a></li>
+<li>עברו על דוגמאות first_fit ו-fastbin_dup וצפו במצב ה-heap בעזרת pwndbg.</li>
+<li><a href="https://pwn.college/program-security/dynamic-allocator-misuse/">pwn.college - Dynamic Allocator Misuse</a></li>
+<li>השלבים הראשונים במודול מתרגלים בדיקה וניתוח של הקצאות ושחרורי זיכרון.</li>
+</ol>
 
 
 
@@ -3211,7 +2954,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:57:35 UTC">2026-12-04 16:57:35</span>
   </span>
 
     

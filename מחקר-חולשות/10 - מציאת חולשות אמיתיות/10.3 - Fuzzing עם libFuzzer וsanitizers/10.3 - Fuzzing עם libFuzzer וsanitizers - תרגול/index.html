@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה תכתבו harness של libFuzzer לספרייה קטנה, תבנו אותה עם AddressSanitizer, ותנו ל-fuzzer למצוא בשבילכם overflow heap אמיתית - בלי לקרוא את הקוד...">
+        <meta name="description" content="לתרגול כתיבת fuzz target עם libFuzzer ושילוב AddressSanitizer ו-UndefinedBehaviorSanitizer בפרויקטי קוד פתוח:">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
-        <link rel="next" href="../10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/">
+        <link rel="next" href="../../10.4%20-%20%D7%A0%D7%99%D7%AA%D7%95%D7%97%20CVE%20%D7%95-n-day/10.4%20-%20%D7%A0%D7%99%D7%AA%D7%95%D7%97%20CVE%20%D7%95-n-day%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
         
@@ -32,7 +32,7 @@
     
     
       
-        <title>10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול - עמית טק</title>
+        <title>תרגול - libFuzzer ו-Sanitizers (ASan / UBSan) - עמית טק</title>
       
     
     
@@ -119,7 +119,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "10.3 - Fuzzing \u05e2\u05dd libFuzzer \u05d5sanitizers - \u05ea\u05e8\u05d2\u05d5\u05dc",
+            "name": "\u05ea\u05e8\u05d2\u05d5\u05dc - libFuzzer \u05d5-Sanitizers (ASan / UBSan)",
             "item": "https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/10%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA%20%D7%90%D7%9E%D7%99%D7%AA%D7%99%D7%95%D7%AA/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/"
           }
         ]
@@ -215,16 +215,16 @@
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה תכתבו harness של libFuzzer לספרייה קטנה, תבנו אותה עם AddressSanitizer, ותנו ל-fuzzer למצוא בשבילכם overflow heap אמיתית - בלי לקרוא את הקוד..." />
+<meta property="og:title" content="תרגול - libFuzzer ו-Sanitizers (ASan / UBSan) - עמית טק" />
+<meta property="og:description" content="לתרגול כתיבת fuzz target עם libFuzzer ושילוב AddressSanitizer ו-UndefinedBehaviorSanitizer בפרויקטי קוד פתוח:" />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/10%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA%20%D7%90%D7%9E%D7%99%D7%AA%D7%99%D7%95%D7%AA/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/10%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA%20%D7%90%D7%9E%D7%99%D7%AA%D7%99%D7%95%D7%AA/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה תכתבו harness של libFuzzer לספרייה קטנה, תבנו אותה עם AddressSanitizer, ותנו ל-fuzzer למצוא בשבילכם overflow heap אמיתית - בלי לקרוא את הקוד..." />
+<meta property="twitter:title" content="תרגול - libFuzzer ו-Sanitizers (ASan / UBSan) - עמית טק" />
+<meta property="twitter:description" content="לתרגול כתיבת fuzz target עם libFuzzer ושילוב AddressSanitizer ו-UndefinedBehaviorSanitizer בפרויקטי קוד פתוח:" />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/10%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA%20%D7%90%D7%9E%D7%99%D7%AA%D7%99%D7%95%D7%AA/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers/10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -238,7 +238,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#-fuzzing-libfuzzer-sanitizers" class="md-skip">
+        <a href="#-libfuzzer-sanitizers-asan-ubsan" class="md-skip">
           לדלג לתוכן
         </a>
       
@@ -271,7 +271,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול
+              תרגול - libFuzzer ו-Sanitizers (ASan / UBSan)
             
           </span>
         </div>
@@ -1955,8 +1955,6 @@
       
         
       
-        
-      
     
     
     
@@ -2010,8 +2008,6 @@
   
     
     
-      
-        
       
         
       
@@ -2072,8 +2068,6 @@
   
     
     
-      
-        
       
         
       
@@ -2165,6 +2159,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -2173,7 +2169,7 @@
   <span class="md-ellipsis">
     
   
-    10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול
+    תרגול - libFuzzer ו-Sanitizers (ASan / UBSan)
   
 
     
@@ -2191,7 +2187,7 @@
   <span class="md-ellipsis">
     
   
-    10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול
+    תרגול - libFuzzer ו-Sanitizers (ASan / UBSan)
   
 
     
@@ -2207,6 +2203,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -2215,96 +2213,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-fuzzing-libfuzzer-sanitizers" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגול - Fuzzing עם libFuzzer וsanitizers
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="תרגול - Fuzzing עם libFuzzer וsanitizers">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-vulnerable" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הכנה - הספרייה הvulnerable
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#1-harness" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 1 - כתיבת ה-harness
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-asan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - בנייה עם ASan
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - קורפוס זרע והרצה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 - קריאת הדוח ואיתור השורה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 5 - שחזור ומזעור
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-ubsan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 6 (בונוס) - הוספת UBSan ומילון
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2312,34 +2227,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../10.3%20-%20Fuzzing%20%D7%A2%D7%9D%20libFuzzer%20%D7%95sanitizers%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    10.3 - Fuzzing עם libFuzzer וsanitizers - פתרון
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2361,8 +2248,6 @@
   
     
     
-      
-        
       
         
       
@@ -2421,8 +2306,6 @@
   
     
     
-      
-        
       
         
       
@@ -2885,6 +2768,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -2893,96 +2778,13 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-fuzzing-libfuzzer-sanitizers" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגול - Fuzzing עם libFuzzer וsanitizers
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="תרגול - Fuzzing עם libFuzzer וsanitizers">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-vulnerable" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הכנה - הספרייה הvulnerable
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#1-harness" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 1 - כתיבת ה-harness
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-asan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - בנייה עם ASan
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - קורפוס זרע והרצה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 - קריאת הדוח ואיתור השורה
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 5 - שחזור ומזעור
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#6-ubsan" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 6 (בונוס) - הוספת UBSan ומילון
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3121,103 +2923,15 @@
 
 
 
-  <h1>10.3 - Fuzzing עם libFuzzer וsanitizers - תרגול</h1>
-
-<h2 id="-fuzzing-libfuzzer-sanitizers">תרגול - Fuzzing עם libFuzzer וsanitizers<a class="headerlink" href="#-fuzzing-libfuzzer-sanitizers" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה תכתבו harness של libFuzzer לספרייה קטנה, תבנו אותה עם AddressSanitizer, ותנו ל-fuzzer למצוא בשבילכם overflow heap אמיתית - בלי לקרוא את הקוד ולחפש את הבאג ביד. אחר כך תלמדו לקרוא את דוח הקריסה, לשחזר אותו, ולמזער אותו. עבדו לפי הסדר; כל תרגיל בונה על הקודם.</p>
-<p>הדרישה היחידה לסביבה היא clang בגרסה סבירה (שיש בה libFuzzer, כלומר גרסה 6 ומעלה). בדקו:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>clang<span class="w"> </span>--version
-</code></pre></div>
-<h3 id="-vulnerable">הכנה - הספרייה הvulnerable<a class="headerlink" href="#-vulnerable" title="Permanent link">&para;</a></h3>
-<p>צרו את הקבצים הבאים. זו ספריית ניתוח (parser) לformat בינארי זעיר בשם TinyParse. הformat:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>bytes 0..3 : magic number - the characters "TP01"
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>byte 4      : number of records n
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>then n records, each one: [byte type][byte len][len bytes value]
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1">// tinyparse.h</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="cp">#ifndef TINYPARSE_H</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="cp">#define TINYPARSE_H</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdint.h&gt;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stddef.h&gt;</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kt">int</span><span class="w"> </span><span class="nf">tp_parse</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">);</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="cp">#endif</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1">// tinyparse.c</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">"tinyparse.h"</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="kt">int</span><span class="w"> </span><span class="nf">tp_parse</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="o">*</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">5</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">memcmp</span><span class="p">(</span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="s">"TP01"</span><span class="p">,</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w">   </span><span class="c1">// the magic gate</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">off</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">off</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="p">];</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">        </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">len</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">];</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">        </span><span class="n">off</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="mi">2</span><span class="p">;</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">off</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w">           </span><span class="c1">// don't read beyond the input</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">type</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mh">0x02</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                        </span><span class="c1">// "name" record</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">            </span><span class="kt">char</span><span class="w"> </span><span class="o">*</span><span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">malloc</span><span class="p">(</span><span class="mi">16</span><span class="p">);</span><span class="w">               </span><span class="c1">// fixed buffer of 16 bytes</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">            </span><span class="n">memcpy</span><span class="p">(</span><span class="n">name</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">off</span><span class="p">,</span><span class="w"> </span><span class="n">len</span><span class="p">);</span><span class="w">         </span><span class="c1">// copy len bytes into it</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">            </span><span class="n">free</span><span class="p">(</span><span class="n">name</span><span class="p">);</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">        </span><span class="n">off</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">len</span><span class="p">;</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="p">}</span>
-</code></pre></div>
-<p>שימו לב: הספרייה נזהרת לא לקרוא מעבר לקלט (<code>off + len &gt; size</code>). הבאג הוא במקום אחר, ותמצאו אותו עם ה-fuzzer. אל תנתחו אותו ידנית עדיין - המטרה של התרגול היא לתת לכלי לעבוד.</p>
-<h3 id="1-harness">תרגיל 1 - כתיבת ה-harness<a class="headerlink" href="#1-harness" title="Permanent link">&para;</a></h3>
-<p>כתבו קובץ <code>harness.c</code> עם הפונקציה <code>LLVMFuzzerTestOneInput</code> שמעבירה את הקלט ל-<code>tp_parse</code>.</p>
+<h1 id="-libfuzzer-sanitizers-asan-ubsan">תרגול - libFuzzer ו-Sanitizers (ASan / UBSan)<a class="headerlink" href="#-libfuzzer-sanitizers-asan-ubsan" title="Permanent link">&para;</a></h1>
+<p>לתרגול כתיבת fuzz target עם libFuzzer ושילוב AddressSanitizer ו-UndefinedBehaviorSanitizer בפרויקטי קוד פתוח:</p>
+<h2 id="_1">אתגרים מומלצים לתרגול<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
-<li>כללו את <code>tinyparse.h</code>.</li>
-<li>ממשו את <code>LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)</code> שקוראת ל-<code>tp_parse(data, size)</code> ומחזירה 0.</li>
-<li>ודאו שהפונקציה לא נוגעת ב-<code>data</code> מעבר ל-<code>size</code> ולא שומרת מצב גלובלי.</li>
+<li><a href="https://google.github.io/oss-fuzz/">Google OSS-Fuzz - מדריך פרויקטים חדשים</a></li>
+<li>בחרו פרויקט קוד פתוח קטן ב-C/C++, בחנו כיצד מוגדרים בו fuzz targets ו-sanitizers, והריצו הרצת בדיקה מקומית עם ASan.</li>
+<li><a href="https://github.com/AFLplusplus/AFLplusplus">AFL++ - שילוב Sanitizers</a></li>
+<li>תרגלו הידור עם ASan/UBSan וניתוח דוחות שגיאת זיכרון אמיתיים.</li>
 </ol>
-<p>רמז: ה-harness כאן הוא בן שלוש שורות תוכן. אל תסבכו אותו; כל העבודה נעשית בתוך <code>tp_parse</code>.</p>
-<h3 id="2-asan">תרגיל 2 - בנייה עם ASan<a class="headerlink" href="#2-asan" title="Permanent link">&para;</a></h3>
-<p>בנו את המטרה עם libFuzzer ו-AddressSanitizer.</p>
-<ol>
-<li>הידרו את <code>harness.c</code> ואת <code>tinyparse.c</code> יחד עם clang ובדגל שמפעיל את libFuzzer ואת ASan.</li>
-<li>אל תשכחו את <code>-g</code> (לסמלי ניפוי) ואת <code>-O1</code>.</li>
-<li>ודאו שנוצר בינארי הרצה בשם <code>fuzz_tp</code>.</li>
-</ol>
-<p>רמז: הדגל המרכזי הוא <code>-fsanitize=fuzzer,address</code>. פקודה בסגנון <code>clang -g -O1 -fsanitize=fuzzer,address -o fuzz_tp harness.c tinyparse.c</code>.</p>
-<h3 id="3-">תרגיל 3 - קורפוס זרע והרצה<a class="headerlink" href="#3-" title="Permanent link">&para;</a></h3>
-<p>בלי זרע, ה-fuzzer יבזבז זמן רק כדי לעבור את שער ה-magic. תנו לו התחלה.</p>
-<ol>
-<li>צרו תיקיית <code>corpus/</code> וקובץ זרע אחד שהוא קלט תקין: התווים <code>TP01</code>, ואז בית אחד עם ערך <code>1</code> (רשומה אחת), ואז רשומה קצרה ותקינה מסוג <code>0x02</code> עם ערך קצר (למשל אורך 3).</li>
-<li>הריצו <code>./fuzz_tp corpus/</code>.</li>
-<li>צפו בשדות <code>cov</code> ו-<code>exec/s</code>. תוך שניות בודדות אמורה להופיע קריסה.</li>
-</ol>
-<p>רמז: אפשר לייצר את הזרע מ-python: משהו כמו <code>open('corpus/seed','wb').write(b'TP01' + bytes([1]) + bytes([0x02, 3]) + b'abc')</code>. הזרע עוזר ל-fuzzer להבין שאחרי ה-magic יש מבנה של רשומות, ומשם הוא ילמד להגדיל את שדה ה-len.</p>
-<h3 id="4-">תרגיל 4 - קריאת הדוח ואיתור השורה<a class="headerlink" href="#4-" title="Permanent link">&para;</a></h3>
-<p>עצרו על הדוח שהתקבל ופענחו אותו.</p>
-<ol>
-<li>איזה סוג באג ASan מדווח? (רמז: זו לא UAF).</li>
-<li>האם זו כתיבה (WRITE) או קריאה (READ), ובאיזה גודל?</li>
-<li>באיזו שורה בקובץ <code>tinyparse.c</code> נמצאת הפעולה הפוגעת, ובאיזו שורה הוקצה הbuffer שנדרס? מצאו את שתי השורות במחסנית הקריאות.</li>
-<li>מה גודל האזור שנדרס לפי השורה <code>... region</code>?</li>
-</ol>
-<p>רמז: דלגו על מסגרת ה-<code>memcpy</code> העליונה (זה מיירט של ASan) והסתכלו על המסגרת הבאה. השורה <code>located ... bytes to the right of 16-byte region</code> מקשרת ישירות ל-<code>malloc(16)</code>.</p>
-<h3 id="5-">תרגיל 5 - שחזור ומזעור<a class="headerlink" href="#5-" title="Permanent link">&para;</a></h3>
-<p>הפכו את הקריסה לדבר יציב שאפשר לחקור.</p>
-<ol>
-<li>שחזרו את הקריסה על ידי הרצת הבינארי עם קובץ ה-<code>crash-*</code> כארגומנט.</li>
-<li>מזערו את הקלט המפיל למינימום עם <code>-minimize_crash=1</code>.</li>
-<li>הסתכלו בקלט הממוזער (למשל עם <code>xxd</code>). מהו הבית שמגדיר את האורך שגורם לoverflow, ומה ערכו המינימלי כדי לחרוג מ-16?</li>
-</ol>
-<p>רמז: הפקודה למזעור היא <code>./fuzz_tp -minimize_crash=1 crash-&lt;hash&gt;</code>. הקלט הממוזער אמור להישאר <code>TP01</code>, בית ספירה, בית type ששווה <code>0x02</code>, בית len שגדול מ-16, ואז מספיק בתים כדי שהבדיקה <code>off + len &gt; size</code> תעבור.</p>
-<h3 id="6-ubsan">תרגיל 6 (בונוס) - הוספת UBSan ומילון<a class="headerlink" href="#6-ubsan" title="Permanent link">&para;</a></h3>
-<p>חדדו את ההגדרה.</p>
-<ol>
-<li>בנו מחדש עם UBSan בנוסף ל-ASan, ועם הדגל שהופך שגיאות סניטייזר לקריסה. הריצו שוב.</li>
-<li>צרו מילון (dictionary) שמכיל את מחרוזת ה-magic, והריצו עם <code>-dict=</code>. הריצו פעם אחת גם בלי קורפוס זרע ובלי מילון, ופעם עם המילון, והשוו כמה מהר נמצא הבאג.</li>
-<li>חשבו: למה מילון או פרופיל ערכים (<code>-use_value_profile=1</code>) עוזרים כל כך לעבור את שער ה-<code>memcmp(data, "TP01", 4)</code>?</li>
-</ol>
-<p>רמז: הדגל להפיכת שגיאות לקריסה הוא <code>-fno-sanitize-recover=all</code>. קובץ מילון הוא שורות בסגנון <code>magic="TP01"</code>. בלי עזרה, לנחש 4 בתים מדויקים זה 1 מתוך כ-4 מיליארד; המילון או פרופיל הערכים מפרקים את המחסום הזה כמעט לחלוטין.</p>
 
 
 
@@ -3238,7 +2952,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="12 ביולי 2026 06:44:04 UTC">2026-07-12 06:44:04</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:57:35 UTC">2026-12-04 16:57:35</span>
   </span>
 
     

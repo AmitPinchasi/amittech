@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="בתרגול הזה ניקח בינארי vulnerable אחד ונמצא את ה-offset עד הreturn address (RIP) בשלוש שיטות עצמאיות: עם cyclic תחת gdb, מתוך core dump, ובחישוב ידני...">
+        <meta name="description" content="לתרגול מציאת offset מדויק ב-GDB וב-pwntools (עם תבניות cyclic) על בינאריים אמיתיים:">
       
       
         <meta name="author" content="עמית פנחסי">
@@ -18,7 +18,7 @@
         <link rel="prev" href="../2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
-        <link rel="next" href="../2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/">
+        <link rel="next" href="../../2.3%20-%20%D7%A0%D7%99%D7%AA%D7%95%D7%91%20%D7%94%D7%A8%D7%A6%D7%94%20%D7%95ret2win/2.3%20-%20%D7%A0%D7%99%D7%AA%D7%95%D7%91%20%D7%94%D7%A8%D7%A6%D7%94%20%D7%95ret2win%20-%20%D7%94%D7%A8%D7%A6%D7%90%D7%94/">
       
       
         
@@ -32,7 +32,7 @@
     
     
       
-        <title>2.2 - מציאת offset עם cyclic - תרגול - עמית טק</title>
+        <title>תרגול - מדידת מרחק (Offset) וניתוח קריסות - עמית טק</title>
       
     
     
@@ -119,7 +119,7 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "2.2 - \u05de\u05e6\u05d9\u05d0\u05ea offset \u05e2\u05dd cyclic - \u05ea\u05e8\u05d2\u05d5\u05dc",
+            "name": "\u05ea\u05e8\u05d2\u05d5\u05dc - \u05de\u05d3\u05d9\u05d3\u05ea \u05de\u05e8\u05d7\u05e7 (Offset) \u05d5\u05e0\u05d9\u05ea\u05d5\u05d7 \u05e7\u05e8\u05d9\u05e1\u05d5\u05ea",
             "item": "https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/2%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20%D7%97%D7%95%D7%A6%D7%A5%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%97%D7%A1%D7%A0%D7%99%D7%AA/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/"
           }
         ]
@@ -215,16 +215,16 @@
 
   
 <meta property="og:type" content="website" />
-<meta property="og:title" content="2.2 - מציאת offset עם cyclic - תרגול - עמית טק" />
-<meta property="og:description" content="בתרגול הזה ניקח בינארי vulnerable אחד ונמצא את ה-offset עד הreturn address (RIP) בשלוש שיטות עצמאיות: עם cyclic תחת gdb, מתוך core dump, ובחישוב ידני..." />
+<meta property="og:title" content="תרגול - מדידת מרחק (Offset) וניתוח קריסות - עמית טק" />
+<meta property="og:description" content="לתרגול מציאת offset מדויק ב-GDB וב-pwntools (עם תבניות cyclic) על בינאריים אמיתיים:" />
 <meta property="og:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/2%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20%D7%97%D7%95%D7%A6%D7%A5%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%97%D7%A1%D7%A0%D7%99%D7%AA/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:url" content="https://amittech.dev/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/2%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20%D7%97%D7%95%D7%A6%D7%A5%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%97%D7%A1%D7%A0%D7%99%D7%AA/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="2.2 - מציאת offset עם cyclic - תרגול - עמית טק" />
-<meta property="twitter:description" content="בתרגול הזה ניקח בינארי vulnerable אחד ונמצא את ה-offset עד הreturn address (RIP) בשלוש שיטות עצמאיות: עם cyclic תחת gdb, מתוך core dump, ובחישוב ידני..." />
+<meta property="twitter:title" content="תרגול - מדידת מרחק (Offset) וניתוח קריסות - עמית טק" />
+<meta property="twitter:description" content="לתרגול מציאת offset מדויק ב-GDB וב-pwntools (עם תבניות cyclic) על בינאריים אמיתיים:" />
 <meta property="twitter:image" content="https://amittech.dev/assets/images/social/%D7%9E%D7%97%D7%A7%D7%A8-%D7%97%D7%95%D7%9C%D7%A9%D7%95%D7%AA/2%20-%20%D7%92%D7%9C%D7%99%D7%A9%D7%AA%20%D7%97%D7%95%D7%A6%D7%A5%20%D7%A2%D7%9C%20%D7%94%D7%9E%D7%97%D7%A1%D7%A0%D7%99%D7%AA/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic/2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%AA%D7%A8%D7%92%D7%95%D7%9C.png" />
 </head>
   
@@ -271,7 +271,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              2.2 - מציאת offset עם cyclic - תרגול
+              תרגול - מדידת מרחק (Offset) וניתוח קריסות
             
           </span>
         </div>
@@ -1385,8 +1385,6 @@
       
         
       
-        
-      
     
     
     
@@ -1442,8 +1440,6 @@
   
     
     
-      
-        
       
         
       
@@ -1535,6 +1531,8 @@
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
       
+        
+      
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
           
@@ -1543,7 +1541,7 @@
   <span class="md-ellipsis">
     
   
-    2.2 - מציאת offset עם cyclic - תרגול
+    תרגול - מדידת מרחק (Offset) וניתוח קריסות
   
 
     
@@ -1561,7 +1559,7 @@
   <span class="md-ellipsis">
     
   
-    2.2 - מציאת offset עם cyclic - תרגול
+    תרגול - מדידת מרחק (Offset) וניתוח קריסות
   
 
     
@@ -1577,6 +1575,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -1585,74 +1585,24 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-offset" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגול - מציאת ה-offset בשלוש דרכים
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="תרגול - מציאת ה-offset בשלוש דרכים">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הכנה - בניית הבינארי
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#1-offset-cyclic-gdb" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#-pwnablekr" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 1 - offset עם cyclic ב-gdb
+        אופן העבודה ב-pwnable.kr
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-offset-core-dump" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - offset מתוך core dump
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-frame" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - חישוב ידני מה-frame
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-bof-pwnablekr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 (בונוס) - bof מ-pwnable.kr
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1660,34 +1610,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../2.2%20-%20%D7%9E%D7%A6%D7%99%D7%90%D7%AA%20offset%20%D7%A2%D7%9D%20cyclic%20-%20%D7%A4%D7%AA%D7%A8%D7%95%D7%9F/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    2.2 - מציאת offset עם cyclic - פתרון
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -1709,8 +1631,6 @@
   
     
     
-      
-        
       
         
       
@@ -2687,6 +2607,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -2695,74 +2617,24 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#-offset" class="md-nav__link">
+  <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגול - מציאת ה-offset בשלוש דרכים
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="תרגול - מציאת ה-offset בשלוש דרכים">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#-" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        הכנה - בניית הבינארי
+        אתגרים מומלצים לתרגול
       
     </span>
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#1-offset-cyclic-gdb" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#-pwnablekr" class="md-nav__link">
     <span class="md-ellipsis">
       
-        תרגיל 1 - offset עם cyclic ב-gdb
+        אופן העבודה ב-pwnable.kr
       
     </span>
   </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#2-offset-core-dump" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 2 - offset מתוך core dump
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#3-frame" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 3 - חישוב ידני מה-frame
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#4-bof-pwnablekr" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        תרגיל 4 (בונוס) - bof מ-pwnable.kr
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -2901,84 +2773,19 @@
 
 
 
-  <h1>2.2 - מציאת offset עם cyclic - תרגול</h1>
-
-<h2 id="-offset">תרגול - מציאת ה-offset בשלוש דרכים<a class="headerlink" href="#-offset" title="Permanent link">&para;</a></h2>
-<p>בתרגול הזה ניקח בינארי vulnerable אחד ונמצא את ה-offset עד הreturn address (RIP) בשלוש שיטות עצמאיות: עם <code>cyclic</code> תחת gdb, מתוך core dump, ובחישוב ידני מה-frame. המטרה היא שתקבלו את <strong>אותו מספר</strong> בשלוש הדרכים, וכך גם תבינו למה כל שיטה עובדת וגם תדעו לבחור את המתאימה בשטח. בסוף יש תרגיל בונוס על bof מ-pwnable.kr, שבו ה-offset הוא לארגומנט ולא לreturn address.</p>
-<h3 id="-">הכנה - בניית הבינארי<a class="headerlink" href="#-" title="Permanent link">&para;</a></h3>
-<p>צרו קובץ <code>vuln.c</code> והדרו אותו. הנחות ההגנה: NX פעיל, בלי canary, בלי PIE.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1">// vuln.c</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;unistd.h&gt;</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="kt">void</span><span class="w"> </span><span class="nf">vuln</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">buf</span><span class="p">[</span><span class="mi">64</span><span class="p">];</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="n">read</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="mi">256</span><span class="p">);</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">}</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="n">vuln</span><span class="p">();</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="p">}</span>
-</code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>gcc<span class="w"> </span>-fno-stack-protector<span class="w"> </span>-no-pie<span class="w"> </span>-o<span class="w"> </span>vuln<span class="w"> </span>vuln.c
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>checksec<span class="w"> </span>./vuln
-</code></pre></div>
-<p>ודאו שיש לכם pwntools ו-pwndbg מותקנים. לאורך התרגול הגדירו <code>context.arch = 'amd64'</code> בכל סקריפט Python.</p>
-<h3 id="1-offset-cyclic-gdb">תרגיל 1 - offset עם cyclic ב-gdb<a class="headerlink" href="#1-offset-cyclic-gdb" title="Permanent link">&para;</a></h3>
-<p>מצאו את ה-offset עד הreturn address בעזרת gdb בלבד.</p>
+<h1 id="-offset">תרגול - מדידת מרחק (Offset) וניתוח קריסות<a class="headerlink" href="#-offset" title="Permanent link">&para;</a></h1>
+<p>לתרגול מציאת offset מדויק ב-GDB וב-pwntools (עם תבניות cyclic) על בינאריים אמיתיים:</p>
+<h2 id="_1">אתגרים מומלצים לתרגול<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ol>
-<li>ייצרו קובץ קלט שמכיל רצף דה-ברוין באורך 200 בתים.</li>
-<li>הריצו את <code>vuln</code> תחת gdb כשהקובץ מוזן כקלט התקני, וגרמו לקריסה.</li>
-<li>קראו את הערך שנחת על RIP.</li>
-<li>תרגמו את הערך ל-offset.</li>
+<li><a href="https://overthewire.org/wargames/narnia/">OverTheWire - Narnia (שלבים 0 עד 2)</a></li>
+<li>תרגול ניתוח פריסת זיכרון ומציאת offset מדויק בבינאריים קטנים.</li>
+<li><a href="https://pwn.college/computing-101/the-stack-revisited/">pwn.college - The Stack Revisited</a></li>
+<li>העמקה במסגרות מחסנית, כתובות חזרה וניתוח מצב אוגרים בעת קריסה.</li>
+<li><a href="https://pwnable.kr/">pwnable.kr - bof</a></li>
+<li>מדדו את ה-offset ב-GDB וודאו התאמה מול הפתרון ב-pwntools.</li>
 </ol>
-<p>מה צריך להחזיר: המספר שקיבלתם, וצילום/העתקה של השורה שממנה קראתם אותו.</p>
-<p>רמז: את הרצף מייצרים עם <code>cyclic(200)</code> וכותבים לקובץ במצב בינארי (<code>'wb'</code>).</p>
-<p>רמז: בתוך gdb מריצים <code>run &lt; pat</code>. אחרי הקריסה, pwndbg מציג את האוגרים למעלה.</p>
-<p>רמז: pwndbg יודע לתרגם חלון ל-offset עם <code>cyclic -l &lt;value&gt;</code>. במערכת 64 ביט קחו את 4 הבתים התחתונים של הערך שנחת על RIP.</p>
-<h3 id="2-offset-core-dump">תרגיל 2 - offset מתוך core dump<a class="headerlink" href="#2-offset-core-dump" title="Permanent link">&para;</a></h3>
-<p>עכשיו בלי gdb מחובר בזמן הקריסה. גרמו למערכת לייצר core, ואז חלצו ממנו את ה-offset.</p>
-<ol>
-<li>אפשרו כתיבת core dumps ובדקו לאן הם נכתבים.</li>
-<li>הריצו את <code>vuln</code> עם הרצף כקלט (מחוץ ל-gdb) כך שייווצר קובץ core.</li>
-<li>חלצו את הערך שנחת על RIP מתוך ה-core, פעם אחת עם gdb ופעם אחת עם pwntools.</li>
-<li>ודאו שקיבלתם את אותו offset כמו בתרגיל 1.</li>
-</ol>
-<p>מה צריך להחזיר: הפקודות שהרצתם, שם קובץ ה-core שנוצר, וה-offset.</p>
-<p>רמז: <code>ulimit -c unlimited</code> פותח את מגבלת הגודל. בדקו את <code>cat /proc/sys/kernel/core_pattern</code>. אם הוא מתחיל ב-<code>|</code>, ה-core נשלח לשירות מערכת ולא לקובץ.</p>
-<p>רמז: כדי לקבל קובץ <code>core</code> פשוט בתיקייה: <code>echo core | sudo tee /proc/sys/kernel/core_pattern</code>. הכיתוב <code>(core dumped)</code> בפלט הקריסה מאשר שהצליח.</p>
-<p>רמז: עם gdb פותחים <code>gdb ./vuln core</code> ומריצים <code>info registers rip</code>. עם pwntools משתמשים במחלקה <code>Coredump</code> ובתכונה <code>.rip</code>, או נותנים ל-pwntools לאסוף את ה-core דרך <code>io.corefile</code>.</p>
-<h3 id="3-frame">תרגיל 3 - חישוב ידני מה-frame<a class="headerlink" href="#3-frame" title="Permanent link">&para;</a></h3>
-<p>בלי להריץ כלום. חשבו את ה-offset ישירות מהדיסאסמבלי.</p>
-<ol>
-<li>פרקו את הפונקציה <code>vuln</code>.</li>
-<li>מצאו איפה <code>buf</code> יושב יחסית ל-rbp.</li>
-<li>חשבו כמה בתים יש מתחילת <code>buf</code> עד הreturn address.</li>
-<li>ודאו שהמספר תואם את מה שקיבלתם בתרגילים 1 ו-2.</li>
-</ol>
-<p>מה צריך להחזיר: החישוב שלכם והמספר הסופי.</p>
-<p>רמז: <code>objdump -d ./vuln</code> ומחפשים את הבלוק של <code>vuln</code>. שימו לב להוראת <code>lea</code> שמחשבת את כתובת <code>buf</code>.</p>
-<p>רמז: הreturn address נמצאת ב-<code>rbp+8</code>, ו-saved rbp נמצא ב-<code>rbp</code>. אם <code>buf</code> ב-<code>rbp-0x40</code>, מה המרחק עד <code>rbp+8</code>?</p>
-<p>רמז: אל תתנו לערך של <code>sub rsp, ...</code> לבלבל אתכם. מדדו יחסית ל-rbp דרך ה-<code>lea</code>.</p>
-<h3 id="4-bof-pwnablekr">תרגיל 4 (בונוס) - bof מ-pwnable.kr<a class="headerlink" href="#4-bof-pwnablekr" title="Permanent link">&para;</a></h3>
-<p>האתגר bof מ-pwnable.kr הוא buffer overflow קלאסית ב-32 ביט. הפונקציה קוראת קלט לתוך buffer עם <code>gets</code>, ואחריו על המחסנית יושב <strong>ארגומנט</strong> שהתוכנית משווה לערך קסם. המטרה: לדרוס את הארגומנט הזה כך שההשוואה תצליח ותפתח shell.</p>
-<p>מקורות ופרטים:</p>
-<ul>
-<li>אפשר להוריד את הקוד והבינארי מדף האתגר, ולתקוף את השירות עם <code>nc pwnable.kr 9000</code>.</li>
-<li>מבנה הקוד (מקוצר): פונקציה שמקבלת ארגומנט <code>key</code>, מגדירה <code>char overflowme[32]</code>, קוראת אליו עם <code>gets</code>, ואז בודקת <code>if (key == 0xcafebabe) system("/bin/sh")</code>.</li>
-</ul>
-<p>מה לעשות:</p>
-<ol>
-<li>הבינו איזה שדה אתם רוצים לדרוס. כאן זה לא הreturn address אלא הארגומנט <code>key</code>.</li>
-<li>השתמשו באותה שיטת <code>cyclic</code> כדי למצוא את ה-offset מתחילת <code>overflowme</code> עד השדה של <code>key</code>. אתם יכולים לעשות זאת מקומית על הבינארי שהורדתם, תחת gdb.</li>
-<li>בנו payload שממלא עד ה-offset ואז כותב <code>0xcafebabe</code>. שימו לב שזה 32 ביט, אז השתמשו ב-<code>p32</code>.</li>
-<li>שגרו מול השירות המרוחק וקבלו shell.</li>
-</ol>
-<p>מה צריך להחזיר: ה-offset שמצאתם, סקריפט ה-pwntools, ותוכן ה-flag.</p>
-<p>רמז: זה בינארי 32 ביט. הגדירו <code>context.arch = 'i386'</code>, וקראו את <code>eip</code> (או את השדה שנדרס) ישירות עם <code>cyclic_find</code>.</p>
-<p>רמז: לחיבור מרוחק השתמשו ב-<code>remote('pwnable.kr', 9000)</code> במקום <code>process</code>. את ה-offset מצאו מקומית, ואז שגרו את אותו payload מול ה-remote.</p>
-<p>רמז: אם ה-offset יוצא סתמי, זכרו שבין הbuffer לארגומנט יש עוד שדות (saved ebp והreturn address) שגם אותם צריך לדלג עליהם, ו-cyclic סופר אותם בשבילכם.</p>
+<h2 id="-pwnablekr">אופן העבודה ב-pwnable.kr<a class="headerlink" href="#-pwnablekr" title="Permanent link">&para;</a></h2>
+<p>פלטפורמת <a href="https://pwnable.kr/">pwnable.kr</a> פועלת דרך ממשק האתר (גישת SSH בפורט 2222 בוטלה). התחברו לחשבון שלכם באתר, פתחו את כרטיסיית כל אתגר כדי להוריד את הקבצים ולקבל את כתובת ופורט החיבור העדכניים, ובאתגרים אינטראקטיביים השתמשו ב-<code>nc</code> או ב-<code>socat STDIO,raw,echo=0,opost,onlcr TCP:pwnable.kr:&lt;PORT&gt;</code>.</p>
 
 
 
@@ -2999,7 +2806,7 @@
     <span class="md-icon" title="עדכון אחרון">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="28 ביולי 2026 13:40:56 UTC">2026-07-28 13:40:56</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_datetime" title="4 בדצמבר 2026 16:57:35 UTC">2026-12-04 16:57:35</span>
   </span>
 
     
