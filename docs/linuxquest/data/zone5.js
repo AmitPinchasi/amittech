@@ -9,7 +9,7 @@ window.ZONE_5 = {
       id: 0,
       name: "עין התהליכים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -63,10 +63,10 @@ window.ZONE_5 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "ps aux", definition: "Show all running processes with CPU/memory details" },
-            { term: "top", definition: "Interactive real-time process monitor" },
-            { term: "pgrep process", definition: "Find PID by process name" },
-            { term: "ps aux --sort=-%cpu", definition: "Sort processes by CPU usage (descending)" }
+            { term: "ps aux", definition: "מציג את כל התהליכים הפעילים עם נתוני CPU וזיכרון" },
+            { term: "top", definition: "מוניטור תהליכים אינטראקטיבי בזמן אמת" },
+            { term: "pgrep process", definition: "מוצא מזהה תהליך (PID) לפי שם התהליך" },
+            { term: "ps aux --sort=-%cpu", definition: "ממיין תהליכים לפי צריכת CPU בסדר יורד" }
           ],
           narrative: "ארבע פקודות לצפייה בתהליכים.",
           explanation: "ps aux = snapshot, top = live view, pgrep = מציאת PID, sort לסינון. top = Ctrl+C לצאת, Ctrl+Z להקפיא. htop הוא גרסה מורחבת יותר.",
@@ -78,7 +78,7 @@ window.ZONE_5 = {
       id: 1,
       name: "שפת האותות",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -132,10 +132,10 @@ window.ZONE_5 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "SIGINT (2)", definition: "Interrupt signal - sent by Ctrl+C" },
-            { term: "SIGTERM (15)", definition: "Graceful termination request - process can clean up" },
-            { term: "SIGKILL (9)", definition: "Immediate forced kill - cannot be blocked or ignored" },
-            { term: "SIGTSTP (20)", definition: "Stop/suspend process - sent by Ctrl+Z" }
+            { term: "SIGINT (2)", definition: "אות הפרעה - נשלח בלחיצה על Ctrl+C" },
+            { term: "SIGTERM (15)", definition: "בקשת סיום עדינה - התהליך יכול לנקות משאבים לפני יציאה" },
+            { term: "SIGKILL (9)", definition: "חיסול מיידי בכוח - אי אפשר לחסום או להתעלם ממנו" },
+            { term: "SIGTSTP (20)", definition: "השהיית תהליך - נשלח בלחיצה על Ctrl+Z" }
           ],
           narrative: "ארבעת האותות החשובים ביותר.",
           explanation: "SIGINT = הפסקה אינטראקטיבית, SIGTERM = בקשה עדינה (נכון להשתמש ראשון), SIGKILL = כוח (כאשר SIGTERM לא עוזר), SIGTSTP = השהייה זמנית.",
@@ -147,7 +147,7 @@ window.ZONE_5 = {
       id: 2,
       name: "בוס - צבא הזומבים",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.6 - ג'ובים/1.6 - ג'ובים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -179,10 +179,10 @@ window.ZONE_5 = {
           filename: "monitor.sh",
           script: "#!/bin/bash\nPID=$(pgrep nginx)\nif [ $PID ]; then\n  echo \"nginx is running with PID: $PID\"\n  kill -0 $PID\n  echo \"Process alive: $?\"\nfi",
           options: [
-            "Missing quotes around $PID - fails if nginx is not running (PID is empty)",
-            "kill -0 is not valid",
-            "pgrep returns wrong format",
-            "if syntax is incorrect"
+            "חסרות מרכאות סביב $PID - הסקריפט נכשל אם nginx לא רץ והמשתנה ריק",
+            "הפקודה kill -0 לא תקינה",
+            "pgrep מחזירה פורמט שגוי",
+            "תחביר ה-if שגוי"
           ],
           correct: 0,
           narrative: "סקריפט הניטור קורס כשאין nginx.",
@@ -191,7 +191,7 @@ window.ZONE_5 = {
         },
         {
           type: "pipe_builder",
-          goal: "Find nginx process ID and send SIGTERM to it",
+          goal: "מצא את מזהה התהליך של nginx ושלח לו SIGTERM",
           options: [
             "pgrep nginx | xargs kill -15",
             "kill -15 | pgrep nginx",

@@ -25,6 +25,93 @@ hide:
 
 <div class="homepage-gradient-hero-bottom"></div>
 
+<section class="resume-banner" id="continue-learning-banner" dir="rtl" aria-label="המשך למידה" hidden></section>
+
+<div class="section-header" id="roadmaps">
+<h2>מסלולי לימוד מומלצים</h2>
+<p class="section-subtitle">לא בטוחים מאיפה להתחיל? בחרו מסלול לפי הכיוון שמעניין אתכם ולחצו על הקורס הראשון.</p>
+</div>
+
+<div class="guided-roadmaps" dir="rtl">
+
+<div class="roadmap-card" data-roadmap="cyber">
+  <div class="roadmap-header">
+    <div class="roadmap-title">מסלול סייבר והכנה ל-8200 וגאמא</div>
+    <span class="roadmap-progress-pill" hidden></span>
+  </div>
+  <p class="roadmap-desc">למי שמכוון ליחידות טכנולוגיות, מחקר אבטחה או בדיקות חדירות ורוצה בסיס הנדסי אמיתי ולא רק כלים.</p>
+  <div class="roadmap-steps">
+    <div class="roadmap-step-group"><span class="roadmap-step-num">1</span><a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">2</span><div class="roadmap-parallel"><a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a><a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a></div></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">3</span><a class="roadmap-step" href="רשתות/">רשתות</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">4</span><a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">5</span><div class="roadmap-parallel"><a class="roadmap-step" href="מחקר-אתרים/">מחקר אתרים</a><a class="roadmap-step" href="בודק-חדירות/">בדיקת חדירות</a></div></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">6</span><div class="roadmap-parallel"><a class="roadmap-step" href="מחקר-חולשות/">מחקר חולשות</a><a class="roadmap-step" href="מחקר-אתרים-מתקדם/">מחקר אתרים מתקדם</a></div></div>
+  </div>
+</div>
+
+<div class="roadmap-card" data-roadmap="fullstack">
+  <div class="roadmap-header">
+    <div class="roadmap-title">מסלול פיתוח Full-Stack</div>
+    <span class="roadmap-progress-pill" hidden></span>
+  </div>
+  <p class="roadmap-desc">למי שרוצה לבנות מערכות שלמות מקצה לקצה - ממשק משתמש, שרת, בסיסי נתונים ועבודה נכונה עם כלי AI.</p>
+  <div class="roadmap-steps">
+    <div class="roadmap-step-group"><span class="roadmap-step-num">1</span><a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">2</span><a class="roadmap-step" href="צד-לקוח/">צד לקוח</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">3</span><a class="roadmap-step" href="צד-שרת/">צד שרת</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">4</span><a class="roadmap-step" href="ארכיטקטורת-תוכנה/">ארכיטקטורת תוכנה</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">5</span><a class="roadmap-step" href="פיתוח-עם-AI/">פיתוח עם AI</a></div>
+  </div>
+</div>
+
+<div class="roadmap-card" data-roadmap="lowlevel">
+  <div class="roadmap-header">
+    <div class="roadmap-title">מסלול Low-Level ומערכות</div>
+    <span class="roadmap-progress-pill" hidden></span>
+  </div>
+  <p class="roadmap-desc">למי שאוהב להבין איך המחשב באמת עובד מתחת למכסה המנוע - זיכרון, מעבד, קרנל וביצועים.</p>
+  <div class="roadmap-steps">
+    <div class="roadmap-step-group"><span class="roadmap-step-num">1</span><a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">2</span><div class="roadmap-parallel"><a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a><a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a></div></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">3</span><a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">4</span><div class="roadmap-parallel"><a class="roadmap-step" href="פיתוח-מערכות-לינוקס/">פיתוח מערכות לינוקס</a><a class="roadmap-step" href="פיתוח-מערכות-ווינדוס/">פיתוח מערכות ווינדוס</a></div></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">5</span><div class="roadmap-parallel"><a class="roadmap-step" href="תכנות-GPU/">תכנות GPU</a><a class="roadmap-step" href="מחקר-חולשות/">מחקר חולשות</a></div></div>
+  </div>
+</div>
+
+<div class="roadmap-card" data-roadmap="ai-dev">
+  <div class="roadmap-header">
+    <div class="roadmap-title">מסלול פיתוח מודרני עם AI</div>
+    <span class="roadmap-progress-pill" hidden></span>
+  </div>
+  <p class="roadmap-desc">למפתחים שרוצים לשלב סוכני AI ו-Claude Code ביום-יום בלי לוותר על הבנה הנדסית וארכיטקטורה טובה.</p>
+  <div class="roadmap-steps">
+    <div class="roadmap-step-group"><span class="roadmap-step-num">1</span><a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">2</span><div class="roadmap-parallel"><a class="roadmap-step" href="צד-שרת/">צד שרת</a><a class="roadmap-step" href="צד-לקוח/">צד לקוח</a></div></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">3</span><a class="roadmap-step" href="פיתוח-עם-AI/">פיתוח עם AI</a></div>
+    <span class="roadmap-arrow">&#8592;</span>
+    <div class="roadmap-step-group"><span class="roadmap-step-num">4</span><a class="roadmap-step" href="ארכיטקטורת-תוכנה/">ארכיטקטורת תוכנה</a></div>
+  </div>
+</div>
+
+</div>
+
 <div class="section-header main-title" id="courses">
 <h2>מה נלמד היום?</h2>
 </div>
@@ -34,7 +121,7 @@ hide:
 </div>
 
 <div class="course-cards">
-<a class="course-card" href="תכנות-בסיסי/">
+<a class="course-card" href="תכנות-בסיסי/" data-lessons="188">
 <div class="course-card-img" style="background: linear-gradient(135deg, #45CAFF, #6366F1)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
 </div>
@@ -43,7 +130,7 @@ hide:
 <p>פייתון מהבסיס ועד נושאים מתקדמים, תכנות מונחה עצמים, מודולים, אלגוריתמיקה וקוד נקי</p>
 </div>
 </a>
-<a class="course-card" href="פיתוח-עם-AI/">
+<a class="course-card" href="פיתוח-עם-AI/" data-lessons="46">
 <div class="course-card-img" style="background: linear-gradient(135deg, #A855F7, #EC4899)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path><path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path></svg>
 </div>
@@ -52,19 +139,16 @@ hide:
 <p>כל כלי ה-AI שמתכנת צריך להכיר, בדגש על פיתוח אג'נטי עם Claude Code - הנדסת פרומפט, זרימות עבודה, ניהול הקשר, MCP וסוכנים, ובנייה מעל ה-API</p>
 </div>
 </a>
-<!--
 <a class="course-card game-card" href="pyquest/">
 <div class="course-card-img" style="background: linear-gradient(135deg, #F59E0B, #EF4444)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
 </div>
 <div class="course-card-body">
-<strong>PyQuest - משחק תכנות</strong>
-<span class="game-badge">משחק</span>
+<div class="course-card-title-row"><strong>PyQuest - משחק תכנות</strong><span class="game-badge">משחק</span></div>
 <p>למדו פייתון תוך כדי משחק - אתגרים אינטראקטיביים שמחזקים את מה שלמדתם בקורס התכנות הבסיסי</p>
 </div>
 </a>
--->
-<a class="course-card" href="צד-שרת/">
+<a class="course-card" href="צד-שרת/" data-lessons="39">
 <div class="course-card-img" style="background: linear-gradient(135deg, #6366F1, #A855F7)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><circle cx="6" cy="6" r="1" fill="white"></circle><circle cx="6" cy="18" r="1" fill="white"></circle></svg>
 </div>
@@ -73,7 +157,7 @@ hide:
 <p>פיתוח API עם FastAPI, מסדי נתונים, DevOps, AWS, ופיתוח JavaScript עם Node.js</p>
 </div>
 </a>
-<a class="course-card" href="צד-לקוח/">
+<a class="course-card" href="צד-לקוח/" data-lessons="307">
 <div class="course-card-img" style="background: linear-gradient(135deg, #45CAFF, #8B5CF6)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="2" y="3" width="20" height="18" rx="2"></rect><line x1="2" y1="9" x2="22" y2="9"></line><circle cx="6" cy="6" r="1" fill="white"></circle><circle cx="10" cy="6" r="1" fill="white"></circle></svg>
 </div>
@@ -82,7 +166,7 @@ hide:
 <p>פיתוח frontend עם React ו-Next.js</p>
 </div>
 </a>
-<a class="course-card" href="ארכיטקטורת-תוכנה/">
+<a class="course-card" href="ארכיטקטורת-תוכנה/" data-lessons="39">
 <div class="course-card-img" style="background: linear-gradient(135deg, #6366F1, #EC4899)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
 </div>
@@ -98,7 +182,7 @@ hide:
 </div>
 
 <div class="course-cards">
-<a class="course-card" href="ווינדוס-בסיסי/">
+<a class="course-card" href="ווינדוס-בסיסי/" data-lessons="47">
 <div class="course-card-img" style="background: linear-gradient(135deg, #06B6D4, #6366F1)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
 </div>
@@ -107,7 +191,7 @@ hide:
 <p>באצ', פאוורשל, ניהול מערכת, כלי Sysinternals</p>
 </div>
 </a>
-<a class="course-card" href="לינוקס-בסיסי/">
+<a class="course-card" href="לינוקס-בסיסי/" data-lessons="41">
 <div class="course-card-img" style="background: linear-gradient(135deg, #8B5CF6, #45CAFF)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
 </div>
@@ -116,19 +200,16 @@ hide:
 <p>טרמינל, באש, הרשאות, סקריפטים, שירותים וניהול מערכת לינוקס</p>
 </div>
 </a>
-<!--
 <a class="course-card game-card" href="linuxquest/">
 <div class="course-card-img" style="background: linear-gradient(135deg, #00ff41, #0d7a3c)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
 </div>
 <div class="course-card-body">
-<strong>LinuxQuest - משחק טרמינל</strong>
-<span class="game-badge">משחק</span>
+<div class="course-card-title-row"><strong>LinuxQuest - משחק טרמינל</strong><span class="game-badge">משחק</span></div>
 <p>למדו לינוקס תוך כדי משחק - אתגרי טרמינל אינטראקטיביים, פקודות, סקריפטים ואבטחה</p>
 </div>
 </a>
--->
-<a class="course-card" href="רשתות/">
+<a class="course-card" href="רשתות/" data-lessons="89">
 <div class="course-card-img" style="background: linear-gradient(135deg, #45CAFF, #A855F7)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
 </div>
@@ -144,7 +225,7 @@ hide:
 </div>
 
 <div class="course-cards">
-<a class="course-card" href="מחקר-אתרים/">
+<a class="course-card" href="מחקר-אתרים/" data-lessons="67">
 <div class="course-card-img" style="background: linear-gradient(135deg, #FF1B6B, #8B5CF6)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
 </div>
@@ -153,7 +234,7 @@ hide:
 <p>פיתוח אתרים, חולשות צד לקוח וצד שרת, הגנות והתמודדות</p>
 </div>
 </a>
-<a class="course-card" href="בודק-חדירות/">
+<a class="course-card" href="בודק-חדירות/" data-lessons="55">
 <div class="course-card-img" style="background: linear-gradient(135deg, #FF1B6B, #6366F1)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
 </div>
@@ -162,7 +243,7 @@ hide:
 <p>תקיפה חיצונית ופנימית, הסלמת הרשאות, תקיפת דומיין מתקדמת</p>
 </div>
 </a>
-<a class="course-card" href="מחקר-אתרים-מתקדם/">
+<a class="course-card" href="מחקר-אתרים-מתקדם/" data-lessons="110">
 <div class="course-card-img" style="background: linear-gradient(135deg, #E11D48, #A855F7)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="13 8 10 13 14 13 11 18"></polyline></svg>
 </div>
@@ -178,7 +259,7 @@ hide:
 </div>
 
 <div class="course-cards">
-<a class="course-card" href="ליבת-המחשב/">
+<a class="course-card" href="ליבת-המחשב/" data-lessons="260">
 <div class="course-card-img" style="background: linear-gradient(135deg, #FF1B6B, #8B5CF6)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line></svg>
 </div>
@@ -187,7 +268,7 @@ hide:
 <p>ארגון המחשב, אסמבלי 16 ו-32 ביט, שפת C, ספריית libc, הקרנל של לינוקס, ארכיטקטורת מעבדים, ופיתוח מערכת הפעלה</p>
 </div>
 </a>
-<a class="course-card" href="פיתוח-מערכות-ווינדוס/">
+<a class="course-card" href="פיתוח-מערכות-ווינדוס/" data-lessons="467">
 <div class="course-card-img" style="background: linear-gradient(135deg, #0EA5E9, #6366F1)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
 </div>
@@ -196,7 +277,7 @@ hide:
 <p>קורס המשך לליבת המחשב: פיתוח ב-C++, מנגנוני Windows ו-WinAPI, זיכרון, threads, שירותים, דיבוג, דרייברים ושילוב C# ו-.NET</p>
 </div>
 </a>
-<a class="course-card" href="פיתוח-מערכות-לינוקס/">
+<a class="course-card" href="פיתוח-מערכות-לינוקס/" data-lessons="460">
 <div class="course-card-img" style="background: linear-gradient(135deg, #F97316, #A855F7)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="2" y="3" width="20" height="18" rx="2"></rect><polyline points="6 8 10 12 6 16"></polyline><line x1="13" y1="16" x2="18" y2="16"></line></svg>
 </div>
@@ -216,7 +297,7 @@ hide:
 </div>
 </a>
 -->
-<a class="course-card" href="מחקר-חולשות/">
+<a class="course-card" href="מחקר-חולשות/" data-lessons="111">
 <div class="course-card-img" style="background: linear-gradient(135deg, #F43F5E, #7C3AED)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="8" y="6" width="8" height="14" rx="4"></rect><path d="m19 7-3 2"></path><path d="m5 7 3 2"></path><path d="m19 19-3-2"></path><path d="m5 19 3-2"></path><path d="M20 13h-4"></path><path d="M4 13h4"></path><path d="m10 4 1 2"></path><path d="m14 4-1 2"></path></svg>
 </div>
@@ -225,7 +306,7 @@ hide:
 <p>ניצול בינארי מאפס - באגים לוגיים, גלישות חוצץ, shellcode, עקיפת NX ו-ROP, מחרוזות פורמט, ניצול heap, ניצול קרנל, ומציאת חולשות אמיתיות עם fuzzing</p>
 </div>
 </a>
-<a class="course-card" href="תכנות-GPU/">
+<a class="course-card" href="תכנות-GPU/" data-lessons="116">
 <div class="course-card-img" style="background: linear-gradient(135deg, #22C55E, #0EA5E9)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="3" y="5" width="18" height="14" rx="2"></rect><rect x="6.5" y="9" width="4" height="6" rx="1"></rect><rect x="13.5" y="9" width="4" height="6" rx="1"></rect><line x1="3" y1="12" x2="1" y2="12"></line><line x1="23" y1="10" x2="21" y2="10"></line><line x1="23" y1="14" x2="21" y2="14"></line></svg>
 </div>
@@ -236,206 +317,6 @@ hide:
 </a>
 </div>
 
-<div class="section-header">
-<h2>מסלולי לימוד מומלצים</h2>
-</div>
-
-<div class="roadmaps">
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח Backend</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="צד-שרת/">צד שרת</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="פיתוח-עם-AI/">פיתוח עם AI</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח Frontend</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="צד-לקוח/">צד לקוח</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="פיתוח-עם-AI/">פיתוח עם AI</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח Fullstack</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="צד-לקוח/">צד לקוח</a>
-      <a class="roadmap-step" href="צד-שרת/">צד שרת</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="פיתוח-עם-AI/">פיתוח עם AI</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">ארכיטקט תוכנה - Software Architect</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="צד-לקוח/">צד לקוח</a>
-      <a class="roadmap-step" href="צד-שרת/">צד שרת</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ארכיטקטורת-תוכנה/">ארכיטקטורת תוכנה</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מומחה IT - IT Specialist</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">בודק חדירות - Penetration Tester</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="מחקר-אתרים/">מחקר אתרים</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="בודק-חדירות/">בדיקת חדירות</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">חוקר חולשות ווב - Web Vulnerability Researcher</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-   <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="צד-שרת/">צד שרת</a>
-      <a class="roadmap-step" href="צד-לקוח/">צד לקוח</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="מחקר-אתרים/">מחקר אתרים</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="מחקר-אתרים-מתקדם/">מחקר אתרים מתקדם</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח/חוקר Low Level ו-Embedded</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-   <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח ווינדוס עם CPP</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="פיתוח-מערכות-ווינדוס/">פיתוח מערכות ווינדוס</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח לינוקס עם Rust</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="פיתוח-מערכות-לינוקס/">פיתוח מערכות לינוקס</a>
-  </div>
-</div>
-
-<div class="roadmap-card">
-  <div class="roadmap-title">מפתח GPU ו-CUDA - GPU / CUDA Developer</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="תכנות-GPU/">תכנות GPU ו-CUDA</a>
-  </div>
-</div>
-
-
-<div class="roadmap-card">
-  <div class="roadmap-title">חוקר חולשות בינארי - Binary Vulnerability Researcher</div>
-  <div class="roadmap-steps">
-    <a class="roadmap-step" href="תכנות-בסיסי/">תכנות בסיסי</a>
-   <span class="roadmap-arrow">&#8592;</span>
-    <div class="roadmap-parallel">
-      <a class="roadmap-step" href="ווינדוס-בסיסי/">ווינדוס בסיסי</a>
-      <a class="roadmap-step" href="לינוקס-בסיסי/">לינוקס בסיסי</a>
-      <a class="roadmap-step" href="רשתות/">רשתות</a>
-    </div>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="ליבת-המחשב/">ליבת המחשב</a>
-    <span class="roadmap-arrow">&#8592;</span>
-    <a class="roadmap-step" href="מחקר-חולשות/">מחקר חולשות</a>
-  </div>
-</div>
-
-</div>
-
 <!--
 <div class="section-header">
 <h2>פוסטים אחרונים מהבלוג</h2>
@@ -444,7 +325,4 @@ hide:
 <div class="blog-cards" id="recent-blog-posts"></div>
 -->
 
-
 <div class="homepage-gradient"></div>
-
-

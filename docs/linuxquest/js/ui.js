@@ -36,9 +36,9 @@ function updateHUD(player, zoneId) {
   document.getElementById('xp-bar').style.width = xpPercent + '%';
   document.getElementById('hp-text').textContent = player.hp + '/' + MAX_HP;
   document.getElementById('xp-text').textContent = player.xp + ' XP';
-  document.getElementById('hud-level').textContent = 'Lv.' + levelInfo.level;
+  document.getElementById('hud-level').textContent = 'רמה ' + levelInfo.level;
   document.getElementById('hud-title').textContent = levelInfo.title;
-  document.getElementById('hud-zone').textContent = 'Zone ' + zoneId;
+  document.getElementById('hud-zone').textContent = 'אזור ' + zoneId;
 
   const hpBar = document.getElementById('hp-bar');
   hpBar.className = 'bar-fill hp-fill';
@@ -90,96 +90,64 @@ const BASH_BUILTINS = [
   'uname', 'hostname', 'uptime', 'free', 'lscpu',
 ];
 
+const BASH_KEYWORD_SET = new Set(BASH_KEYWORDS);
+const BASH_BUILTIN_SET = new Set(BASH_BUILTINS);
+
+// Single-pass Bash tokenizer: avoids lookbehinds and never re-scans generated HTML.
+const BASH_TOKEN_RE = /(#[^\n]*)|("(?:\\.|[^"\\\n])*(?:"|$)|'[^'\n]*(?:'|$))|(\$\{[^}\n]+\}|\$[A-Za-z_][A-Za-z0-9_]*|\$[0-9#@*?])|(\|\||&&|\||2>&1|2>>|2>|>>|>|<)|(--?[A-Za-z][A-Za-z0-9-]*)|(\b\d+\b)|([A-Za-z_][A-Za-z0-9_.-]*)/gm;
+
 function highlightBash(code) {
-  let html = code
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  const lines = html.split('\n');
-  const processed = lines.map(line => {
-    // Handle shebang line
+  return String(code).split('\n').map(line => {
     if (line.startsWith('#!')) {
-      return `<span class="shebang">${line}</span>`;
+      return '<span class="shebang">' + escapeHtml(line) + '</span>';
     }
-
-    // Find comment start (# not inside strings)
-    let commentStart = -1;
-    let inStr = false;
-    let strChar = '';
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inStr) {
-        if (ch === strChar && line[i - 1] !== '\\') inStr = false;
+    let out = '';
+    let last = 0;
+    let atCmdPos = true;
+    BASH_TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = BASH_TOKEN_RE.exec(line)) !== null) {
+      if (m[0] === '') { BASH_TOKEN_RE.lastIndex++; continue; }
+      const between = line.slice(last, m.index);
+      out += escapeHtml(between);
+      if (between.includes(';')) atCmdPos = true;
+      const tok = escapeHtml(m[0]);
+      if (m[1] !== undefined) {
+        out += '<span class="cmt">' + tok + '</span>';
+      } else if (m[2] !== undefined) {
+        out += '<span class="str">' + tok + '</span>';
+        atCmdPos = false;
+      } else if (m[3] !== undefined) {
+        out += '<span class="var">' + tok + '</span>';
+        atCmdPos = false;
+      } else if (m[4] !== undefined) {
+        const cls = (m[4] === '|' || m[4] === '||' || m[4] === '&&') ? 'op' : 'redir';
+        out += '<span class="' + cls + '">' + tok + '</span>';
+        if (cls === 'op') atCmdPos = true;
+      } else if (m[5] !== undefined) {
+        out += '<span class="flag">' + tok + '</span>';
+        atCmdPos = false;
+      } else if (m[6] !== undefined) {
+        out += '<span class="num">' + tok + '</span>';
+        atCmdPos = false;
       } else {
-        if (ch === '"' || ch === "'") { inStr = true; strChar = ch; }
-        else if (ch === '#') { commentStart = i; break; }
+        const word = m[7];
+        if (BASH_KEYWORD_SET.has(word)) {
+          out += '<span class="kw">' + tok + '</span>';
+          atCmdPos = (word === 'then' || word === 'do' || word === 'else' || word === 'if' || word === 'while' || word === 'elif');
+        } else if (atCmdPos && BASH_BUILTIN_SET.has(word)) {
+          out += '<span class="builtin">' + tok + '</span>';
+          atCmdPos = (word === 'sudo' || word === 'nohup' || word === 'nice');
+        } else {
+          out += tok;
+          atCmdPos = false;
+        }
       }
+      last = BASH_TOKEN_RE.lastIndex;
     }
-
-    let codePart = commentStart >= 0 ? line.slice(0, commentStart) : line;
-    const commentPart = commentStart >= 0 ? line.slice(commentStart) : '';
-
-    // Keywords
-    const kwRe = new RegExp('\\b(' + BASH_KEYWORDS.join('|') + ')\\b', 'g');
-    codePart = codePart.replace(kwRe, '<span class="kw">$1</span>');
-
-    function replaceOutsideTags(str, regex, replacement) {
-      let result = '';
-      let last = 0;
-      const tagRe = /<[^>]+>/g;
-      let m;
-      while ((m = tagRe.exec(str)) !== null) {
-        result += str.slice(last, m.index).replace(regex, replacement);
-        result += m[0];
-        last = m.index + m[0].length;
-      }
-      result += str.slice(last).replace(regex, replacement);
-      return result;
-    }
-
-    // Strings (single and double-quoted)
-    codePart = replaceOutsideTags(codePart,
-      /(&quot;[^&]*?&quot;|&#39;[^&#]*?&#39;|"[^"]*?"|'[^']*?')/g,
-      '<span class="str">$1</span>');
-
-    // Variables: $VAR, ${VAR}, $1 $2 etc
-    codePart = replaceOutsideTags(codePart,
-      /(\$\{[^}]+\}|\$[a-zA-Z_][a-zA-Z0-9_]*|\$[0-9#@*?])/g,
-      '<span class="var">$1</span>');
-
-    // Numbers
-    codePart = replaceOutsideTags(codePart,
-      /\b(\d+)\b/g,
-      '<span class="num">$1</span>');
-
-    // Builtins/commands (at start of line or after pipe/semicolon)
-    const builtinRe = new RegExp('(?<=^|\\||;|&amp;&amp;|\\|\\||\\s)(' + BASH_BUILTINS.join('|') + ')(?=\\s|$)', 'g');
-    codePart = replaceOutsideTags(codePart, builtinRe, '<span class="builtin">$1</span>');
-
-    // Flags: -flag and --flag
-    codePart = replaceOutsideTags(codePart,
-      /\s(--?[a-zA-Z][a-zA-Z0-9-]*)/g,
-      ' <span class="flag">$1</span>');
-
-    // Pipe operator
-    codePart = replaceOutsideTags(codePart,
-      /(\|(?!&gt;)|&amp;&amp;|\|\|)/g,
-      '<span class="op">$1</span>');
-
-    // Redirect operators
-    codePart = replaceOutsideTags(codePart,
-      /((?:&gt;&gt;|&gt;|2&gt;|&gt;&amp;|&lt;))/g,
-      '<span class="redir">$1</span>');
-
-    const commentHtml = commentPart
-      ? '<span class="cmt">' + commentPart + '</span>'
-      : '';
-
-    return codePart + commentHtml;
-  });
-
-  return processed.join('\n');
+    out += escapeHtml(line.slice(last));
+    return out;
+  }).join('\n');
 }
 
 /**
@@ -207,15 +175,26 @@ function renderCodeBlock(code, label) {
  * Render a terminal window with a prompt line.
  */
 function renderTerminalBlock(prompt, command, contextLines) {
-  const promptHtml = `<span class="term-prompt">${escapeHtml(prompt)}</span> `;
-  const cmdHtml = highlightBash(command);
+  const isHebrewQuestion = /[\u0590-\u05FF]/.test(prompt || '');
+  const questionHtml = isHebrewQuestion
+    ? `<p class="challenge-type-title">${escapeHtml(prompt)}</p>`
+    : '';
+  const hasCmd = command !== undefined && command !== null && String(command).trim() !== '';
+  const cmdLineHtml = hasCmd
+    ? `<div class="terminal-cmd-line"><span class="term-prompt">${escapeHtml(isHebrewQuestion ? 'agent@server:~$' : (prompt || 'agent@server:~$'))}</span> <span class="term-command">${highlightBash(command)}</span></div>`
+    : '';
 
   let contextHtml = '';
   if (contextLines && contextLines.length > 0) {
     contextHtml = contextLines.map(l => `<div class="term-output-line">${escapeHtml(l)}</div>`).join('');
   }
 
+  if (!contextHtml && !cmdLineHtml) {
+    return questionHtml;
+  }
+
   return `
+    ${questionHtml}
     <div class="terminal-window">
       <div class="terminal-titlebar">
         <div class="terminal-dots">
@@ -227,7 +206,7 @@ function renderTerminalBlock(prompt, command, contextLines) {
       </div>
       <div class="terminal-body" dir="ltr">
         ${contextHtml}
-        <div class="terminal-cmd-line">${promptHtml}<span class="term-command">${cmdHtml}</span></div>
+        ${cmdLineHtml}
       </div>
     </div>
   `;
@@ -274,7 +253,7 @@ function renderWorldMap(save, zones) {
 
     node.innerHTML = `
       <div class="zone-node-header">
-        <span class="zone-node-number">Zone ${i}</span>
+        <span class="zone-node-number">אזור ${i}</span>
         <span class="zone-node-status-icon term-icon">${statusIcon}</span>
       </div>
       <div class="zone-node-name">${zone.name}</div>
@@ -308,7 +287,7 @@ function renderZoneSelect(save, zone) {
 
   document.getElementById('zone-select-name').textContent = zone.name;
   document.getElementById('zone-select-subtitle').textContent = zone.subtitle;
-  document.getElementById('zone-select-boss').textContent = 'Boss: ' + zone.boss;
+  document.getElementById('zone-select-boss').textContent = 'בוס: ' + zone.boss;
 
   const screen = document.getElementById('screen-zone-select');
   screen.className = 'screen hud-visible active zone-' + zoneId;
@@ -502,6 +481,8 @@ function startCodeRain() {
   }
 
   resize();
+  window.removeEventListener('resize', window.__lqRainResize || (() => {}));
+  window.__lqRainResize = resize;
   window.addEventListener('resize', resize);
   if (rainAnimFrame) cancelAnimationFrame(rainAnimFrame);
   draw();

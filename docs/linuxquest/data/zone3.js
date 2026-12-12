@@ -9,7 +9,7 @@ window.ZONE_3 = {
       id: 0,
       name: "ממלכת הזהות",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -55,10 +55,10 @@ window.ZONE_3 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "whoami", definition: "Print current username" },
-            { term: "id", definition: "Print UID, GID and all group memberships" },
-            { term: "su username", definition: "Switch to another user account" },
-            { term: "sudo command", definition: "Run command as root (superuser do)" }
+            { term: "whoami", definition: "מדפיס את שם המשתמש הנוכחי" },
+            { term: "id", definition: "מדפיס UID, GID ואת כל הקבוצות שהמשתמש חבר בהן" },
+            { term: "su username", definition: "עובר לחשבון של משתמש אחר" },
+            { term: "sudo command", definition: "מריץ פקודה עם הרשאות מנהל (root)" }
           ],
           narrative: "ארבע פקודות זהות וגישה.",
           explanation: "whoami=שם, id=זהות מלאה, su=החלפת משתמש, sudo=הרצה כ-root. sudo בטוח יותר מ-su כי מתעד פעולות.",
@@ -70,7 +70,7 @@ window.ZONE_3 = {
       id: 1,
       name: "שפת ההרשאות",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -117,10 +117,10 @@ window.ZONE_3 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "chmod 777", definition: "Give all permissions to everyone (rwxrwxrwx)" },
-            { term: "chmod 600", definition: "Owner read+write only, no permissions for others" },
-            { term: "chmod 755", definition: "Owner all, group and others read+execute" },
-            { term: "chown user:group", definition: "Change file owner and group" }
+            { term: "chmod 777", definition: "נותן את כל ההרשאות לכולם (rwxrwxrwx)" },
+            { term: "chmod 600", definition: "קריאה וכתיבה לבעלים בלבד, ללא גישה לאחרים" },
+            { term: "chmod 755", definition: "הכל לבעלים, קריאה והרצה לקבוצה ולאחרים" },
+            { term: "chown user:group", definition: "משנה את הבעלים ואת הקבוצה של הקובץ" }
           ],
           narrative: "ערכי octal נפוצים לזיכרון.",
           explanation: "777 = כולם הכל (מסוכן!), 600 = פרטי (SSH keys), 755 = scripts ו-directories, chown לשינוי בעלות. 600 נפוץ ל-~/.ssh/id_rsa.",
@@ -132,11 +132,11 @@ window.ZONE_3 = {
       id: 2,
       name: "בוס - רוח ההרשאות",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.4 - הרשאות בלינוקס/1.4 - הרשאות בלינוקס - הרצאה/",
       challenges: [
         {
           type: "pipe_builder",
-          goal: "Find all SUID files on the system (files with setuid bit)",
+          goal: "מצא את כל קבצי ה-SUID במערכת (קבצים עם setuid bit)",
           options: [
             "find / -perm -4000 2>/dev/null",
             "ls -la / | grep suid",
@@ -169,10 +169,10 @@ window.ZONE_3 = {
           filename: "setup.sh",
           script: "#!/bin/bash\nchmod 777 /etc/passwd\necho 'Permissions set'\nchmod 777 /etc/shadow\necho 'All done'",
           options: [
-            "chmod 777 on /etc/passwd and /etc/shadow is a critical security vulnerability",
-            "Missing sudo before chmod",
-            "echo needs double quotes",
-            "Wrong file paths"
+            "מתן הרשאות 777 לקבצים /etc/passwd ו-/etc/shadow הוא פרצת אבטחה קריטית",
+            "חסרה פקודת sudo לפני chmod",
+            "echo דורשת מרכאות כפולות",
+            "נתיבי הקבצים שגויים"
           ],
           correct: 0,
           narrative: "סקריפט ההגדרה יוצר חור אבטחה ענק.",

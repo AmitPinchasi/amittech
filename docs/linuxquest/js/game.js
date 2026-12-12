@@ -74,7 +74,7 @@ function startEncounter(zoneId, encounterId, forceReset) {
   const existingStatus = getEncounterStatus(save, zoneId, encounterId);
   state.isReplay = existingStatus && existingStatus.stars > 0;
 
-  if (encounterId === 0 || forceReset) {
+  if (encounterId === 0 || forceReset || save.player.hp <= 0) {
     save.player.hp = MAX_HP;
     save.player.streak = 0;
   }
@@ -189,6 +189,7 @@ function handleAnswer(correct, userAnswer) {
     isStreak: save.player.streak >= STREAK_THRESHOLD,
     streakBonus,
     isPerfect: state.allCorrectSoFar && state.challengeIdx === encounter.challenges.length - 1,
+    isReplay: state.isReplay,
   });
 
   navigateTo('screen-answer-reveal');
@@ -244,10 +245,12 @@ function completeEncounter() {
     }
   }
 
+  const wasZoneComplete = getZoneStatus(save, state.zoneId) === 'complete';
   markEncounterComplete(save, state.zoneId, state.encounterId, stars);
   saveGame();
 
-  const allDone = [0, 1, 2].every(i => {
+  const zone = ZONES[state.zoneId];
+  const allDone = zone.encounters.every((_, i) => {
     const s = getEncounterStatus(save, state.zoneId, i);
     return s && s.stars > 0;
   });
@@ -260,7 +263,7 @@ function completeEncounter() {
   animateStars(stars);
   navigateTo('screen-encounter-complete');
 
-  state.zoneJustCompleted = allDone && getZoneStatus(save, state.zoneId) === 'complete';
+  state.zoneJustCompleted = !wasZoneComplete && allDone && getZoneStatus(save, state.zoneId) === 'complete';
 }
 
 function showZoneClear() {
@@ -273,9 +276,9 @@ function showZoneClear() {
 
   const breakdown = document.getElementById('zone-clear-xp');
   breakdown.innerHTML = `
-    <div class="xp-line"><span>אתגרים נפתרו</span><span>${state.encounterCorrectCount * BASE_XP_CORRECT} XP</span></div>
-    <div class="xp-line"><span>XP בונוס</span><span>${state.encounterXP} XP</span></div>
-    <div class="xp-line total"><span>סך Zone ${state.zoneId}</span><span>${save.player.xp} XP</span></div>
+    <div class="xp-line"><span>אתגרים נפתרו בקרב הבוס</span><span>${state.encounterCorrectCount} / ${state.encounterTotalChallenges}</span></div>
+    <div class="xp-line"><span>XP מקרב הבוס</span><span>+${state.encounterXP} XP</span></div>
+    <div class="xp-line total"><span>סך הכל XP מצטבר</span><span>${save.player.xp} XP</span></div>
   `;
 
   const levelUpBanner = document.getElementById('level-up-banner');
@@ -324,7 +327,7 @@ function useHint() {
   state.hintUsed = true;
   playHint();
 
-  showHintForChallenge(challenge, challenge.hint || 'No hint available.');
+  showHintForChallenge(challenge, challenge.hint || 'אין רמז זמין לשאלה זו.');
   applyHintMechanic(challenge);
   updateHintButton({ hintsLeft: state.hintsLeft, hintUsed: true });
 }
@@ -342,6 +345,14 @@ function wireEvents() {
     save = loadSave();
     goToWorldMap();
   });
+
+  const mapToMenuBtn = document.getElementById('btn-map-to-menu');
+  if (mapToMenuBtn) {
+    mapToMenuBtn.addEventListener('click', () => {
+      playClick();
+      initMenu();
+    });
+  }
 
   document.getElementById('btn-back-to-map').addEventListener('click', () => {
     playClick();

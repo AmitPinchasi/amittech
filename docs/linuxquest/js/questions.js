@@ -82,13 +82,13 @@ function updateHintButton(hintState) {
   const btn = document.getElementById('btn-hint');
   const label = document.getElementById('hint-label');
   if (hintState.hintUsed) {
-    label.textContent = 'Hint shown';
+    label.textContent = 'ראה רמז';
     btn.disabled = true;
   } else if (hintState.hintsLeft > 0) {
-    label.textContent = `Hint (${hintState.hintsLeft} free)`;
+    label.textContent = `רמז (${hintState.hintsLeft} חינם)`;
     btn.disabled = false;
   } else {
-    label.textContent = 'Hint (-10 HP)';
+    label.textContent = 'רמז (-10 HP)';
     btn.disabled = false;
   }
 }
@@ -111,7 +111,7 @@ function renderTerminalOracle(challenge, zoneId) {
     return `
       <button class="option-btn" data-orig-index="${item.origIdx}" id="opt-${i}">
         <span class="option-label">${letter}</span>
-        <span class="option-text">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
+        <span class="option-text" dir="auto">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
       </button>
     `;
   }).join('');
@@ -143,7 +143,10 @@ function attachTerminalOracleListeners(challenge) {
 // ============================================================
 
 function renderCommandForge(challenge, zoneId) {
-  const prompt = challenge.prompt || 'agent@server:~$';
+  const rawPrompt = challenge.prompt || 'agent@server:~$';
+  const isHebrewQuestion = /[\u0590-\u05FF]/.test(rawPrompt);
+  const questionHtml = isHebrewQuestion ? `<p class="challenge-type-title">${escapeHtml(rawPrompt)}</p>` : '';
+  const prompt = isHebrewQuestion ? 'agent@server:~$' : rawPrompt;
   const parts = challenge.commandTemplate.split('___');
 
   let cmdInner = '';
@@ -166,6 +169,7 @@ function renderCommandForge(challenge, zoneId) {
   });
 
   return `
+    ${questionHtml}
     <div class="terminal-window">
       <div class="terminal-titlebar">
         <div class="terminal-dots">
@@ -182,7 +186,7 @@ function renderCommandForge(challenge, zoneId) {
       </div>
     </div>
     <div class="spell-submit-area">
-      <button class="btn btn-primary" id="btn-spell-submit">Execute</button>
+      <button class="btn btn-primary" id="btn-spell-submit">הרץ פקודה</button>
     </div>
   `;
 }
@@ -205,42 +209,48 @@ function attachCommandForgeListeners(challenge) {
   }
 }
 
+function normalizeBashAnswer(str) {
+  return String(str).trim().replace(/\s+/g, ' ');
+}
+
+function evaluateCommandForge(challenge, rawUserAnswers) {
+  const userAnswers = rawUserAnswers.map(normalizeBashAnswer);
+  const expected = challenge.answers.map(normalizeBashAnswer);
+  const alternatives = challenge.acceptedAlternatives || [];
+  if (userAnswers.length !== expected.length) {
+    return { correct: false, perBlank: expected.map(() => false) };
+  }
+  const perBlank = userAnswers.map((ans, i) => {
+    const alts = Array.isArray(alternatives[i]) ? alternatives[i].map(normalizeBashAnswer) : [];
+    return ans === expected[i] || alts.includes(ans);
+  });
+  return { correct: perBlank.every(Boolean), perBlank };
+}
+
 function submitCommandForge(challenge) {
   const submitBtn = document.getElementById('btn-spell-submit');
   if (submitBtn) submitBtn.disabled = true;
 
-  const userAnswers = [];
+  const rawAnswers = [];
   let idx = 0;
   while (true) {
     const input = document.getElementById('blank-' + idx);
     if (!input) break;
-    userAnswers.push(input.value.trim().toLowerCase());
+    rawAnswers.push(input.value);
     input.disabled = true;
     idx++;
   }
 
-  // Support acceptedAlternatives for flag synonyms (-la vs -al etc)
-  const expected = challenge.answers.map(a => a.trim().toLowerCase());
-  const alternatives = challenge.acceptedAlternatives || [];
+  const { correct, perBlank } = evaluateCommandForge(challenge, rawAnswers);
 
-  let correct = userAnswers.length === expected.length;
-  if (correct) {
-    correct = userAnswers.every((ans, i) => {
-      const alts = alternatives[i] ? alternatives[i].map(a => a.trim().toLowerCase()) : [];
-      return ans === expected[i] || alts.includes(ans);
-    });
-  }
-
-  for (let i = 0; i < expected.length; i++) {
+  for (let i = 0; i < perBlank.length; i++) {
     const inp = document.getElementById('blank-' + i);
     if (inp) {
-      const alts = alternatives[i] ? alternatives[i].map(a => a.trim().toLowerCase()) : [];
-      const isCorrect = userAnswers[i] === expected[i] || alts.includes(userAnswers[i]);
-      inp.classList.add(isCorrect ? 'correct' : 'wrong');
+      inp.classList.add(perBlank[i] ? 'correct' : 'wrong');
     }
   }
 
-  window.game.handleAnswer(correct, userAnswers);
+  window.game.handleAnswer(correct, rawAnswers);
 }
 
 // ============================================================
@@ -261,7 +271,7 @@ function renderScriptDebug(challenge, zoneId) {
     return `
       <button class="option-btn" data-orig-index="${item.origIdx}" id="opt-${i}">
         <span class="option-label">${letter}</span>
-        <span class="option-text">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
+        <span class="option-text" dir="auto">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
       </button>
     `;
   }).join('');
@@ -325,7 +335,7 @@ function renderFlagMap(challenge, zoneId) {
   `).join('');
 
   const defsHtml = shuffledDefs.map((d, i) => `
-    <div class="binding-item" id="def-${i}" data-def-pos="${i}" data-orig-idx="${d.origIdx}">
+    <div class="binding-item" id="def-${i}" data-def-pos="${i}" data-orig-idx="${d.origIdx}" dir="auto">
       ${escapeHtml(d.def)}
     </div>
   `).join('');
@@ -342,7 +352,7 @@ function renderFlagMap(challenge, zoneId) {
       </div>
     </div>
     <div class="binding-submit-area">
-      <button class="btn btn-primary hidden" id="btn-binding-submit">Submit</button>
+      <button class="btn btn-primary hidden" id="btn-binding-submit">שלח התאמות</button>
     </div>
   `;
 }
@@ -468,7 +478,7 @@ function attachFlagMapListeners(challenge) {
 function renderPipeBuilder(challenge, zoneId) {
   const goalHtml = `
     <div class="pipe-goal">
-      <span class="pipe-goal-label"># MISSION:</span>
+      <span class="pipe-goal-label">משימה:</span>
       <span class="pipe-goal-text">${escapeHtml(challenge.goal)}</span>
     </div>
   `;
@@ -541,17 +551,22 @@ function applyHintMechanic(challenge) {
       break;
     }
     case 'command_forge': {
-      const input = document.getElementById('blank-0');
-      if (input && input.value === '') {
-        const firstChar = challenge.answers[0][0];
-        input.placeholder = firstChar + '...';
+      for (let i = 0; i < challenge.answers.length; i++) {
+        const input = document.getElementById('blank-' + i);
+        if (input && input.value.trim() === '') {
+          const firstChar = challenge.answers[i][0];
+          input.placeholder = firstChar + '...';
+          break;
+        }
       }
       break;
     }
     case 'flag_map': {
       if (flagMapState) {
         for (let i = 0; i < flagMapState.pairs.length; i++) {
-          if (!flagMapState.matched.hasOwnProperty(i)) {
+          if (!Object.prototype.hasOwnProperty.call(flagMapState.matched, i)) {
+            const termEl = document.getElementById('term-' + i);
+            if (termEl) termEl.style.border = '2px solid #eab308';
             document.querySelectorAll('[id^="def-"]').forEach(el => {
               if (parseInt(el.dataset.origIdx) === i) {
                 el.style.border = '2px solid #eab308';
@@ -571,7 +586,7 @@ function applyHintMechanic(challenge) {
 // ============================================================
 
 function renderReveal(params) {
-  const { correct, challenge, xpGained, hpLost, isStreak, isPerfect, streakBonus } = params;
+  const { correct, challenge, xpGained, hpLost, isStreak, isPerfect, streakBonus, isReplay } = params;
 
   const titleEl = document.getElementById('reveal-title');
   titleEl.textContent = correct ? 'פקודה בוצעה!' : 'שגיאה בביצוע!';
@@ -600,9 +615,10 @@ function renderReveal(params) {
   }
 
   if (correct && isPerfect) {
+    const perfXP = isReplay ? Math.floor(PERFECT_BONUS_XP * REPLAY_XP_MULTIPLIER) : PERFECT_BONUS_XP;
     const perfBadge = document.createElement('div');
     perfBadge.className = 'reward-badge reward-xp';
-    perfBadge.textContent = 'מושלם +30 XP';
+    perfBadge.textContent = 'מושלם +' + perfXP + ' XP';
     rewards.appendChild(perfBadge);
   }
 
@@ -621,14 +637,15 @@ function renderReveal(params) {
 function formatCorrectAnswer(challenge) {
   switch (challenge.type) {
     case 'terminal_oracle':
-    case 'script_debug':
     case 'pipe_builder':
-      return `<pre dir="ltr" style="font-family:var(--font-code);font-size:13px;color:#00ff41;">${escapeHtml(challenge.options[challenge.correct])}</pre>`;
+      return `<pre dir="ltr" style="font-family:var(--font-code);font-size:13px;color:#00ff41;text-align:left;">${escapeHtml(challenge.options[challenge.correct])}</pre>`;
+    case 'script_debug':
+      return `<div dir="auto" style="font-size:14px;color:#00ff41;">${escapeHtml(challenge.options[challenge.correct])}</div>`;
     case 'command_forge':
-      return `<pre dir="ltr" style="font-family:var(--font-code);font-size:13px;color:#00ff41;">${escapeHtml(challenge.answers.join(' '))}</pre>`;
+      return `<pre dir="ltr" style="font-family:var(--font-code);font-size:13px;color:#00ff41;text-align:left;">${escapeHtml(challenge.answers.join(' '))}</pre>`;
     case 'flag_map':
       return challenge.pairs
-        .map(p => `<div dir="ltr" style="font-family:var(--font-code);font-size:12px;">${escapeHtml(p.term)} - ${escapeHtml(p.definition)}</div>`)
+        .map(p => `<div dir="auto" style="font-size:13px;"><span dir="ltr" style="font-family:var(--font-code);">${escapeHtml(p.term)}</span> - ${escapeHtml(p.definition)}</div>`)
         .join('');
     default:
       return '';

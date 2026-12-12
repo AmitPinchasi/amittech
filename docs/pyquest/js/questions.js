@@ -123,7 +123,7 @@ function renderOutputOracle(challenge, zoneId) {
     return `
       <button class="option-btn" data-orig-index="${item.origIdx}" id="opt-${i}">
         <span class="option-label">${letter}</span>
-        <span class="option-text">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
+        <span class="option-text" dir="auto">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
       </button>
     `;
   }).join('');
@@ -193,6 +193,24 @@ function renderSpellCompletion(challenge, zoneId) {
   `;
 }
 
+function normalizePyAnswer(str) {
+  return String(str).trim().replace(/\s+/g, ' ').replace(/'/g, '"');
+}
+
+function evaluateSpellCompletion(challenge, rawUserAnswers) {
+  const userAnswers = rawUserAnswers.map(normalizePyAnswer);
+  const expected = challenge.answers.map(normalizePyAnswer);
+  const alternatives = challenge.acceptedAlternatives || [];
+  if (userAnswers.length !== expected.length) {
+    return { correct: false, perBlank: expected.map(() => false) };
+  }
+  const perBlank = userAnswers.map((ans, i) => {
+    const alts = Array.isArray(alternatives[i]) ? alternatives[i].map(normalizePyAnswer) : [];
+    return ans === expected[i] || alts.includes(ans);
+  });
+  return { correct: perBlank.every(Boolean), perBlank };
+}
+
 function attachSpellCompletionListeners(challenge) {
   // Focus first input
   const firstInput = document.getElementById('blank-0');
@@ -219,31 +237,27 @@ function submitSpellCompletion(challenge) {
   if (submitBtn) submitBtn.disabled = true;
 
   // Collect all blank values
-  const userAnswers = [];
+  const rawAnswers = [];
   let idx = 0;
   while (true) {
     const input = document.getElementById('blank-' + idx);
     if (!input) break;
-    userAnswers.push(input.value.trim().toLowerCase());
+    rawAnswers.push(input.value);
     input.disabled = true;
     idx++;
   }
 
-  // Compare with expected answers
-  const expected = challenge.answers.map(a => a.trim().toLowerCase());
-  const correct = userAnswers.length === expected.length &&
-    userAnswers.every((ans, i) => ans === expected[i]);
+  const { correct, perBlank } = evaluateSpellCompletion(challenge, rawAnswers);
 
   // Visual feedback on inputs
-  for (let i = 0; i < expected.length; i++) {
+  for (let i = 0; i < perBlank.length; i++) {
     const inp = document.getElementById('blank-' + i);
     if (inp) {
-      const isCorrect = userAnswers[i] === expected[i];
-      inp.classList.add(isCorrect ? 'correct' : 'wrong');
+      inp.classList.add(perBlank[i] ? 'correct' : 'wrong');
     }
   }
 
-  window.game.handleAnswer(correct, userAnswers);
+  window.game.handleAnswer(correct, rawAnswers);
 }
 
 // ============================================================
@@ -263,7 +277,7 @@ function renderCorruptionScan(challenge, zoneId) {
     return `
       <button class="option-btn" data-orig-index="${item.origIdx}" id="opt-${i}">
         <span class="option-label">${letter}</span>
-        <span class="option-text">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
+        <span class="option-text" dir="auto">${escapeHtml(item.text).replace(/\n/g, '<br>')}</span>
       </button>
     `;
   }).join('');
@@ -311,13 +325,13 @@ function renderNameBinding(challenge, zoneId) {
   };
 
   const termsHtml = pairs.map((p, i) => `
-    <div class="binding-item" id="term-${i}" data-term-idx="${i}">
+    <div class="binding-item" id="term-${i}" data-term-idx="${i}" dir="auto">
       ${escapeHtml(p.term)}
     </div>
   `).join('');
 
   const defsHtml = shuffledDefs.map((d, i) => `
-    <div class="binding-item" id="def-${i}" data-def-pos="${i}" data-orig-idx="${d.origIdx}">
+    <div class="binding-item" id="def-${i}" data-def-pos="${i}" data-orig-idx="${d.origIdx}" dir="auto">
       ${escapeHtml(d.def)}
     </div>
   `).join('');
@@ -325,16 +339,16 @@ function renderNameBinding(challenge, zoneId) {
   return `
     <div class="name-binding-container">
       <div class="binding-column">
-        <div class="binding-column-label">Terms</div>
+        <div class="binding-column-label">מונחים</div>
         ${termsHtml}
       </div>
       <div class="binding-column">
-        <div class="binding-column-label">Definitions</div>
+        <div class="binding-column-label">הגדרות</div>
         ${defsHtml}
       </div>
     </div>
     <div class="binding-submit-area">
-      <button class="btn btn-primary hidden" id="btn-binding-submit">Submit Matches</button>
+      <button class="btn btn-primary hidden" id="btn-binding-submit">שלח התאמות</button>
     </div>
   `;
 }
@@ -497,20 +511,23 @@ function applyHintMechanic(challenge) {
     }
     case 'spell_completion': {
       // Reveal first character of first empty answer
-      const input = document.getElementById('blank-0');
-      if (input && input.value === '') {
-        const firstChar = challenge.answers[0][0];
-        input.placeholder = firstChar + '...';
+      for (let i = 0; i < challenge.answers.length; i++) {
+        const input = document.getElementById('blank-' + i);
+        if (input && input.value.trim() === '') {
+          const firstChar = challenge.answers[i][0];
+          input.placeholder = firstChar + '...';
+          break;
+        }
       }
       break;
     }
     case 'name_binding': {
-      // Reveal one correct pairing visually
+      // Reveal one correct pairing visually (highlight both term and matching definition)
       if (nameBindingState) {
-        // Find first unmatched term
         for (let i = 0; i < nameBindingState.pairs.length; i++) {
-          if (!nameBindingState.matched.hasOwnProperty(i)) {
-            // Highlight the correct def for this term
+          if (!Object.prototype.hasOwnProperty.call(nameBindingState.matched, i)) {
+            const termEl = document.getElementById('term-' + i);
+            if (termEl) termEl.style.border = '2px solid #eab308';
             document.querySelectorAll('[id^="def-"]').forEach(el => {
               if (parseInt(el.dataset.origIdx) === i) {
                 el.style.border = '2px solid #eab308';
@@ -542,6 +559,7 @@ function renderReveal(params) {
     isStreak,
     isPerfect,
     streakBonus,
+    isReplay,
   } = params;
 
   const titleEl = document.getElementById('reveal-title');
@@ -575,9 +593,10 @@ function renderReveal(params) {
   }
 
   if (correct && isPerfect) {
+    const perfXP = isReplay ? Math.floor(PERFECT_BONUS_XP * REPLAY_XP_MULTIPLIER) : PERFECT_BONUS_XP;
     const perfBadge = document.createElement('div');
     perfBadge.className = 'reward-badge reward-xp';
-    perfBadge.textContent = 'מושלם +30 XP';
+    perfBadge.textContent = 'מושלם +' + perfXP + ' XP';
     rewards.appendChild(perfBadge);
   }
 
@@ -600,14 +619,15 @@ function renderReveal(params) {
 function formatCorrectAnswer(challenge) {
   switch (challenge.type) {
     case 'output_oracle':
+      return `<div dir="ltr" style="text-align:left;">${escapeHtml(challenge.options[challenge.correct]).replace(/\n/g, '<br>')}</div>`;
     case 'corruption_scan':
-      return escapeHtml(challenge.options[challenge.correct]).replace(/\n/g, '<br>');
+      return `<div dir="auto">${escapeHtml(challenge.options[challenge.correct]).replace(/\n/g, '<br>')}</div>`;
     case 'spell_completion':
-      return challenge.answers.join(', ');
+      return `<div dir="ltr" style="text-align:left;">${escapeHtml(challenge.answers.join(', '))}</div>`;
     case 'name_binding':
       return challenge.pairs
-        .map(p => `${escapeHtml(p.term)} → ${escapeHtml(p.definition)}`)
-        .join('<br>');
+        .map(p => `<div dir="auto"><span dir="ltr">${escapeHtml(p.term)}</span> - ${escapeHtml(p.definition)}</div>`)
+        .join('');
     default:
       return '';
   }

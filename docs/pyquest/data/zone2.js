@@ -15,7 +15,7 @@ window.ZONE_2 = {
       id: 0,
       name: "אבני הטקסט - מחרוזות הנטיפים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -58,7 +58,7 @@ window.ZONE_2 = {
       id: 1,
       name: "מבוך הרשימות",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -92,10 +92,10 @@ window.ZONE_2 = {
           type: "name_binding",
           narrative: "התאם כל מבנה נתונים למאפיין המרכזי שלו.",
           pairs: [
-            { term: "list", definition: "Mutable, ordered, allows duplicate values" },
-            { term: "tuple", definition: "Immutable, ordered, allows duplicate values" },
-            { term: "dict", definition: "Mutable, key-value pairs, keys must be unique" },
-            { term: "set", definition: "Mutable, unordered, no duplicate values allowed" },
+            { term: "list", definition: "ניתנת לשינוי (mutable), מסודרת, מאפשרת ערכים כפולים" },
+            { term: "tuple", definition: "בלתי ניתנת לשינוי (immutable), מסודרת, מאפשרת כפילויות" },
+            { term: "dict", definition: "ניתן לשינוי, זוגות מפתח-ערך, מפתחות ייחודיים" },
+            { term: "set", definition: "ניתן לשינוי, ללא סדר קבוע, ללא ערכים כפולים" },
           ],
           explanation: "רשימות ומילונים הם ניתנים לשינוי (mutable). טאפלים אינם ניתנים לשינוי. לסטים אין כפילויות ואין סדר מובטח. מילונים ממפים מפתחות לערכים.",
           hint: "התמקד ב: האם ניתן לשנות אותו (mutable)? האם יש חשיבות לסדר? האם ניתן לכלול כפילויות?",
@@ -114,7 +114,7 @@ window.ZONE_2 = {
       id: 2,
       name: "בוס - אשליית השינוי",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/1 - פייתון בסיסי/1.3 - מבני נתונים/1.3 - מבני נתונים - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -139,10 +139,10 @@ window.ZONE_2 = {
           narrative: "הבוס השחית גישה למילון. מצא את השגיאה.",
           code: 'inventory = {"sword": 1, "shield": 2, "potion": 5}\nprint(inventory["bow"])',
           options: [
-            "KeyError: 'bow' does not exist in the dictionary",
-            "Dicts must use integer keys, not strings",
-            "inventory should be a list, not a dict",
-            "Nothing is wrong",
+            "KeyError: המפתח 'bow' לא קיים במילון",
+            "מילונים חייבים להשתמש במספרים שלמים כמפתחות, לא במחרוזות",
+            "inventory צריך להיות רשימה ולא מילון",
+            "אין שגיאה בקוד",
           ],
           correct: 0,
           explanation: "גישה למפתח מילון שאינו קיים מעלה KeyError. 'bow' אינו ב-inventory. השתמש ב-inventory.get('bow', 0) לקבלת ערך ברירת מחדל בבטחה.",

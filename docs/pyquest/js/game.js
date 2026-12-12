@@ -117,9 +117,8 @@ function startEncounter(zoneId, encounterId, forceReset) {
   const existingStatus = getEncounterStatus(save, zoneId, encounterId);
   state.isReplay = existingStatus && existingStatus.stars > 0;
 
-  // Reset HP only at the start of a zone (first encounter) or on forced retry after game-over.
-  // HP persists across encounters within the same zone.
-  if (encounterId === 0 || forceReset) {
+  // Reset HP at the start of a zone, on forced retry, or if saved HP is depleted.
+  if (encounterId === 0 || forceReset || save.player.hp <= 0) {
     save.player.hp = MAX_HP;
     save.player.streak = 0;
   }
@@ -258,6 +257,7 @@ function handleAnswer(correct, userAnswer) {
     isStreak: save.player.streak >= STREAK_THRESHOLD,
     streakBonus,
     isPerfect: state.allCorrectSoFar && state.challengeIdx === encounter.challenges.length - 1,
+    isReplay: state.isReplay,
   });
 
   navigateTo('screen-answer-reveal');
@@ -327,11 +327,13 @@ function completeEncounter() {
     }
   }
 
+  const wasZoneComplete = getZoneStatus(save, state.zoneId) === 'complete';
   markEncounterComplete(save, state.zoneId, state.encounterId, stars);
   saveGame();
 
   // Check if all encounters in zone are done
-  const allDone = [0, 1, 2].every(i => {
+  const zone = ZONES[state.zoneId];
+  const allDone = zone.encounters.every((_, i) => {
     const s = getEncounterStatus(save, state.zoneId, i);
     return s && s.stars > 0;
   });
@@ -345,8 +347,8 @@ function completeEncounter() {
   animateStars(stars);
   navigateTo('screen-encounter-complete');
 
-  // Store whether zone is now complete
-  state.zoneJustCompleted = allDone && getZoneStatus(save, state.zoneId) === 'complete';
+  // Show Zone Clear screen only when the zone was just completed for the first time
+  state.zoneJustCompleted = !wasZoneComplete && allDone && getZoneStatus(save, state.zoneId) === 'complete';
 }
 
 // ============================================================
@@ -364,15 +366,10 @@ function showZoneClear() {
 
   // XP breakdown
   const breakdown = document.getElementById('zone-clear-xp');
-  const totalZoneXP = [0, 1, 2].reduce((sum, i) => {
-    const enc = zone.encounters[i];
-    return sum + enc.challenges.length * BASE_XP_CORRECT;
-  }, 0);
-
   breakdown.innerHTML = `
-    <div class="xp-line"><span>אתגרים נפתרו</span><span>${state.encounterCorrectCount * BASE_XP_CORRECT} XP</span></div>
-    <div class="xp-line"><span>XP בונוס</span><span>${state.encounterXP} XP</span></div>
-    <div class="xp-line total"><span>סך אזור ${state.zoneId}</span><span>${save.player.xp} XP</span></div>
+    <div class="xp-line"><span>אתגרים נפתרו בקרב הבוס</span><span>${state.encounterCorrectCount} / ${state.encounterTotalChallenges}</span></div>
+    <div class="xp-line"><span>XP מקרב הבוס</span><span>+${state.encounterXP} XP</span></div>
+    <div class="xp-line total"><span>סך הכל XP מצטבר</span><span>${save.player.xp} XP</span></div>
   `;
 
   // Level up banner
@@ -432,7 +429,7 @@ function useHint() {
   playHint();
 
   // Show hint text
-  showHintForChallenge(challenge, challenge.hint || 'No hint available.');
+  showHintForChallenge(challenge, challenge.hint || 'אין רמז זמין לשאלה זו.');
 
   // Apply type-specific mechanic
   applyHintMechanic(challenge);
@@ -461,7 +458,13 @@ function wireEvents() {
   });
 
   // --- World Map ---
-  // (Zone node clicks are handled inside renderWorldMap)
+  const mapToMenuBtn = document.getElementById('btn-map-to-menu');
+  if (mapToMenuBtn) {
+    mapToMenuBtn.addEventListener('click', () => {
+      playClick();
+      initMenu();
+    });
+  }
 
   // --- Zone Select ---
   document.getElementById('btn-back-to-map').addEventListener('click', () => {

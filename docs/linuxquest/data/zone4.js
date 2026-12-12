@@ -9,7 +9,7 @@ window.ZONE_4 = {
       id: 0,
       name: "ציד הדפוסים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -57,10 +57,10 @@ window.ZONE_4 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "grep -v pattern", definition: "Show lines NOT matching pattern (invert match)" },
-            { term: "grep -n pattern", definition: "Show line numbers with matching lines" },
-            { term: "grep -r pattern dir/", definition: "Search recursively in all files under directory" },
-            { term: "grep -E 'pat1|pat2'", definition: "Extended regex: match either pattern1 or pattern2" }
+            { term: "grep -v pattern", definition: "מציג שורות שלא מתאימות לתבנית (חיפוש הפוך)" },
+            { term: "grep -n pattern", definition: "מציג מספרי שורות לצד התוצאות" },
+            { term: "grep -r pattern dir/", definition: "מחפש באופן רקורסיבי בכל הקבצים תחת התיקייה" },
+            { term: "grep -E 'pat1|pat2'", definition: "ביטוי רגולרי מורחב: מתאים לתבנית 1 או לתבנית 2" }
           ],
           narrative: "ארבעה דגלי grep חיוניים.",
           explanation: "-v = הפוך (לא מתאים), -n = מספרי שורות, -r = רקורסיבי, -E = regex מורחב. שילוב: grep -rn 'ERROR' /var/log/ = מצא בכל הלוגים עם מספרי שורות.",
@@ -72,7 +72,7 @@ window.ZONE_4 = {
       id: 1,
       name: "אלכימיית הטקסט",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -116,10 +116,10 @@ window.ZONE_4 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "sed 's/old/new/g'", definition: "Replace all occurrences of 'old' with 'new'" },
-            { term: "awk -F: '{print $1}'", definition: "Print first field using colon as delimiter" },
-            { term: "cut -d, -f2", definition: "Cut second field from CSV (comma-delimited)" },
-            { term: "wc -l", definition: "Count number of lines in input" }
+            { term: "sed 's/old/new/g'", definition: "מחליף את כל המופעים של old ב-new" },
+            { term: "awk -F: '{print $1}'", definition: "מדפיס את השדה הראשון עם נקודתיים כמפריד" },
+            { term: "cut -d, -f2", definition: "חותך את העמודה השנייה מקובץ CSV (מופרד בפסיקים)" },
+            { term: "wc -l", definition: "סופר את מספר השורות בקלט" }
           ],
           narrative: "ארבעת כלי עיבוד הטקסט המרכזיים.",
           explanation: "sed לחיפוש/החלפה, awk לעיבוד עמודות עם delimiter מותאם, cut לחיתוך עמודות פשוט, wc לספירה. כולם פועלים טוב עם pipes.",
@@ -131,11 +131,11 @@ window.ZONE_4 = {
       id: 2,
       name: "בוס - שד הלוגים",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.5 - פקודות מתקדמות/1.5 - פקודות מתקדמות - הרצאה/",
       challenges: [
         {
           type: "pipe_builder",
-          goal: "Extract all unique IP addresses from access.log (IPs are first field)",
+          goal: "חלץ את כל כתובות ה-IP הייחודיות מ-access.log (ה-IP הוא השדה הראשון)",
           options: [
             "awk '{print $1}' access.log | sort | uniq",
             "grep -E '[0-9]+\\.[0-9]+' access.log | sort",
@@ -168,10 +168,10 @@ window.ZONE_4 = {
           filename: "analyze.sh",
           script: "#!/bin/bash\nawk -F ' ' '{print $2}' access.log | sort | uniq -c | sort -nr | head -10",
           options: [
-            "The delimiter in -F ' ' has an extra space but the real issue is that HTTP method is field 6 in standard Apache logs, not field 2",
-            "awk syntax is wrong",
-            "sort -nr should be sort -rn",
-            "head -10 should be tail -10"
+            "שיטת ה-HTTP נמצאת בשדה 6 בלוג Apache תקני, לא בשדה 2",
+            "תחביר פקודת awk שגוי",
+            "sort -nr צריך להיות sort -rn",
+            "head -10 צריך להיות tail -10"
           ],
           correct: 0,
           narrative: "הסקריפט מחזיר תוצאות שגויות.",
@@ -180,7 +180,7 @@ window.ZONE_4 = {
         },
         {
           type: "pipe_builder",
-          goal: "Find top 5 IPs making most requests in access.log",
+          goal: "מצא את 5 כתובות ה-IP ששלחו הכי הרבה בקשות ב-access.log",
           options: [
             "awk '{print $1}' access.log | sort | uniq -c | sort -nr | head -5",
             "grep -c access.log | head -5",

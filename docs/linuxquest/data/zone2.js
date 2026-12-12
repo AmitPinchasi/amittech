@@ -9,7 +9,7 @@ window.ZONE_2 = {
       id: 0,
       name: "חנות המשתנים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -45,10 +45,10 @@ window.ZONE_2 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "$HOME", definition: "Path to user home directory" },
-            { term: "$PATH", definition: "Colon-separated executable search directories" },
-            { term: "$USER", definition: "Current logged-in username" },
-            { term: "$SHELL", definition: "Path to current shell executable" }
+            { term: "$HOME", definition: "הנתיב לתיקיית הבית של המשתמש" },
+            { term: "$PATH", definition: "רשימת התיקיות (מופרדות בנקודתיים) לחיפוש פקודות" },
+            { term: "$USER", definition: "שם המשתמש המחובר כרגע" },
+            { term: "$SHELL", definition: "הנתיב לקובץ המעטפת (shell) הפעילה" }
           ],
           narrative: "ארבעה משתני סביבה חיוניים.",
           explanation: "$HOME נתיב הבית, $PATH היכן לחפש פקודות, $USER שם המשתמש, $SHELL המעטפת הנוכחית. כולם זמינים בכל session.",
@@ -60,7 +60,7 @@ window.ZONE_2 = {
       id: 1,
       name: "זרמי הנתונים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -84,7 +84,7 @@ window.ZONE_2 = {
         },
         {
           type: "pipe_builder",
-          goal: "List only directories in /etc (lines starting with 'd')",
+          goal: "הצג רק תיקיות בתוך /etc (שורות שמתחילות באות d)",
           options: [
             "ls -la /etc | grep '^d'",
             "grep '^d' | ls -la /etc",
@@ -99,10 +99,10 @@ window.ZONE_2 = {
         {
           type: "flag_map",
           pairs: [
-            { term: ">", definition: "Redirect stdout to file (overwrite)" },
-            { term: ">>", definition: "Redirect stdout to file (append)" },
-            { term: "|", definition: "Pipe stdout of one command to stdin of next" },
-            { term: "2>", definition: "Redirect stderr to file" }
+            { term: ">", definition: "מפנה stdout לקובץ ודורס את תוכנו הקודם" },
+            { term: ">>", definition: "מפנה stdout לקובץ ומוסיף לסופו" },
+            { term: "|", definition: "מעביר את הפלט של פקודה אחת כקלט לפקודה הבאה" },
+            { term: "2>", definition: "מפנה פלט שגיאות (stderr) לקובץ" }
           ],
           narrative: "ארבעה אופרטורי הפניה.",
           explanation: "> כותב (מחליף), >> מוסיף, | מעביר בין פקודות, 2> לשגיאות. אלה כלי יסוד של bash. ניתן לשלב: cmd > out.txt 2>/dev/null",
@@ -114,17 +114,17 @@ window.ZONE_2 = {
       id: 2,
       name: "בוס - הצינור השבור",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.3 - אז מה זה באש/1.3 - אז מה זה באש - הרצאה/",
       challenges: [
         {
           type: "script_debug",
           filename: "backup.sh",
           script: "#!/bin/bash\nname=agent47\necho \"Backing up files for $name\"\ncp /home/$name/* /backup/\necho \"Backup complete for $name\"",
           options: [
-            "Missing quotes around $name in cp command - spaces in paths could break it",
-            "Wrong shebang",
-            "cp syntax is backwards",
-            "Missing mkdir for /backup/"
+            "חסרות מרכאות סביב $name בפקודת cp - רווחים בנתיב ישברו את הפקודה",
+            "שורת ה-shebang שגויה",
+            "התחביר של cp הפוך (יעד לפני מקור)",
+            "חסרה פקודת mkdir עבור /backup/"
           ],
           correct: 0,
           narrative: "סקריפט הגיבוי נכשל עם שמות קבצים שיש בהם רווח.",
@@ -144,7 +144,7 @@ window.ZONE_2 = {
         },
         {
           type: "pipe_builder",
-          goal: "Count unique users in /etc/passwd (first field, colon separator)",
+          goal: "ספור כמה משתמשים ייחודיים יש ב-/etc/passwd (שדה ראשון, מופרד בנקודתיים)",
           options: [
             "cut -d: -f1 /etc/passwd | sort | uniq | wc -l",
             "wc -l | cut -d: -f1 /etc/passwd",

@@ -9,7 +9,7 @@ window.ZONE_1 = {
       id: 0,
       name: "מפת הקבצים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -46,10 +46,10 @@ window.ZONE_1 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "pwd", definition: "Print current directory path" },
-            { term: "cd ~", definition: "Go to home directory" },
-            { term: "cd -", definition: "Go to previous directory" },
-            { term: "ls -a", definition: "Show hidden files (dotfiles)" }
+            { term: "pwd", definition: "מדפיס את הנתיב המלא של התיקייה הנוכחית" },
+            { term: "cd ~", definition: "עובר לתיקיית הבית של המשתמש" },
+            { term: "cd -", definition: "חוזר לתיקייה הקודמת שהיית בה" },
+            { term: "ls -a", definition: "מציג גם קבצים מוסתרים (המתחילים בנקודה)" }
           ],
           narrative: "ארבע פקודות ניווט בסיסיות.",
           explanation: "pwd=איפה אני, cd ~=בית, cd -=אחורה, ls -a=כולל מוסתרים. אלה הכלים הבסיסיים לניווט בטרמינל.",
@@ -61,7 +61,7 @@ window.ZONE_1 = {
       id: 1,
       name: "בית הקבצים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
       challenges: [
         {
           type: "command_forge",
@@ -95,10 +95,10 @@ window.ZONE_1 = {
         {
           type: "flag_map",
           pairs: [
-            { term: "touch file.txt", definition: "Create empty file or update timestamp" },
-            { term: "mkdir -p a/b/c", definition: "Create nested directories" },
-            { term: "rm -rf dir/", definition: "Delete directory and all contents" },
-            { term: "cp -r src/ dst/", definition: "Copy directory recursively" }
+            { term: "touch file.txt", definition: "יוצר קובץ ריק חדש או מעדכן את חותמת הזמן שלו" },
+            { term: "mkdir -p a/b/c", definition: "יוצר עץ תיקיות מקוננות בפקודה אחת" },
+            { term: "rm -rf dir/", definition: "מוחק תיקייה ואת כל תוכנה באופן רקורסיבי" },
+            { term: "cp -r src/ dst/", definition: "מעתיק תיקייה וכל תוכנה באופן רקורסיבי" }
           ],
           narrative: "פקודות ניהול קבצים מתקדמות.",
           explanation: "touch ליצירה, mkdir -p לתיקיות מקוננות, rm -rf למחיקה (זהירות!), cp -r להעתקת תיקיות. -p ו-r הם דגלים חשובים לזכור.",
@@ -110,14 +110,14 @@ window.ZONE_1 = {
       id: 2,
       name: "בוס - שד הכאוס",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.2 - ניווט בקבצים/1.2 - ניווט בקבצים - הרצאה/",
       challenges: [
         {
           type: "command_forge",
           prompt: "agent47@fileserver:~$",
           commandTemplate: "find ___ -name '*.log'",
-          answers: ["/var/log", "."],
-          acceptedAlternatives: [["/var/log", ".", "/", "/var"]],
+          answers: ["/var/log"],
+          acceptedAlternatives: [[".", "/", "/var"]],
           narrative: "שד הכאוס פיזר לוגים בכל מקום. מצא אותם.",
           explanation: "find חיפוש רקורסיבי בכל תת-תיקיות. תחביר: find [נתיב] [תנאי]. -name לחיפוש לפי שם, תומך בתבניות wildcard כמו *.log.",
           hint: "find [נתיב] -name [תבנית]. . = תיקייה נוכחית."
@@ -142,10 +142,10 @@ window.ZONE_1 = {
           filename: "navigate.sh",
           script: "#!/bin/bash\ncd /tmp\nls -la\ncd /nonexistent && echo 'found it'\necho 'done'",
           options: [
-            "cd /nonexistent fails silently - should use || for error handling",
-            "ls -la is invalid",
-            "echo needs quotes",
-            "Missing shebang"
+            "הפקודה cd /nonexistent נכשלת בלי טיפול בשגיאה - צריך להשתמש ב-|| לטיפול בכישלון",
+            "הפקודה ls -la לא תקינה",
+            "echo חייבת מרכאות כפולות בלבד",
+            "חסרה שורת shebang בתחילת הסקריפט"
           ],
           correct: 0,
           narrative: "סקריפט הניווט קורס בשקט. מצא למה.",
@@ -154,7 +154,7 @@ window.ZONE_1 = {
         },
         {
           type: "pipe_builder",
-          goal: "Find all .txt files in current directory, show only first 5 results",
+          goal: "מצא את כל קבצי .txt בתיקייה הנוכחית והצג רק את 5 התוצאות הראשונות",
           options: [
             "find . -name '*.txt' | head -5",
             "head -5 | find . -name '*.txt'",

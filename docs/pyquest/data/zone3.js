@@ -15,7 +15,7 @@ window.ZONE_3 = {
       id: 0,
       name: "הצומת המסתעפת - פרשת הדרכים של התנאים",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.1 - בקרת זרימה/2.1 - בקרת זרימה - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.1 - בקרת זרימה/2.1 - בקרת זרימה - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -47,10 +47,10 @@ window.ZONE_3 = {
           type: "name_binding",
           narrative: "התאם כל אופרטור השוואה למשמעותו.",
           pairs: [
-            { term: "==", definition: "Equal to - checks if two values are the same" },
-            { term: "!=", definition: "Not equal to - checks if two values differ" },
-            { term: ">=", definition: "Greater than or equal to" },
-            { term: "<=", definition: "Less than or equal to" },
+            { term: "==", definition: "שווה ל- - בודק אם שני ערכים זהים" },
+            { term: "!=", definition: "לא שווה ל- - בודק אם שני ערכים שונים" },
+            { term: ">=", definition: "גדול או שווה ל-" },
+            { term: "<=", definition: "קטן או שווה ל-" },
           ],
           explanation: "אופרטורי השוואה מחזירים True או False. == בודק שוויון (לא השמה), != בודק אי-שוויון, >= ו-<= כוללים את מקרה השוויון.",
           hint: "זכור ש-= הוא השמה, בעוד == הוא השוואה. האחרים מוסיפים בדיקות אי-שוויון.",
@@ -61,7 +61,7 @@ window.ZONE_3 = {
       id: 1,
       name: "קטקומבות הלולאות",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.2 - לולאות/2.2 - לולאות - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.2 - לולאות/2.2 - לולאות - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -104,7 +104,7 @@ window.ZONE_3 = {
       id: 2,
       name: "בוס - הלולאה האינסופית",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.2 - לולאות/2.2 - לולאות - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/2 - בקרת זרימה ולולאות/2.2 - לולאות/2.2 - לולאות - הרצאה/",
       challenges: [
         {
           type: "output_oracle",
@@ -125,6 +125,7 @@ window.ZONE_3 = {
           narrative: "הבוס דורש הבנת רשימה עם סינון - רק ריבועים זוגיים.",
           codeTemplate: 'evens = [x for x in range(10) if ___]\nprint(evens)',
           answers: ["x % 2 == 0"],
+          acceptedAlternatives: [["x%2==0", "x % 2 == 0", "not x % 2"]],
           explanation: "x % 2 == 0 הוא התנאי למספרים זוגיים. הבנת הרשימה מסננת ערכי x מ-range(10) שבהם תנאי זה הוא True: [0,2,4,6,8].",
           hint: "מספר הוא זוגי אם השארית בחילוק ב-2 שווה 0. השתמש באופרטור המודולו.",
         },
@@ -133,10 +134,10 @@ window.ZONE_3 = {
           narrative: "לולאת ה-while של הבוס היא אינסופית. מצא את הרכיב החסר.",
           code: 'count = 0\nwhile count < 5:\n    print(count)',
           options: [
-            "count is never incremented, causing an infinite loop",
-            "while should be replaced with for",
-            "The condition should be count > 5",
-            "Nothing is wrong, it stops at 5",
+            "המשתנה count לא מתקדם בלולאה, מה שיוצר לולאה אינסופית",
+            "חייבים להחליף את while ב-for",
+            "התנאי צריך להיות count > 5",
+            "אין שגיאה, הלולאה עוצרת ב-5",
           ],
           correct: 0,
           explanation: "count מתחיל ב-0 ולעולם לא משתנה כי count += 1 חסר בתוך הלולאה. התנאי count < 5 נשאר True לנצח, ויוצר לולאה אינסופית.",

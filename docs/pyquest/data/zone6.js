@@ -15,17 +15,17 @@ window.ZONE_6 = {
       id: 0,
       name: "מבצר הבנאי",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.3 - מתודות קסם/5.3 - מתודות קסם - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.3 - מתודות קסם/5.3 - מתודות קסם - הרצאה/",
       challenges: [
         {
           type: "corruption_scan",
           narrative: "למתודת מחלקה חסר self. מצא את הבאג.",
           code: 'class Circle:\n    def __init__(self, radius):\n        self.radius = radius\n    \n    def area():\n        return 3.14 * self.radius**2',
           options: [
-            "area() is missing 'self' as its first parameter",
-            "__init__ should not have self",
-            "area() should be named __area__",
-            "Nothing is wrong",
+            "למתודה area() חסר self כפרמטר ראשון",
+            "ל-__init__ לא צריך להיות פרמטר self",
+            "המתודה area() צריכה להיקרא __area__",
+            "אין שגיאה בקוד",
           ],
           correct: 0,
           explanation: "כל מתודות המופע חייבות לקבל 'self' כפרמטר ראשון. ללא זה, פייתון לא יכול להעביר את המופע למתודה. תיקון: def area(self):",
@@ -44,10 +44,10 @@ window.ZONE_6 = {
           type: "name_binding",
           narrative: "התאם כל מתודת קסם למה שפייתון קורא לה עבורו.",
           pairs: [
-            { term: "__str__", definition: "Called by str() and print() for human-readable output" },
-            { term: "__repr__", definition: "Called by repr() for developer-readable representation" },
-            { term: "__len__", definition: "Called by len() to get the object's length" },
-            { term: "__add__", definition: "Called by the + operator between two objects" },
+            { term: "__str__", definition: "נקראת על ידי str() ו-print() לפלט קריא למשתמש" },
+            { term: "__repr__", definition: "נקראת על ידי repr() לייצוג מדויק למפתחים" },
+            { term: "__len__", definition: "נקראת על ידי len() כדי להחזיר את אורך האובייקט" },
+            { term: "__add__", definition: "נקראת על ידי אופרטור + בין שני אובייקטים" },
           ],
           explanation: "__str__ היא עבור משתמשים (print), __repr__ עבור מפתחים (דיבאג), __len__ מאפשרת len(), __add__ מאפשרת את אופרטור +. אלו נקראות מתודות 'dunder' (קו תחתון כפול).",
           hint: "חשוב מתי כל אחת מופעלת: הדפסה, חיבור, מדידת אורך, או בדיקה מפורטת.",
@@ -55,7 +55,7 @@ window.ZONE_6 = {
         {
           type: "spell_completion",
           narrative: "הגדר את __str__ כדי שגיבורים יוכלו להיות מודפסים בצורה קריאה.",
-          codeTemplate: 'class Hero:\n    def __init__(self, name):\n        self.name = name\n    \n    def _____(self):\n        return f"Hero: {self.name}"\n\nh = Hero("Rylan")\nprint(h)',
+          codeTemplate: 'class Hero:\n    def __init__(self, name):\n        self.name = name\n    \n    def ___(self):\n        return f"Hero: {self.name}"\n\nh = Hero("Rylan")\nprint(h)',
           answers: ["__str__"],
           explanation: "__str__ נקראת כאשר משתמשים ב-print() או str() על אובייקט. היא צריכה להחזיר ייצוג מחרוזת ידידותי למשתמש. ללא זה, print(h) יציג <__main__.Hero object at 0x...>.",
           hint: "איזו מתודת קסם גורמת לאובייקט להיות מודפס בצורה נאה? היא מתחילה ומסתיימת בקו תחתון כפול.",
@@ -66,7 +66,7 @@ window.ZONE_6 = {
       id: 1,
       name: "אולם הירושה",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.5 - הורשה/5.5 - הורשה - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.5 - הורשה/5.5 - הורשה - הרצאה/",
       challenges: [
         {
           type: "spell_completion",
@@ -99,10 +99,10 @@ window.ZONE_6 = {
           narrative: "לפרופרטי חסר הדקורטור שלו. מצא את הבאג.",
           code: 'class Temperature:\n    def __init__(self, celsius):\n        self._celsius = celsius\n    \n    def fahrenheit(self):\n        return self._celsius * 9/5 + 32\n\nt = Temperature(100)\nprint(t.fahrenheit)',
           options: [
-            "fahrenheit is missing @property decorator; t.fahrenheit calls the method without (), not the result",
-            "fahrenheit formula is wrong",
-            "_celsius should be celsius without underscore",
-            "Nothing is wrong",
+            "ל-fahrenheit חסר הדקורטור @property; בלי סוגריים מודפס אובייקט המתודה ולא התוצאה",
+            "הנוסחה להמרת הטמפרטורה שגויה",
+            "השדה _celsius חייב להיקרא celsius בלי קו תחתון",
+            "אין שגיאה בקוד",
           ],
           correct: 0,
           explanation: "ללא @property, t.fahrenheit הוא אובייקט מתודה, לא הערך. יש לקרוא ל-t.fahrenheit() או להוסיף @property לפני def fahrenheit(self). עם @property, t.fahrenheit (ללא סוגריים) קורא למתודה.",
@@ -114,7 +114,7 @@ window.ZONE_6 = {
       id: 2,
       name: "בוס - הפנטום הפולימורפי",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.3 - מתודות קסם/5.3 - מתודות קסם - הרצאה/",
+      lectureUrl: "/תכנות-בסיסי/5 - תכנות מונחה עצמים/5.3 - מתודות קסם/5.3 - מתודות קסם - הרצאה/",
       challenges: [
         {
           type: "output_oracle",

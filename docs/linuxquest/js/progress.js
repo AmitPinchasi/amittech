@@ -59,11 +59,19 @@ function persistSave(save) {
 }
 
 function hasSave() {
-  return localStorage.getItem(SAVE_KEY) !== null;
+  try {
+    return localStorage.getItem(SAVE_KEY) !== null;
+  } catch (e) {
+    return false;
+  }
 }
 
 function wipeSave() {
-  localStorage.removeItem(SAVE_KEY);
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch (e) {
+    console.warn('[progress] Failed to wipe save:', e);
+  }
 }
 
 function isZoneUnlocked(save, zoneId) {

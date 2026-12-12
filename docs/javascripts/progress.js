@@ -2,6 +2,28 @@
   'use strict';
 
   var STORAGE_KEY = 'amittech_completed';
+  var LAST_VISITED_KEY = 'amittech_last_visited';
+  var VISITED_COURSES_KEY = 'amittech_visited_courses';
+  var DISMISSED_KEY = 'amittech_resume_dismissed';
+
+  var COURSE_NAMES = {
+    'תכנות-בסיסי': 'תכנות בסיסי',
+    'פיתוח-עם-AI': 'פיתוח עם AI',
+    'צד-שרת': 'פיתוח צד שרת',
+    'צד-לקוח': 'פיתוח צד לקוח',
+    'ארכיטקטורת-תוכנה': 'ארכיטקטורת תוכנה',
+    'ווינדוס-בסיסי': 'ווינדוס בסיסי',
+    'לינוקס-בסיסי': 'לינוקס בסיסי',
+    'רשתות': 'רשתות',
+    'מחקר-אתרים': 'מחקר אתרים',
+    'בודק-חדירות': 'בדיקת חדירות',
+    'מחקר-אתרים-מתקדם': 'מחקר אתרים מתקדם',
+    'ליבת-המחשב': 'ליבת המחשב',
+    'פיתוח-מערכות-ווינדוס': 'פיתוח מערכות ווינדוס',
+    'פיתוח-מערכות-לינוקס': 'פיתוח מערכות לינוקס',
+    'מחקר-חולשות': 'מחקר חולשות',
+    'תכנות-GPU': 'תכנות GPU ו-CUDA'
+  };
 
   // --- Storage ---
   function getCompleted() {
@@ -10,7 +32,28 @@
   }
 
   function saveCompleted(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+    catch(e) {}
+  }
+
+  function getLastVisited() {
+    try {
+      var raw = localStorage.getItem(LAST_VISITED_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || !parsed.url || !parsed.courseSlug) return null;
+      return parsed;
+    } catch(e) { return null; }
+  }
+
+  function getVisitedCourses() {
+    try { return JSON.parse(localStorage.getItem(VISITED_COURSES_KEY) || '{}'); }
+    catch(e) { return {}; }
+  }
+
+  function safeDecode(s) {
+    try { return decodeURIComponent(s || ''); }
+    catch(e) { return s || ''; }
   }
 
   // --- Path helpers ---
@@ -27,11 +70,63 @@
   // Blog posts and archives sit two or more levels deep like lessons do, but
   // they are not part of any course: there is nothing to mark complete and no
   // lesson before or after them, so both nav buttons would always be dead.
-  function isBlog(p) { return getCourse(p) === 'blog'; }
-  function isInCourse() { return pathParts(curPath()).length >= 1 && curPath() !== norm('/amittech') && curPath() !== '/'; }
+  function isBlog(p) { return getCourseDecoded(p) === 'blog'; }
   function isCourseIndex() { return pathParts(curPath()).length === 1; }
   function getCourse(p) { return pathParts(p)[0] || ''; }
+  function getCourseDecoded(p) { return safeDecode(getCourse(p)); }
   function getSection(p) { var pp = pathParts(p); return pp.length >= 2 ? pp[0] + '/' + pp[1] : ''; }
+
+  function slugFromHref(href) {
+    var clean = safeDecode(href || '').replace(/^[./]+/, '').replace(/\/+$/, '');
+    return clean.split('/')[0] || '';
+  }
+
+  function countCompletedByCourse(completed) {
+    var counts = {};
+    Object.keys(completed).forEach(function(k) {
+      if (!completed[k]) return;
+      var slug = getCourseDecoded(k);
+      if (!slug || slug === 'blog') return;
+      counts[slug] = (counts[slug] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function extractLessonTitle() {
+    var h1 = document.querySelector('.md-content__inner h1');
+    if (h1) {
+      var clone = h1.cloneNode(true);
+      clone.querySelectorAll('.headerlink').forEach(function(el) { el.remove(); });
+      var txt = (clone.textContent || '').trim();
+      if (txt) return txt;
+    }
+    var dt = (document.title || '').split(' - ')[0].trim();
+    return dt || safeDecode(pathParts(curPath()).slice(-1)[0] || '');
+  }
+
+  // --- Last-Visited Tracking ---
+  function trackLastVisited() {
+    var path = curPath();
+    if (!isMaterial(path) || isBlog(path)) return;
+
+    var slug = getCourseDecoded(path);
+    if (!slug) return;
+    var courseName = COURSE_NAMES[slug] || slug.replace(/-/g, ' ');
+    var entry = {
+      url: window.location.pathname,
+      title: extractLessonTitle(),
+      courseSlug: slug,
+      courseName: courseName,
+      timestamp: Date.now()
+    };
+
+    try {
+      localStorage.setItem(LAST_VISITED_KEY, JSON.stringify(entry));
+      var visited = getVisitedCourses();
+      visited[slug] = true;
+      localStorage.setItem(VISITED_COURSES_KEY, JSON.stringify(visited));
+    } catch(e) {}
+  }
 
   // --- Collect material pages from sidebar nav, filtered to current course ---
   function navPages() {
@@ -154,6 +249,265 @@
     el.querySelector('.course-progress-fill').style.width = pct + '%';
   }
 
+  // --- Homepage: Course Totals Map ---
+  function collectCourseTotals() {
+    var totals = {};
+    document.querySelectorAll('.course-card[href]').forEach(function(card) {
+      var slug = slugFromHref(card.getAttribute('href'));
+      var n = parseInt(card.getAttribute('data-lessons'), 10);
+      if (slug && n > 0) totals[slug] = n;
+    });
+    return totals;
+  }
+
+  // --- Homepage: Continue Learning Banner ---
+  function renderResumeBanner(completed, completedByCourse, totals) {
+    var host = document.getElementById('continue-learning-banner');
+    if (!host || host.getAttribute('data-rendered') === '1') return;
+
+    var last = getLastVisited();
+    if (!last) {
+      // Backwards-compatible fallback for learners who only have amittech_completed
+      var keys = Object.keys(completed).filter(function(k) {
+        return !!completed[k] && getCourseDecoded(k) !== 'blog';
+      });
+      if (keys.length === 0) return;
+      var latestKey = keys[keys.length - 1];
+      var fallbackSlug = getCourseDecoded(latestKey);
+      if (!fallbackSlug) return;
+      last = {
+        url: latestKey,
+        title: safeDecode(pathParts(latestKey).slice(-1)[0] || '').replace(/-/g, ' '),
+        courseSlug: fallbackSlug,
+        courseName: COURSE_NAMES[fallbackSlug] || fallbackSlug.replace(/-/g, ' '),
+        timestamp: 0
+      };
+    }
+
+    try {
+      var dismissed = localStorage.getItem(DISMISSED_KEY);
+      if (dismissed && dismissed === String(last.timestamp || last.url)) return;
+    } catch(e) {}
+
+    var done = completedByCourse[last.courseSlug] || 0;
+    var total = totals[last.courseSlug] || 0;
+    var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+
+    var card = document.createElement('div');
+    card.className = 'resume-banner-card';
+
+    var info = document.createElement('div');
+    info.className = 'resume-banner-info';
+
+    var meta = document.createElement('div');
+    meta.className = 'resume-banner-meta';
+
+    var eyebrow = document.createElement('span');
+    eyebrow.className = 'resume-banner-eyebrow';
+    eyebrow.textContent = '\u05d4\u05de\u05e9\u05da \u05de\u05d4\u05de\u05e7\u05d5\u05dd \u05e9\u05d1\u05d5 \u05e2\u05e6\u05e8\u05ea';
+
+    var courseBadge = document.createElement('span');
+    courseBadge.className = 'resume-banner-course';
+    courseBadge.textContent = last.courseName || COURSE_NAMES[last.courseSlug] || last.courseSlug;
+
+    meta.appendChild(eyebrow);
+    meta.appendChild(courseBadge);
+
+    var titleEl = document.createElement('div');
+    titleEl.className = 'resume-banner-title';
+    titleEl.textContent = last.title || last.courseName;
+
+    var progWrap = document.createElement('div');
+    progWrap.className = 'resume-banner-progress';
+
+    var progText = document.createElement('span');
+    progText.className = 'resume-banner-progress-text';
+    if (total > 0) {
+      progText.textContent = done + ' / ' + total + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5 (' + pct + '%)';
+    } else if (done > 0) {
+      progText.textContent = done + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5';
+    } else {
+      progText.textContent = '\u05d4\u05e9\u05d9\u05e2\u05d5\u05e8 \u05d4\u05d0\u05d7\u05e8\u05d5\u05df \u05e9\u05d1\u05d5 \u05d1\u05d9\u05e7\u05e8\u05ea';
+    }
+
+    var track = document.createElement('div');
+    track.className = 'resume-progress-track';
+    var fill = document.createElement('div');
+    fill.className = 'resume-progress-fill';
+    fill.style.width = (total > 0 ? Math.max(pct, done > 0 ? 4 : 0) : (done > 0 ? 15 : 0)) + '%';
+    track.appendChild(fill);
+
+    progWrap.appendChild(progText);
+    progWrap.appendChild(track);
+
+    info.appendChild(meta);
+    info.appendChild(titleEl);
+    info.appendChild(progWrap);
+
+    var actions = document.createElement('div');
+    actions.className = 'resume-banner-actions';
+
+    var cta = document.createElement('a');
+    cta.className = 'resume-cta';
+    cta.href = last.url;
+    var ctaLabel = document.createElement('span');
+    ctaLabel.textContent = '\u05dc\u05d4\u05de\u05e9\u05da \u05d4\u05e9\u05d9\u05e2\u05d5\u05e8';
+    var ctaArrow = document.createElement('span');
+    ctaArrow.className = 'resume-cta-arrow';
+    ctaArrow.setAttribute('aria-hidden', 'true');
+    ctaArrow.textContent = '\u2190';
+    cta.appendChild(ctaLabel);
+    cta.appendChild(ctaArrow);
+
+    var dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'resume-dismiss';
+    dismissBtn.setAttribute('aria-label', '\u05d4\u05e1\u05ea\u05e8');
+    dismissBtn.setAttribute('title', '\u05d4\u05e1\u05ea\u05e8');
+    dismissBtn.textContent = '\u00d7';
+    dismissBtn.onclick = function() {
+      try { localStorage.setItem(DISMISSED_KEY, String(last.timestamp || last.url)); }
+      catch(e) {}
+      host.hidden = true;
+      host.classList.remove('is-visible');
+    };
+
+    actions.appendChild(cta);
+    actions.appendChild(dismissBtn);
+
+    card.appendChild(info);
+    card.appendChild(actions);
+
+    host.textContent = '';
+    host.appendChild(card);
+    host.hidden = false;
+    host.setAttribute('data-rendered', '1');
+    requestAnimationFrame(function() { host.classList.add('is-visible'); });
+  }
+
+  // --- Homepage: Course Card Progress Bars ---
+  function renderCourseCardProgress(completedByCourse, visitedCourses, lastVisited) {
+    document.querySelectorAll('.course-card[href]').forEach(function(card) {
+      if (card.querySelector('.course-card-progress')) return;
+      var slug = slugFromHref(card.getAttribute('href'));
+      if (!slug) return;
+
+      var done = completedByCourse[slug] || 0;
+      var visited = !!visitedCourses[slug] || (lastVisited && lastVisited.courseSlug === slug);
+      var total = parseInt(card.getAttribute('data-lessons'), 10) || 0;
+
+      if (done === 0 && !visited) return;
+      if (done === 0 && total === 0) return;
+
+      var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+      var isComplete = total > 0 && done >= total;
+
+      var wrap = document.createElement('div');
+      wrap.className = 'course-card-progress';
+
+      var row = document.createElement('div');
+      row.className = 'course-card-progress-meta';
+
+      var label = document.createElement('span');
+      label.className = 'course-card-progress-label';
+      if (total > 0) {
+        label.textContent = done + ' / ' + total + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5';
+      } else {
+        label.textContent = done + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5';
+      }
+      row.appendChild(label);
+
+      if (total > 0) {
+        var pctEl = document.createElement('span');
+        pctEl.className = 'course-card-progress-pct';
+        pctEl.textContent = pct + '%';
+        row.appendChild(pctEl);
+      }
+
+      var track = document.createElement('div');
+      track.className = 'course-card-progress-track';
+      var fill = document.createElement('div');
+      fill.className = 'course-card-progress-fill';
+      fill.style.width = (total > 0 ? Math.max(pct, done > 0 ? 4 : 3) : 15) + '%';
+      track.appendChild(fill);
+
+      wrap.appendChild(row);
+      wrap.appendChild(track);
+
+      var body = card.querySelector('.course-card-body') || card;
+      body.appendChild(wrap);
+      if (isComplete) card.classList.add('course-card--completed');
+    });
+  }
+
+  // --- Homepage: Roadmap Step Progress Highlighting ---
+  function decorateRoadmaps(completedByCourse, visitedCourses, lastVisited, totals) {
+    document.querySelectorAll('.roadmap-card').forEach(function(card) {
+      var steps = card.querySelectorAll('a.roadmap-step[href]');
+      if (!steps.length) return;
+
+      var doneCount = 0;
+      var activeCount = 0;
+
+      steps.forEach(function(step) {
+        var slug = slugFromHref(step.getAttribute('href'));
+        if (!slug) return;
+        var done = completedByCourse[slug] || 0;
+        var total = totals[slug] || 0;
+        var visited = !!visitedCourses[slug] || (lastVisited && lastVisited.courseSlug === slug);
+
+        if (total > 0 && done >= total) {
+          doneCount++;
+          step.classList.add('roadmap-step--done');
+          step.title = done + ' / ' + total + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5';
+          if (!step.querySelector('.roadmap-step-status')) {
+            var chk = document.createElement('span');
+            chk.className = 'roadmap-step-status';
+            chk.setAttribute('aria-hidden', 'true');
+            chk.textContent = '\u2713';
+            step.appendChild(chk);
+          }
+        } else if (done > 0 || visited) {
+          activeCount++;
+          step.classList.add('roadmap-step--progress');
+          var pct = total > 0 ? Math.min(100, Math.round(done / total * 100)) : 0;
+          step.title = total > 0
+            ? (done + ' / ' + total + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5')
+            : (done + ' \u05e9\u05d9\u05e2\u05d5\u05e8\u05d9\u05dd \u05d4\u05d5\u05e9\u05dc\u05de\u05d5');
+          if (!step.querySelector('.roadmap-step-status')) {
+            var badge = document.createElement('span');
+            badge.className = 'roadmap-step-status';
+            badge.textContent = total > 0 && done > 0 ? (pct + '%') : '\u2022';
+            step.appendChild(badge);
+          }
+        }
+      });
+
+      var pill = card.querySelector('.roadmap-progress-pill');
+      if (pill && (doneCount > 0 || activeCount > 0)) {
+        if (doneCount > 0) {
+          pill.textContent = doneCount + ' / ' + steps.length + ' \u05d4\u05d5\u05e9\u05dc\u05de\u05d5';
+        } else {
+          pill.textContent = '\u05d1\u05ea\u05d4\u05dc\u05d9\u05da';
+        }
+        pill.hidden = false;
+      }
+    });
+  }
+
+  function initHomepage() {
+    if (!document.querySelector('.homepage-hero')) return;
+    var completed = getCompleted();
+    var completedByCourse = countCompletedByCourse(completed);
+    var visitedCourses = getVisitedCourses();
+    var lastVisited = getLastVisited();
+    var totals = collectCourseTotals();
+
+    renderResumeBanner(completed, completedByCourse, totals);
+    renderCourseCardProgress(completedByCourse, visitedCourses, lastVisited);
+    decorateRoadmaps(completedByCourse, visitedCourses, lastVisited, totals);
+  }
+
   // --- Nav Checkmarks ---
   function markNav() {
     var completed = getCompleted();
@@ -248,11 +602,18 @@
 
   // --- Init ---
   function init() {
+    trackLastVisited();
     addButton();
     addProgressBar();
     markNav();
+    initHomepage();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (typeof document$ !== 'undefined' && document$ && typeof document$.subscribe === 'function') {
+    document$.subscribe(init);
+  } else if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();

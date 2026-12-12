@@ -200,3 +200,31 @@
     })();
   </script>
 {% endblock %}
+
+{#- Lesson feedback bar.
+
+    Shown under the article on course pages only: not on the homepage, the
+    blog, top-level pages (about, tags, books) or a course's own index page.
+    "Suggest a fix" opens the page's source in GitHub's editor, "report" opens
+    a new issue with the page title and address filled in, and the third link
+    goes to the community Discord. src_uri is always "/"-separated, and
+    urlencode keeps the "/" while escaping Hebrew and spaces. -#}
+{% block content %}
+  {{ super() }}
+  {%- if page and page.file and not page.is_homepage -%}
+    {%- set src = page.file.src_uri -%}
+    {%- if "/" in src and not src.startswith("blog/") and src.split("/")[-1] != "index.md" -%}
+      {%- set lesson_title = (page.meta.title if page.meta and page.meta.title else page.title) | striptags -%}
+      {%- set issue_title = "טעות או אי בהירות בשיעור: " ~ lesson_title -%}
+      {%- set issue_body = "עמוד: " ~ (page.canonical_url or (config.site_url ~ page.url)) ~ "\n\nמה לא נכון או לא ברור:\n\n\nמה צריך להיות במקום:\n" -%}
+      <aside class="lesson-feedback" aria-label="משוב על השיעור">
+        <p class="lesson-feedback__title">מצאתם טעות או משהו לא ברור?</p>
+        <div class="lesson-feedback__links">
+          <a class="lesson-feedback__link" href="https://github.com/AmitPinchasi/amittech/edit/main/docs/{{ src | urlencode }}" target="_blank" rel="noopener">הציעו תיקון ב-GitHub</a>
+          <a class="lesson-feedback__link" href="https://github.com/AmitPinchasi/amittech/issues/new?title={{ issue_title | urlencode }}&amp;body={{ issue_body | urlencode }}" target="_blank" rel="noopener">דווחו על תקלה</a>
+          <a class="lesson-feedback__link" href="https://discord.gg/ef5PQAAca2" target="_blank" rel="noopener">שאלו בדיסקורד</a>
+        </div>
+      </aside>
+    {%- endif -%}
+  {%- endif -%}
+{% endblock %}

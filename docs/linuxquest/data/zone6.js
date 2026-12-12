@@ -9,7 +9,7 @@ window.ZONE_6 = {
       id: 0,
       name: "הסקריפט הראשון",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -35,13 +35,13 @@ window.ZONE_6 = {
           prompt: "השתמש ב-chmod כדי להפוך את script.sh לקובץ הניתן להרצה.",
           commandTemplate: "chmod ___ script.sh",
           answers: ["+x"],
-          acceptedAlternatives: ["a+x", "u+x", "755", "0755"],
+          acceptedAlternatives: [["a+x", "u+x", "755", "0755"]],
           explanation: "chmod +x מוסיף הרשאת ריצה (execute) לקובץ. בלי זה המערכת תסרב להריץ את הסקריפט גם אם תוכנו תקין לחלוטין.",
           hint: "אנו רוצים להוסיף (‎+) הרשאת execute (x)."
         },
         {
           type: "terminal_oracle",
-          narrative: "הסקריפט greet.sh מקבל שם כארגומנט ומדפיס ברכה. אתה מריץ אותו עם הארגומנט Shit.",
+          narrative: "הסקריפט greet.sh מקבל שם כארגומנט ומדפיס ברכה. אתה מריץ אותו עם הארגומנט Shir.",
           prompt: "מה תהיה הפלט של הפקודה?",
           context: [
             "$ cat greet.sh",
@@ -57,7 +57,7 @@ window.ZONE_6 = {
             "שגיאה: משתנה לא מוגדר"
           ],
           correct: 1,
-          explanation: "המשתנה $1 מכיל את הארגomנט הראשון שהועבר לסקריפט. כאשר מריצים ./greet.sh Shir, הערך של $1 הוא Shir, ולכן הפלט יהיה Hello, Shir.",
+          explanation: "המשתנה $1 מכיל את הארגומנט הראשון שהועבר לסקריפט. כאשר מריצים ./greet.sh Shir, הערך של $1 הוא Shir, ולכן הפלט יהיה Hello, Shir.",
           hint: "ב-bash, $1 מתחלף בארגומנט הראשון שהועבר בשורת הפקודה."
         },
         {
@@ -78,7 +78,7 @@ window.ZONE_6 = {
       id: 1,
       name: "זרימת שליטה",
       isBoss: false,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
       challenges: [
         {
           type: "terminal_oracle",
@@ -147,7 +147,7 @@ window.ZONE_6 = {
       id: 2,
       name: "בוס - שגיאת הלוגיקה",
       isBoss: true,
-      lectureUrl: "https://amittech.dev/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
+      lectureUrl: "/לינוקס-בסיסי/1 - טרמינל/1.7 - סקריפטים/1.7 - סקריפטים - הרצאה/",
       challenges: [
         {
           type: "script_debug",

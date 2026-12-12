@@ -117,84 +117,60 @@ const PY_BUILTINS = [
 ];
 
 /**
- * Apply simple regex-based Python syntax highlighting.
- * Returns HTML string with <span> tags.
+ * Python syntax highlighting with a single-pass tokenizer.
+ * Each character is classified exactly once, so keywords inside strings or
+ * comments are never highlighted and generated markup is never re-scanned.
+ * Returns an HTML string with <span> tags; all source text is escaped.
  * @param {string} code
  * @returns {string}
  */
+const PY_KEYWORD_SET = new Set(PY_KEYWORDS);
+const PY_BUILTIN_SET = new Set(PY_BUILTINS);
+// Groups: 1 comment, 2 string (prefixes, triple quotes), 3 number, 4 identifier.
+const PY_TOKEN_RE = /(#[^\n]*)|((?:[rRbBuUfF]{1,2})?(?:"""[\s\S]*?(?:"""|$(?![\s\S]))|'''[\s\S]*?(?:'''|$(?![\s\S]))|"(?:\\.|[^"\\\n])*(?:"|$)|'(?:\\.|[^'\\\n])*(?:'|$)))|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?j?\b)|([A-Za-z_][A-Za-z0-9_]*)/gm;
+
 function highlightPython(code) {
-  // Escape HTML first
-  let html = code
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-
-  // Process line by line to handle comments correctly
-  const lines = html.split('\n');
-  const processed = lines.map(line => {
-    // Check for comment (find # not inside strings first)
-    let commentStart = -1;
-    let inStr = false;
-    let strChar = '';
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inStr) {
-        if (ch === strChar && line[i - 1] !== '\\') inStr = false;
+  let out = '';
+  let last = 0;
+  let prevKw = '';
+  PY_TOKEN_RE.lastIndex = 0;
+  let m;
+  while ((m = PY_TOKEN_RE.exec(code)) !== null) {
+    if (m[0] === '') { PY_TOKEN_RE.lastIndex++; continue; }
+    const between = code.slice(last, m.index);
+    out += escapeHtml(between);
+    if (between.trim() !== '') prevKw = '';
+    const tok = escapeHtml(m[0]);
+    if (m[1] !== undefined) {
+      out += '<span class="cmt">' + tok + '</span>';
+      prevKw = '';
+    } else if (m[2] !== undefined) {
+      out += '<span class="str">' + tok + '</span>';
+      prevKw = '';
+    } else if (m[3] !== undefined) {
+      out += '<span class="num">' + tok + '</span>';
+      prevKw = '';
+    } else {
+      const word = m[4];
+      const nextChar = code.slice(PY_TOKEN_RE.lastIndex).match(/^\s*(.)/);
+      if (prevKw === 'def' || prevKw === 'class') {
+        out += '<span class="fn">' + tok + '</span>';
+        prevKw = '';
+      } else if (PY_KEYWORD_SET.has(word)) {
+        out += '<span class="kw">' + tok + '</span>';
+        prevKw = word;
+      } else if (PY_BUILTIN_SET.has(word) && nextChar && nextChar[1] === '(') {
+        out += '<span class="builtin">' + tok + '</span>';
+        prevKw = '';
       } else {
-        if (ch === '"' || ch === "'") { inStr = true; strChar = ch; }
-        else if (ch === '#') { commentStart = i; break; }
+        out += tok;
+        prevKw = '';
       }
     }
-
-    let codePart = commentStart >= 0 ? line.slice(0, commentStart) : line;
-    const commentPart = commentStart >= 0 ? line.slice(commentStart) : '';
-
-    // Keywords FIRST - no span tags exist yet so no false matches in HTML attributes.
-    // (The bug was: keywords ran last and matched "class" inside class="builtin" etc.)
-    const kwRe = new RegExp('\\b(' + PY_KEYWORDS.join('|') + ')\\b', 'g');
-    codePart = codePart.replace(kwRe, '<span class="kw">$1</span>');
-
-    // Function/class names after def/class (kw spans are already present)
-    codePart = codePart.replace(
-      /(<span class="kw">def<\/span>|<span class="kw">class<\/span>)\s+([a-zA-Z_]\w*)/g,
-      '$1 <span class="fn">$2</span>'
-    );
-
-    // Helper: apply a replacement only to plain-text portions (outside existing span tags)
-    function replaceOutsideTags(str, regex, replacement) {
-      let result = '';
-      let last = 0;
-      const tagRe = /<[^>]+>/g;
-      let m;
-      while ((m = tagRe.exec(str)) !== null) {
-        result += str.slice(last, m.index).replace(regex, replacement);
-        result += m[0];
-        last = m.index + m[0].length;
-      }
-      result += str.slice(last).replace(regex, replacement);
-      return result;
-    }
-
-    // Highlight strings (only in non-tagged portions)
-    codePart = replaceOutsideTags(codePart,
-      /(f?&quot;[^&]*?&quot;|f?&#39;[^&#]*?&#39;|f?"[^"]*?"|f?'[^']*?')/g,
-      '<span class="str">$1</span>');
-
-    // Highlight numbers
-    codePart = replaceOutsideTags(codePart, /\b(\d+\.?\d*)\b/g, '<span class="num">$1</span>');
-
-    // Highlight builtins
-    const builtinRe = new RegExp('\\b(' + PY_BUILTINS.join('|') + ')\\b(?=\\()', 'g');
-    codePart = replaceOutsideTags(codePart, builtinRe, '<span class="builtin">$1</span>');
-
-    const commentHtml = commentPart
-      ? '<span class="cmt">' + commentPart + '</span>'
-      : '';
-
-    return codePart + commentHtml;
-  });
-
-  return processed.join('\n');
+    last = PY_TOKEN_RE.lastIndex;
+  }
+  out += escapeHtml(code.slice(last));
+  return out;
 }
 
 /**
@@ -224,10 +200,11 @@ function renderCodeBlock(code) {
 // WORLD MAP RENDERING
 // ============================================================
 
-const ZONE_ICONS = {
-  0: '🏜️', 1: '🌿', 2: '💎', 3: '🔀', 4: '🔮',
-  5: '🐊', 6: '🏰', 7: '📚', 8: '🌀', 9: '✨',
-};
+// Plain-text glyphs only (no emoji): they render identically on every OS.
+const ICON_LOCKED = 'נעול';
+const ICON_DONE = '✓';
+const ICON_GO = '❮';
+const ICON_BOSS = 'בוס';
 
 /**
  * Render the world map zone chain.
@@ -269,7 +246,7 @@ function renderWorldMap(save, zones) {
       <div class="zone-node-header">
         <span class="zone-node-number">אזור ${i}</span>
         <span class="zone-node-status-icon">${
-          isLocked ? '🔒' : isComplete ? '✓' : ZONE_ICONS[i]
+          isLocked ? ICON_LOCKED : isComplete ? ICON_DONE : ICON_GO
         }</span>
       </div>
       <div class="zone-node-name">${zone.name}</div>
@@ -310,7 +287,7 @@ function renderZoneSelect(save, zone) {
   // Update header
   document.getElementById('zone-select-name').textContent = zone.name;
   document.getElementById('zone-select-subtitle').textContent = zone.subtitle;
-  document.getElementById('zone-select-boss').textContent = 'Boss: ' + zone.boss;
+  document.getElementById('zone-select-boss').textContent = 'בוס: ' + zone.boss;
 
   // Apply zone class to screen
   const screen = document.getElementById('screen-zone-select');
@@ -337,7 +314,7 @@ function renderZoneSelect(save, zone) {
 
     card.innerHTML = `
       <div class="encounter-icon">${
-        !unlocked ? '🔒' : enc.isBoss ? '💀' : stars > 0 ? '✓' : '▶'
+        !unlocked ? ICON_LOCKED : stars > 0 ? ICON_DONE : enc.isBoss ? ICON_BOSS : ICON_GO
       }</div>
       <div class="encounter-info">
         <div class="encounter-name">${enc.name}</div>
@@ -531,6 +508,9 @@ function startCodeRain() {
   }
 
   resize();
+  // Register the resize handler once, even if the menu is shown many times.
+  window.removeEventListener('resize', window.__pqRainResize || (() => {}));
+  window.__pqRainResize = resize;
   window.addEventListener('resize', resize);
   if (rainAnimFrame) cancelAnimationFrame(rainAnimFrame);
   draw();
