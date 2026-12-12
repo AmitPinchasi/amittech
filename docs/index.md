@@ -139,15 +139,6 @@ hide:
 <p>כל כלי ה-AI שמתכנת צריך להכיר, בדגש על פיתוח אג'נטי עם Claude Code - הנדסת פרומפט, זרימות עבודה, ניהול הקשר, MCP וסוכנים, ובנייה מעל ה-API</p>
 </div>
 </a>
-<a class="course-card game-card" href="pyquest/">
-<div class="course-card-img" style="background: linear-gradient(135deg, #F59E0B, #EF4444)">
-<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-</div>
-<div class="course-card-body">
-<div class="course-card-title-row"><strong>PyQuest - משחק תכנות</strong><span class="game-badge">משחק</span></div>
-<p>למדו פייתון תוך כדי משחק - אתגרים אינטראקטיביים שמחזקים את מה שלמדתם בקורס התכנות הבסיסי</p>
-</div>
-</a>
 <a class="course-card" href="צד-שרת/" data-lessons="39">
 <div class="course-card-img" style="background: linear-gradient(135deg, #6366F1, #A855F7)">
 <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><circle cx="6" cy="6" r="1" fill="white"></circle><circle cx="6" cy="18" r="1" fill="white"></circle></svg>
@@ -198,15 +189,6 @@ hide:
 <div class="course-card-body">
 <strong>לינוקס בסיסי</strong>
 <p>טרמינל, באש, הרשאות, סקריפטים, שירותים וניהול מערכת לינוקס</p>
-</div>
-</a>
-<a class="course-card game-card" href="linuxquest/">
-<div class="course-card-img" style="background: linear-gradient(135deg, #00ff41, #0d7a3c)">
-<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
-</div>
-<div class="course-card-body">
-<div class="course-card-title-row"><strong>LinuxQuest - משחק טרמינל</strong><span class="game-badge">משחק</span></div>
-<p>למדו לינוקס תוך כדי משחק - אתגרי טרמינל אינטראקטיביים, פקודות, סקריפטים ואבטחה</p>
 </div>
 </a>
 <a class="course-card" href="רשתות/" data-lessons="89">
