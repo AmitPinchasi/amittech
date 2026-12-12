@@ -15,6 +15,25 @@ import os
 
 ENABLED = os.environ.get("AMITTECH_BOOKS") == "1"
 
+COURSE_CATEGORIES = {
+    "תכנות-בסיסי": "תכנות",
+    "פיתוח-עם-AI": "תכנות",
+    "צד-שרת": "תכנות",
+    "צד-לקוח": "תכנות",
+    "ארכיטקטורת-תוכנה": "תכנות",
+    "ווינדוס-בסיסי": "רשתות ומערכות הפעלה",
+    "לינוקס-בסיסי": "רשתות ומערכות הפעלה",
+    "רשתות": "רשתות ומערכות הפעלה",
+    "מחקר-אתרים": "אבטחת מידע וסייבר",
+    "בודק-חדירות": "אבטחת מידע וסייבר",
+    "מחקר-אתרים-מתקדם": "אבטחת מידע וסייבר",
+    "ליבת-המחשב": "מחקר ו-Low Level",
+    "מחקר-חולשות": "מחקר ו-Low Level",
+    "תכנות-GPU": "מחקר ו-Low Level",
+    "פיתוח-מערכות-ווינדוס": "מחקר ו-Low Level",
+    "פיתוח-מערכות-לינוקס": "מחקר ו-Low Level",
+}
+
 _courses = []      # [{title, category, slug, tree}]
 _html = {}         # src_uri -> rendered page HTML
 _titles = {}       # src_uri -> final page title (auto_page_title can change it while rendering)
@@ -57,10 +76,11 @@ def on_nav(nav, config, files):
                           if getattr(c, "is_page", False) and c.file.name == "index"), None)
             if index is None:
                 continue
+            slug = index.file.src_uri.split("/", 1)[0]
             _courses.append({
                 "title": course.title,
-                "category": category.title,
-                "slug": index.file.src_uri.split("/", 1)[0],
+                "category": COURSE_CATEGORIES.get(slug, category.title),
+                "slug": slug,
                 "tree": [n for n in (_node(c) for c in course.children) if n],
             })
     return nav

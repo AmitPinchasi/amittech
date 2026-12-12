@@ -249,9 +249,28 @@
     el.querySelector('.course-progress-fill').style.width = pct + '%';
   }
 
-  // --- Homepage: Course Totals Map ---
+  var COURSE_TOTALS = {
+    'תכנות-בסיסי': 188,
+    'פיתוח-עם-AI': 46,
+    'צד-שרת': 39,
+    'צד-לקוח': 307,
+    'ארכיטקטורת-תוכנה': 39,
+    'ווינדוס-בסיסי': 47,
+    'לינוקס-בסיסי': 41,
+    'רשתות': 89,
+    'מחקר-אתרים': 67,
+    'בודק-חדירות': 55,
+    'מחקר-אתרים-מתקדם': 110,
+    'ליבת-המחשב': 260,
+    'פיתוח-מערכות-ווינדוס': 467,
+    'פיתוח-מערכות-לינוקס': 460,
+    'מחקר-חולשות': 111,
+    'תכנות-GPU': 116
+  };
+
+  // --- Homepage & Hub Pages: Course Totals Map ---
   function collectCourseTotals() {
-    var totals = {};
+    var totals = Object.assign({}, COURSE_TOTALS);
     document.querySelectorAll('.course-card[href]').forEach(function(card) {
       var slug = slugFromHref(card.getAttribute('href'));
       var n = parseInt(card.getAttribute('data-lessons'), 10);
@@ -496,16 +515,19 @@
   }
 
   function initHomepage() {
-    if (!document.querySelector('.homepage-hero')) return;
+    var hasResume = !!document.getElementById('continue-learning-banner');
+    var hasCards = !!document.querySelector('.course-card[href]');
+    var hasRoadmaps = !!document.querySelector('.roadmap-card');
+    if (!hasResume && !hasCards && !hasRoadmaps) return;
     var completed = getCompleted();
     var completedByCourse = countCompletedByCourse(completed);
     var visitedCourses = getVisitedCourses();
     var lastVisited = getLastVisited();
     var totals = collectCourseTotals();
 
-    renderResumeBanner(completed, completedByCourse, totals);
-    renderCourseCardProgress(completedByCourse, visitedCourses, lastVisited);
-    decorateRoadmaps(completedByCourse, visitedCourses, lastVisited, totals);
+    if (hasResume) renderResumeBanner(completed, completedByCourse, totals);
+    if (hasCards) renderCourseCardProgress(completedByCourse, visitedCourses, lastVisited);
+    if (hasRoadmaps) decorateRoadmaps(completedByCourse, visitedCourses, lastVisited, totals);
   }
 
   // --- Nav Checkmarks ---

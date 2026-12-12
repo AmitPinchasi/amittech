@@ -22,6 +22,25 @@ DOWNLOAD_ICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" wi
                  'style="vertical-align:-4px;margin-inline-end:6px;fill:currentColor" aria-hidden="true">'
                  '<path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"/></svg>')
 
+COURSE_CATEGORIES = {
+    "תכנות-בסיסי": "תכנות",
+    "פיתוח-עם-AI": "תכנות",
+    "צד-שרת": "תכנות",
+    "צד-לקוח": "תכנות",
+    "ארכיטקטורת-תוכנה": "תכנות",
+    "ווינדוס-בסיסי": "רשתות ומערכות הפעלה",
+    "לינוקס-בסיסי": "רשתות ומערכות הפעלה",
+    "רשתות": "רשתות ומערכות הפעלה",
+    "מחקר-אתרים": "אבטחת מידע וסייבר",
+    "בודק-חדירות": "אבטחת מידע וסייבר",
+    "מחקר-אתרים-מתקדם": "אבטחת מידע וסייבר",
+    "ליבת-המחשב": "מחקר ו-Low Level",
+    "מחקר-חולשות": "מחקר ו-Low Level",
+    "תכנות-GPU": "מחקר ו-Low Level",
+    "פיתוח-מערכות-ווינדוס": "מחקר ו-Low Level",
+    "פיתוח-מערכות-לינוקס": "מחקר ו-Low Level",
+}
+
 _books = {}       # course folder -> pdf file name
 _courses = []     # [(category, course title, course url, folder)] in nav order
 
@@ -56,7 +75,8 @@ def on_nav(nav, config, files):
                 continue
             folder = index.file.src_uri.split("/", 1)[0]
             if folder in _books:
-                _courses.append((category.title, course.title, index.url, folder))
+                cat_title = COURSE_CATEGORIES.get(folder, category.title)
+                _courses.append((cat_title, course.title, index.url, folder))
     return nav
 
 

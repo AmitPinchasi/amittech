@@ -24,6 +24,10 @@ def on_nav(nav, config, files):
     for level1 in nav.items:
         if not getattr(level1, "is_section", False):
             continue
+        # If the section opens on its own landing page (like קורסים.md),
+        # clicking the tab should navigate there instead of opening a dropdown.
+        if level1.children and getattr(level1.children[0], "is_page", False):
+            continue
         courses = [
             {"name": level2.title, "href": _section_index_url(level2)}
             for level2 in level1.children
